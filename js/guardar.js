@@ -4,7 +4,7 @@
 (function (root) {
   'use strict';
   const COL = ['sets', 'sesiones', 'tunes'], PRE = 'atril.';
-  const G = { modo: 'cargando', sets: new Map(), sesiones: new Map(), tunes: new Map(), marcas: { fav: {}, est: {}, nota: {} }, prefs: {}, pend: 0, fallo: '', soloAqui: 0, visita: false, compart: { sets: new Map(), sesiones: new Map(), tunes: new Map() } };
+  const G = { modo: 'cargando', sets: new Map(), sesiones: new Map(), tunes: new Map(), marcas: { fav: {}, est: {}, nota: {}, letra: {} }, prefs: {}, pend: 0, fallo: '', soloAqui: 0, visita: false, compart: { sets: new Map(), sesiones: new Map(), tunes: new Map() } };
   /* las versiones propias y las que comparte quien lleva la página */
   G.todosTunes = () => [...G.tunes.values(), ...[...G.compart.tunes.values()].filter(t => !G.tunes.has(t.id))];
   /* al copiar algo compartido se copian también las versiones propias que usa, para que no dependa de nadie */
@@ -32,7 +32,7 @@
   }
   G.iniciar = async function () {
     Object.assign(G.prefs, lee('prefs') || {});
-    const m = lee('marcas'); if (m) G.marcas = Object.assign({ fav: {}, est: {}, nota: {} }, m);
+    const m = lee('marcas'); if (m) G.marcas = Object.assign({ fav: {}, est: {}, nota: {}, letra: {} }, m);
     const limite = setTimeout(aLocal, 9000);
     /* se piden a la vez para no sumar esperas */
     const quien = root.claude && root.claude.use ? Promise.resolve().then(() => root.claude.use('user')).catch(() => null) : null;
@@ -62,7 +62,7 @@
         priv = db.collection('data/users/' + id);
         priv.doc('marcas').onSnapshot(s => {
           if (s.metadata && s.metadata.fromCache && !s.exists) return;
-          if (s.exists && !espera.has('marcas')) { const v = Object.assign({ fav: {}, est: {}, nota: {} }, copia(s.data())); for (const [k, f, x] of toques) if (x === null) delete v[k][f]; else v[k][f] = x; G.marcas = v; pon('marcas', v); avisa('marcas'); }
+          if (s.exists && !espera.has('marcas')) { const v = Object.assign({ fav: {}, est: {}, nota: {}, letra: {} }, copia(s.data())); for (const [k, f, x] of toques) if (x === null) delete v[k][f]; else v[k][f] = x; G.marcas = v; pon('marcas', v); avisa('marcas'); }
           if (!(s.metadata && s.metadata.fromCache)) { marcasListas = true; if (toques.length) { toques = []; G.guardaMarcas(); } }
         }, () => { priv = null; });
         priv.doc('prefs').onSnapshot(s => { if (s.exists && !espera.has('prefs')) { const v = s.data(); if ((v.cam || '') > (G.prefs.cam || '')) { for (const k in G.prefs) delete G.prefs[k]; Object.assign(G.prefs, copia(v)); pon('prefs', G.prefs); avisa('prefs'); } } }, () => { });
@@ -124,7 +124,7 @@
   /* lo que llega de un fichero o de otra persona se limpia: solo campos conocidos, con su tipo y un límite */
   const ID = v => typeof v === 'string' && /^[A-Za-z0-9]{3,40}$/.test(v), tx = (v, n) => typeof v === 'string' ? v.slice(0, n) : typeof v === 'number' ? String(v) : '', nu = (v, a, b, d) => { v = typeof v === 'number' || typeof v === 'string' && v.trim() ? +v : NaN; return Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : d; }, li = v => Array.isArray(v) ? v : [];
   const con = (o, x) => { for (const k in x) if (x[k] !== undefined && x[k] !== '' && x[k] !== null) o[k] = x[k]; return o; };
-  const vez = x => x && ID(x.id) ? con({ id: x.id, x: Math.round(nu(x.x, 1, 20, 3)), tr: Math.round(nu(x.tr, -11, 11, 0)) }, { bpm: nu(x.bpm, 30, 300) }) : null, veces = v => li(v).slice(0, 200).map(vez).filter(Boolean);
+  const vez = x => x && ID(x.id) ? con({ id: x.id, x: Math.round(nu(x.x, 1, 20, 3)), tr: Math.round(nu(x.tr, -11, 11, 0)) }, { bpm: nu(x.bpm, 30, 300), min: nu(x.min, 0.5, 60) }) : null, veces = v => li(v).slice(0, 200).map(vez).filter(Boolean);
   const SANO = {
     sets: d => con({ n: tx(d.n, 90) || 'Set sin nombre', t: veces(d.t), nota: tx(d.nota, 4000) }, { bpm: nu(d.bpm, 30, 300) }),
     sesiones: d => ({ n: tx(d.n, 90) || 'Sesión sin nombre', fecha: /^\d{4}-\d\d-\d\d/.test(d.fecha) ? tx(d.fecha, 16) : '', lugar: tx(d.lugar, 90), nota: tx(d.nota, 4000), pausa: nu(d.pausa, 0, 600, 30),
@@ -137,7 +137,7 @@
   G.restaura = function (j) {
     if (!j || j.formato !== 'atril-1') throw new Error('El fichero no es una copia de este atril.');
     const n = { fuera: 0 }; for (const c of COL) { n[c] = 0; for (const d of li(j[c])) { const x = G.sano(c, d); if (x) { G.pon(c, x); n[c]++; } else n.fuera++; } }
-    const m = j.marcas; if (m && typeof m === 'object') for (const k of ['fav', 'est', 'nota']) for (const f of Object.keys(m[k] && typeof m[k] === 'object' ? m[k] : {})) if (ID(f)) G.marca(k, f, k === 'nota' ? tx(m[k][f], 4000) : k === 'fav' ? 1 : typeof m[k][f] === 'number' ? nu(m[k][f], 0, 9, 0) : tx(m[k][f], 12));
+    const m = j.marcas; if (m && typeof m === 'object') for (const k of ['fav', 'est', 'nota', 'letra']) for (const f of Object.keys(m[k] && typeof m[k] === 'object' ? m[k] : {})) if (ID(f)) G.marca(k, f, k === 'nota' ? tx(m[k][f], 4000) : k === 'letra' ? tx(m[k][f], 8000) : k === 'fav' ? 1 : typeof m[k][f] === 'number' ? nu(m[k][f], 0, 9, 0) : tx(m[k][f], 12));
     return n;
   };
   root.Guardar = G;

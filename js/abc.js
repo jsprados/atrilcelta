@@ -439,14 +439,19 @@
     const f = t => dl === undefined || dl === null ? ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'][((pcOf(t) + S) % 12 + 12) % 12] : shiftName(t, dl, S);
     return ch.replace(/([A-G])([#b♯♭]?)/g, (_, l, a) => f(l + norm(a)));
   }
+  /* pasos diatónicos entre dos tonos, coherentes con los semitonos */
+  function pasos(k, q, S) {
+    const d = LET.indexOf(q.tonic[0]) - LET.indexOf(k.tonic[0]), alt = t => t[1] === '#' ? 1 : t[1] === 'b' ? -1 : 0, semi = NAT[q.tonic[0]] - NAT[k.tonic[0]] + alt(q.tonic) - alt(k.tonic);
+    return d + 7 * Math.round((S - semi) / 12);
+  }
+  /* un acorde transportado y escrito como pide el tono nuevo: de G a A♭, la dominante es E♭ y la tónica A♭, no G♯ */
+  function chordIn(ch, S, K) { if (!S) return ch; if (!K) return chordShift(ch, S); const k = parseKey(K); return chordShift(ch, S, pasos(k, newKey(k, S), S)); }
   /* transporta el texto entero: mantiene la escritura diatónica y las alteraciones escritas */
   function transpose(src, S) {
     if (!S) return src;
     const { H, bodyAt } = splitHeader(src);
     let key = parseKey(H.K || 'C'), nk = newKey(key, S), acc = {}, out = '', i = 0;
-    const step = (k, q) => { let d = LET.indexOf(q.tonic[0]) - LET.indexOf(k.tonic[0]); const s = NAT[q.tonic[0]] - NAT[k.tonic[0]]; const alt = t => t[1] === '#' ? 1 : t[1] === 'b' ? -1 : 0;
-      /* pasos diatónicos coherentes con los semitonos */
-      const semi = s + alt(q.tonic) - alt(k.tonic); const oct = Math.round((S - semi) / 12); return d + 7 * oct; };
+    const step = (k, q) => pasos(k, q, S);
     let dl = step(key, nk), sm = sigMap(key.sig), sn = sigMap(nk.sig), nacc = {}, tied = null;
     const keyTxt = v => { const m = /^\s*([A-G][#b]?)(.*)$/.exec(v); if (!m) return v; const k = parseKey(v), q = newKey(k, S); key = k; nk = q; dl = step(k, q); sm = sigMap(k.sig); sn = sigMap(q.sig); acc = {}; nacc = {}; return q.tonic + m[2]; };
     out = src.slice(0, bodyAt).replace(/^K:\s*([^\n%]*)/m, (_, v) => 'K:' + keyTxt(v.trim()));
@@ -501,7 +506,7 @@
     for (let k = b.n0; k < b.n1; k++) {
       const e = R.ev[k]; const ch = o.chords !== false && b.chords.find(c => c.e === k && !c.alt);
       if (ch) { const need = ch.t.length * 8 + 6; if (x - lastCh < need && lastCh > -90) x = lastCh + need; lastCh = x; }
-      x += (o.note || 13.6) * (0.78 + 0.34 * Math.log2(1 + Math.max(e.d, 0.25))) + (e.grace ? 8 * e.grace.length : 0);
+      const a = (o.note || 13.6) * (0.78 + 0.34 * Math.log2(1 + Math.max(e.d, 0.25))); x += (o.anc ? Math.max(a, o.anc[k] || 0) : a) + (e.grace ? 8 * e.grace.length : 0);
     }
     w += x; if (b.volta) w += 6; if (/:/.test(b.left)) w += 10; if (/:/.test(b.right)) w += 8; if (b.kc) w += 26;
     return Math.max(w, nn ? 34 : 24);
@@ -509,7 +514,9 @@
   function reflow(src, o) {
     /* recoloca los saltos de línea para que quepan en o.width; no toca ninguna nota */
     const R = parse(src, o.def), B = R.bars; if (!B.length || !o.width) return src;
-    const W = B.map(b => widthOf(R, b, o)), lead = 46 + Math.abs(R.key.sig) * 8, avail = o.width - lead, ancho = o.width > 560;
+    /* con letra debajo, cada nota pide al menos el ancho de su sílaba */
+    if (o.sy) { let n = 0; o = Object.assign({}, o, { anc: R.ev.map(e => { if (e.rest) return 0; const s = o.sy[n++] || ''; return /^[_*]?$/.test(s) ? 0 : s.length * 7 + 10; }) }); }
+    const W = B.map(b => widthOf(R, b, o)), lead = 46 + Math.abs(R.key.sig) * 8, avail = o.width - lead, ancho = o.width > 560 && !o.sy;
     const brk = new Set(), sect = []; let s0 = 0;
     for (let i = 1; i < B.length; i++) {
       const l = B[i - 1].right, dbl = isDouble(l) || isEnd(l) || isStart(l) || isStart(B[i].left);
@@ -568,6 +575,16 @@
     return parts.map(p => p.replace(/\n\s*\n[\s\S]*$/, '\n').trim() + '\n').filter(p => /^K:/m.test(p));
   }
 
-  const API = { parse, parseKey, keyName, meterLen, beatLen, order, timeline, roundLen, check, frac, parseChord, chordShift, transpose, newKey, setChord, stripChords, reflow, splitHeader, splitBook, pcOf, sigMap, NAT };
+  /* letra: una sílaba por nota, en el orden en que se cantan. «Dan-» se une a la siguiente, «_» alarga la anterior y «*» deja la nota sin letra */
+  function words(src, sy) {
+    const R = parse(src), L = src.slice(R.bodyAt).replace(/\n$/, '').split('\n'), out = []; let pos = R.bodyAt, k = 0, n = 0;
+    for (const l of L) {
+      const fin = pos + l.length; let w = ''; while (k < R.ev.length && R.ev[k].n0 < fin) { const e = R.ev[k++]; if (e.rest) continue; const s = (sy[n++] || '*').replace(/\u2011-$/, '-').replace(/\u2011/g, '\\-'); w += (/^[_*]$/.test(s) || /[^\\]-$|^-$|-_$/.test(w) ? '' : ' ') + s; }
+      out.push(l); if (w) out.push('w: ' + w.trim()); pos = fin + 1;
+    }
+    return src.slice(0, R.bodyAt) + out.join('\n') + '\n';
+  }
+
+  const API = { words, parse, parseKey, keyName, meterLen, beatLen, order, timeline, roundLen, check, frac, parseChord, chordShift, chordIn, transpose, newKey, setChord, stripChords, reflow, splitHeader, splitBook, pcOf, sigMap, NAT };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Abc = API;
 })(typeof self !== 'undefined' ? self : this);

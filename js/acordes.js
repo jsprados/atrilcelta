@@ -27,13 +27,16 @@
 
   /* ---------- rejilla a partir de la partitura ---------- */
   A.partes = function (R) {
-    const P = []; let p = null, act = null;
+    const P = []; let p = null, act = null, fin = 0, n1 = 0, n2 = 0; const N = R.bars.length, mudo = b => b.n1 > b.n0 && R.ev.slice(b.n0, b.n1).every(e => e.rest) && !b.chords.length;
+    /* hay libros que no cierran la parte después del segundo final: si ya es tan largo como el primero y queda una frase entera, ahí empieza otra */
+    const queda = i => { let k = 0; for (let j = i; j < N; j++) { k++; if (R.bars[j].volta || cierra(R.bars[j].right)) break; } return k; };
     R.bars.forEach((b, i) => {
-      const ant = R.bars[i - 1];
-      if (!p || ((cierra(ant.right) || abre(b.left)) && !b.volta && !(p.c.length === 0))) { p = { l: b.part || '', x: abre(b.left) ? 2 : 1, c: [] }; P.push(p); }
+      const ant = R.bars[i - 1]; if (!p && mudo(b)) return;
+      if (b.volta) { fin = b.volta.includes(1) ? 1 : 2; if (fin === 1) n1 = 0; n2 = 0; } const suelta = fin === 2 && !b.volta && n2 >= n1 && n1 > 0 && p && p.c.length - n2 >= 8 && queda(i) >= 4, letra = b.part && p && p.c.length && b.part !== p.l; if (fin === 1) n1++; if (fin === 2) n2++;
+      if (!p || letra || ((cierra(ant.right) || abre(b.left) || suelta) && !b.volta && !(p.c.length === 0))) { fin = 0; p = { l: b.part || '', x: abre(b.left) ? 2 : 1, c: [] }; P.push(p); }
       const lleno = Abc.meterLen(b.meter) || b.d;
       if (cierra(b.right) && /:/.test(b.right)) p.x = 2;
-      if (b.d < lleno * 0.62 && !p.c.length) { if (b.chords.length) act = b.chords[b.chords.length - 1].t; return; }
+      if (b.d < lleno * (p.ana ? 0.62 : 0.7) && !p.c.length) { p.ana = 1; if (b.chords.length) act = b.chords[b.chords.length - 1].t; return; }
       if (b.d < lleno * 0.3) return;
       const ch = b.chords.filter(c => !c.alt).map(c => ({ t: c.t, pos: c.pos })), v = !ch.length || ch[0].pos > 1e-6 ? act : null;
       if (ch.length) act = ch[ch.length - 1].t;

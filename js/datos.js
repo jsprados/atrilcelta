@@ -14,9 +14,19 @@
     co: { c: 'CO', n: 'Concierto, playlist y acordes (versión 3)', abc: 'solo acordes' },
     nc: { c: 'NHC', n: 'New Hampshire Country Dance Chord Book 4.0', abc: 'solo acordes' },
     pc: { c: 'PC', n: 'Pete Cooper, Irish Fiddle Solos', abc: 'solo índice' },
-    is: { c: 'IS', n: 'Irish Songs With Bass And Chords (cancionero en PDF)', abc: 'solo índice' }
+    ca: { c: 'CAN', n: 'Canciones, de siete cancioneros', abc: 'letra y melodía solo de las de dominio público; de las demás, ficha' }
   };
-  const ORDEN = ['yo', 'll', 's', 'tt', 'cd', 'rb', 'nh', 'ks', 'xm', 'co', 'nc', 'pc', 'is'];
+  /* libros de canciones y de lectura: abreviatura, título, qué trae de cada canción */
+  const LIB = {
+    CL: ['The Irish Songbook, de The Clancy Brothers y Tommy Makem', 'letra, melodía y arreglo para piano y guitarra'], IS: ['Irish Sheet Music With Chords And Bass (PDF)', 'letra, melodía, bajo y acordes'],
+    BK: ['Irish Songs, arreglos de Kenneth Baker', 'letra y arreglo para órgano, con acordes'], AL: ['Traditional Irish Favourites, for keyboard', 'letra y arreglo para teclado, con acordes'],
+    BJ: ['Irish Pub Songs for the 5-String Banjo, de Kelly J. Griner', 'letra y tablatura de banjo, con acordes'], PB: ['Irish Pub Songs, de Hal Leonard', 'letra, melodía y acordes; el libro digital no lleva páginas'],
+    CD: ['Craobh Dugan Seisiún Tunebook v4.2', 'melodía o letra, con acordes'], KSS: ['King Street Sessions Tunebook', 'melodía con acordes'], RB: ['The Red Book, 2ª edición', 'melodía con acordes'],
+    SITM: ['Aloys Fleischmann (ed.), Sources of Irish Traditional Music, c. 1600-1855, tomo II', 'melodía de la edición antigua'],
+    300: ['Grey Larsen, 300 Gems of Irish Music for All Instruments'], MII: ["Mark Fitzgerald y John O'Flynn (eds.), Music and Identity in Ireland and Beyond (2014)"], MCN: ['Richard Parfitt, Musical Culture and the Spirit of Irish Nationalism, 1848-1972'],
+    GTS: ['Susan H. Motherway, The Globalization of Irish Traditional Song Performance (2013)'], OTA: ['Rosemary Day, On the Air: 100 Years of Irish Radio (2026)']
+  };
+  const ORDEN = ['yo', 'll', 's', 'tt', 'cd', 'rb', 'nh', 'ks', 'xm', 'co', 'nc', 'pc', 'ca'];
   const TIPOS = {
     reel: 'Reel', jig: 'Jig', 'slip jig': 'Slip jig', hornpipe: 'Hornpipe', polka: 'Polka', slide: 'Slide', waltz: 'Vals', march: 'Marcha',
     air: 'Air', mazurka: 'Mazurka', schottische: 'Schottische', 'two-step': 'Two-step', polska: 'Polska', barndance: 'Barndance', strathspey: 'Strathspey',
@@ -34,10 +44,10 @@
     march: [92, 112], air: [60, 76], schottische: [120, 148], 'two-step': [100, 120], polska: [100, 116], barndance: [130, 160], strathspey: [96, 120], fling: [130, 160],
     carol: [84, 104], 'muiñeira': [96, 116], song: [92, 112], dance: [104, 126], 'set dance': [96, 120], otro: [100, 120]
   };
-  const D = { listo: false, tunes: [], id: new Map(), fam: new Map(), sets: [], setId: new Map(), programas: [], rejillas: [], rel: new Map(), enSets: new Map() };
+  const D = { listo: false, tunes: [], id: new Map(), fam: new Map(), sets: [], setId: new Map(), programas: [], rejillas: [], rel: new Map(), enSets: new Map(), letra: new Map() };
 
   const norm = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’'`]/g, '').replace(/[^a-z0-9#]+/g, ' ').trim();
-  const RUTAS = [['data/lola.json', 't'], ['data/sesiones-abc.json', 't'], ['data/top30.json', 't'], ['data/cd.json', 't'], ['data/rb.json', 't'], ['data/nh.json', 't'], ['data/kss.json', 't'], ['data/navidad.json', 't'], ['data/fichas.json', 't'], ['data/canciones.json', 't'],
+  const RUTAS = [['data/lola.json', 't'], ['data/sesiones-abc.json', 't'], ['data/top30.json', 't'], ['data/cd.json', 't'], ['data/rb.json', 't'], ['data/nh.json', 't'], ['data/kss.json', 't'], ['data/navidad.json', 't'], ['data/fichas.json', 't'], ['data/cancionero.json', 't'],
     ['data/sets.json', 'sets'], ['data/programas.json', 'programas'], ['data/rejillas.json', 'rejillas'], ['data/relaciones.json', 'rel'], ['data/kss-datos.json', 'kss']];
 
   async function traer(url, sube) {
@@ -55,6 +65,8 @@
     for (const o of D.tunes) meter(o);
     for (const s of D.sets) { D.setId.set(s.id, s); s.t.forEach((t, i) => en(D.enSets, t).push([s.id, i])); }
     for (const c of D.tunes) if (c.b === 'co' && c.mel) { c.f = D.familia(D.id.get(c.mel)); en(D.fam, c.f).push(c.id); }
+    /* qué canciones se cantan con la melodía de cada tune */
+    for (const c of D.tunes) if (c.b === 'ca' && c.mel) for (const i of c.mel) if (D.id.has(i)) en(D.letra, D.familia(D.id.get(i))).push(c.id);
     D.listo = true;
   };
   const en = (m, k) => { let v = m.get(k); if (!v) m.set(k, v = []); return v; };
@@ -74,8 +86,8 @@
     D.tunes = D.tunes.filter(o => o.b !== 'yo');
     for (const m of lista) {
       const o = Object.assign({}, m, { b: 'yo' }), org = m.base && D.id.get(m.base);
-      if (org) o.f = D.familia(org);
-      try { const R = Abc.parse(D.abc(o)); o.q = Abc.roundLen(R); const ps = R.ev.flatMap(e => e.p); o.rg = ps.length ? [Math.min(...ps), Math.max(...ps)] : null; if (R.bars.some(b => b.chords.length)) o.h = 1; } catch (e) { /* se muestra con aviso en su ficha */ }
+      if (org) o.f = D.familia(org); if (org && org.le) o.le = org.le;
+      try { const R = Abc.parse(D.abc(o)); o.q = Abc.roundLen(R); const ps = R.ev.flatMap(e => e.p); if (org && org.sy && R.ev.filter(e => !e.rest).length === org.sy.length) o.sy = org.sy; o.rg = ps.length ? [Math.min(...ps), Math.max(...ps)] : null; if (R.bars.some(b => b.chords.length)) o.h = 1; } catch (e) { /* se muestra con aviso en su ficha */ }
       D.tunes.push(o); meter(o);
     }
   };
@@ -87,8 +99,14 @@
     x = x || 1; const h = ['X:' + x, 'T:' + o.t]; for (const a of o.alt || []) h.push('T:' + a);
     if (o.c) h.push('C:' + o.c); if (o.or) h.push('O:' + o.or.join(', ')); if (o.fu) h.push('S:' + o.fu.join('; ')); if (o.src) h.push('S:' + o.src.replace(/\n/g, ' ')); if (o.b !== 'yo') h.push('B:' + D.cita(o)); if (o.b === 'll') for (const a of o.n || []) h.push('N:' + a); if (o.r && o.r !== 'otro') h.push('R:' + o.r);
     h.push('M:' + (o.m || '4/4'), 'L:' + (o.l || '1/8'), ...(o.tp ? ['Q:1/4=' + o.tp] : []), 'K:' + (o.k || 'C'));
-    return h.join('\n') + '\n' + (o.abc || '') + '\n';
+    const t = h.join('\n') + '\n' + (o.abc || '') + '\n'; if (!o.sy) return t;
+    /* con su letra: la primera estrofa bajo las notas y las demás al final */
+    return Abc.words(t, o.sy).trimEnd() + '\n' + o.le.slice(1).map(D.estrofa).map(e => e.map(l => 'W:' + l).join('\n')).join('\nW:\n') + '\n';
   };
+  D.esCan = o => o.b === 'ca' || !!o.le;
+  /* una estrofa sin acordes, renglón a renglón */
+  D.sinAc = l => l.replace(/\[[^\]]*\]/g, '').replace(/ {2,}/g, ' ').trim();
+  D.estrofa = e => e.flatMap(p => p[0] === 2 ? ['(Estribillo)'] : p.slice(1).map(D.sinAc));
   /* cabecera mínima: la que se dibuja y se reproduce */
   D.abcCorto = o => `X:1\nM:${o.m || '4/4'}\nL:${o.l || '1/8'}\nK:${o.k || 'C'}\n${o.abc || ''}\n`;
 
@@ -97,22 +115,24 @@
     if (o.b === 'yo') { const b = o.base && D.id.get(o.base); return b ? 'versión propia de ' + D.corta(b) : 'tune propio'; } if (o.b === 'co') return 'Concierto, n.º ' + o.pg;
     if (o.b === 'cd') { const s = (D.enSets.get(o.id) || []).find(x => D.setId.get(x[0]).b === 'cd'); return 'CD ' + (s ? 'set «' + D.setId.get(s[0]).n + '», ' : '') + 'p. ' + o.pg; }
     if (o.b === 'll') return 'LL set #' + o.set + ', p. ' + o.pg;
+    if (o.b === 'ca') return o.li.map(D.citaLib).join('; ');
     return D.clave(o) + ' p. ' + o.pg;
   };
-  D.corta = o => o.b === 'yo' ? 'versión propia' : o.b === 'co' ? 'Concierto, n.º ' + o.pg : D.clave(o) + ' p. ' + o.pg;
+  D.citaLib = ([b, p]) => b === 'SITM' ? 'SITM n.º ' + p : p ? b + ' p. ' + p : b;
+  D.corta = o => o.b === 'ca' ? D.citaLib(o.li[0]) + (o.li.length > 1 ? ' y ' + (o.li.length - 1) + ' más' : '') : o.b === 'yo' ? 'versión propia' : o.b === 'co' ? 'Concierto, n.º ' + o.pg : D.clave(o) + ' p. ' + o.pg;
   D.citaSet = s => s.b === 'yo' ? 'set propio' : (s.b === 's' ? 'S' + s.vol : FUENTES[s.b].c) + (s.b === 'cd' ? ' set «' + s.n + '»,' : '') + ' p. ' + s.pg;
   D.tono = function (k) { if (!k) return ''; const x = Abc.parseKey(k); return x.ok ? x.tonic + ' ' + MODOS[x.mode] : k; };
   D.tipo = r => TIPOS[r] || r || '';
   D.pulso = m => Abc.beatLen(m) === 3 ? 'negra con puntillo' : 'negra';
-  D.pop = f => { const s = new Set(); for (const i of D.fam.get(f) || []) { const o = D.id.get(i); if (o && o.b !== 'yo' && o.b !== 'll') s.add(o.b === 'tt' ? 's' : o.b); } if (D.kss && D.kss[f]) s.add('ks'); return s.size; };
+  D.pop = f => { const s = new Set(); for (const i of D.fam.get(f) || []) { const o = D.id.get(i); if (o && o.b === 'ca') { for (const [b] of o.li) s.add(b); } else if (o && o.b !== 'yo' && o.b !== 'll') s.add(o.b === 'tt' ? 's' : o.b); } if (D.kss && D.kss[f]) s.add('ks'); return s.size; };
 
   /* ---------- búsqueda ---------- */
   D.buscar = function (f) {
     const q = norm(f.q), pal = q ? q.split(' ') : [], out = [];
     /* las fichas del cancionero solo salen si se buscan o se piden */
-    const conCanciones = pal.length || (f.tipos && f.tipos.has('song')) || (f.fuentes && f.fuentes.has('is')) || (f.marcas && f.marcas.size);
+    const conCanciones = pal.length || (f.tipos && f.tipos.has('song')) || (f.fuentes && f.fuentes.has('ca')) || (f.marcas && [...f.marcas].some(m => m !== 'abc'));
     for (const o of D.tunes) {
-      if (o.b === 'is' && !conCanciones) continue;
+      if (o.b === 'ca' && !conCanciones) continue;
       if (f.tipos && f.tipos.size && !f.tipos.has(o.r)) continue;
       if (f.tonos && f.tonos.size && !f.tonos.has(o.k || '')) continue;
       if (f.fuentes && f.fuentes.size && !f.fuentes.has(o.b)) continue;
@@ -187,9 +207,11 @@
   };
 
   /* duración de una vuelta en segundos */
+  /* cuántas vueltas se ponen al añadir a un set: una canción, tantas como estrofas */
+  D.vueltas = o => o && o.le && o.sy ? o.le.length : 3;
   D.vuelta = (o, bpm) => { if (!o.q) return null; const b = Abc.beatLen(o.m); return o.q / b * 60 / bpm; };
   /* un tune con tempo impreso (♩ por minuto) usa el suyo; en los compases ternarios el pulso es la negra con puntillo */
-  D.tempo = (o, cual, pref) => { if (o.tp) return o.tp * 2 / Abc.beatLen(o.m); const r = (pref && pref[o.r]) || TEMPO[o.r] || TEMPO.otro; return r[cual === 'estudio' ? 0 : 1]; };
-  D.FUENTES = FUENTES; D.TIPOS = TIPOS; D.PLURAL = PLURAL; D.TEMPO = TEMPO; D.MODOS = MODOS; D.ORDEN = ORDEN; D.norm = norm; D.en = en;
+  D.tempo = (o, cual, pref) => { if (o.bp) return o.bp; if (o.tp) return o.tp * 2 / Abc.beatLen(o.m); const r = (pref && pref[o.r]) || TEMPO[o.r] || TEMPO.otro; return r[cual === 'estudio' ? 0 : 1]; };
+  D.FUENTES = FUENTES; D.LIB = LIB; D.TIPOS = TIPOS; D.PLURAL = PLURAL; D.TEMPO = TEMPO; D.MODOS = MODOS; D.ORDEN = ORDEN; D.norm = norm; D.en = en;
   if (typeof module !== 'undefined' && module.exports) module.exports = D; else root.Datos = D;
 })(typeof self !== 'undefined' ? self : this);

@@ -21,7 +21,9 @@
   const tono = p => `<pitch><step>${p[0]}</step>${p[1] ? `<alter>${p[1]}</alter>` : ''}<octave>${p[2]}</octave></pitch>`;
   const MODO = { '': 'major', maj: 'major', m: 'minor', dor: 'dorian', mix: 'mixolydian', phr: 'phrygian', lyd: 'lydian', loc: 'locrian' };
   X.haz = function (abc, op) {
-    op = op || {}; const R = Abc.parse(abc), S = []; let k0 = null, m0 = null, liga = {}, ab = null, no = 0;
+    op = op || {}; const R = Abc.parse(abc), S = []; let k0 = null, m0 = null, liga = {}, ab = null, no = 0, ns = 0, gui = false;
+    /* letra: una sílaba por nota; el guion une con la siguiente y «_» alarga */
+    const verso = () => { const t = op.sy && op.sy[ns++], sig = op.sy && op.sy[ns]; if (!t || t === '*' || t === '_') return ''; const h = /-$/.test(t), q = h ? (gui ? 'middle' : 'begin') : gui ? 'end' : 'single'; gui = h; return `<lyric number="1"><syllabic>${q}</syllabic><text>${esc(t.replace(/-$/, '').replace(/\u2011/g, '-').replace(/-$/, ''))}</text>${!h && sig === '_' ? '<extend/>' : ''}</lyric>`; };
     const ini = s => /\|:|::|:\|:|\[:/.test(s || ''), fin = s => /:\||::/.test(s || '');
     R.bars.forEach((b, i) => {
       const sig = R.bars[i + 1], lleno = Abc.meterLen(b.meter) || b.d, corto = b.d < lleno - 1e-6, izq = ini(b.left), der = fin(b.right), v = b.volta && b.volta.length ? b.volta.join(', ') : null;
@@ -39,10 +41,11 @@
         const abre = dentro && ig(gr, e.d * r / n / (TIPO.find(x => x[1] === t) || [1])[0]), tresPos = pos && j + 1 < b.n1 && figura(pos.d)[2] === r && figura(pos.d)[3] === n, cierra = dentro && (gr >= r - 1e-3 || !tresPos);
         const fg = `<voice>1</voice><type>${t}</type>${'<dot/>'.repeat(pt)}${r !== 1 ? `<time-modification><actual-notes>${r}</actual-notes><normal-notes>${n}</normal-notes></time-modification>` : ''}`;
         if (e.rest) { s += `<note><rest/><duration>${du}</duration>${fg}${dentro && (abre || cierra) ? `<notations>${abre ? '<tuplet type="start" bracket="no"/>' : ''}${cierra ? '<tuplet type="stop"/>' : ''}</notations>` : ''}</note>`; liga = {}; if (cierra) gr = 0; continue; }
+        const ly = verso();
         e.p.slice().sort((x, y) => x - y).forEach((p, q) => {
           const paró = liga[p], sale = e.tie, no2 = []; if (paró) no2.push('<tied type="stop"/>'); if (sale) no2.push('<tied type="start"/>'); if (!q && abre) no2.push('<tuplet type="start" bracket="no"/>'); if (!q && cierra) no2.push('<tuplet type="stop"/>');
           if (!q && /~|roll/.test(e.deco || '')) no2.push('<ornaments><turn/></ornaments>'); if (!q && /T|trill/.test(e.deco || '')) no2.push('<ornaments><trill-mark/></ornaments>'); if (!q && /H|fermata/.test(e.deco || '')) no2.push('<fermata/>');
-          s += `<note>${q ? '<chord/>' : ''}${tono(altura(p, e.nm))}<duration>${du}</duration>${paró ? '<tie type="stop"/>' : ''}${sale ? '<tie type="start"/>' : ''}${fg}${no2.length ? `<notations>${no2.join('')}</notations>` : ''}</note>`; });
+          s += `<note>${q ? '<chord/>' : ''}${tono(altura(p, e.nm))}<duration>${du}</duration>${paró ? '<tie type="stop"/>' : ''}${sale ? '<tie type="start"/>' : ''}${fg}${no2.length ? `<notations>${no2.join('')}</notations>` : ''}${q ? '' : ly}</note>`; });
         const L = {}; if (e.tie) for (const p of e.p) L[p] = 1; liga = L; if (cierra) gr = 0;
       }
       void nue; const cv = ab && (der || !sig || (sig.volta && sig.volta.length) || /\|\||\|\]/.test(b.right) || ini(sig.left));
