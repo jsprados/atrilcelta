@@ -1,6 +1,6 @@
 {
-"version": "4fde9e7946c7",
-"fecha": "25/12/2026, 21:26",
+"version": "fcf8d5bdfad1",
+"fecha": "25/12/2026, 21:44",
 "ficheros": {
 "404.html": "9c4a1872e35d56731ff5958bb26f08d8c2ae2c26cff1b0c63013fc415996e31b",
 "app.css": "86baf35e60db4fb11a2d0a86c48e78c9f5362175157a0088f3780f16090fd9e4",
@@ -45,8 +45,8 @@
 "en/data/enlaces.json": "6630b30838a6e06008a438174ba48ddb1c15bdfb74753286b1ecc7ab299c0d4d",
 "en/data/historias.json": "e478ad6a89829c34d2c08d10045fe32b7cc84c1e1c609b18dace6e3aafaac69f",
 "en/data/origenes.json": "493a3dc6e4758a29cd079dcb8e86a1d5ebce85c26ffbdd18c34d90dbe39bfaf9",
-"en/index.html": "8eb3fe7f7c6266a24e0f3f8c8f23388bd3045b8f43c64a0ca3dde691c192042d",
-"en/js/abc.js": "f902bc0f406e61a5bcf76ad78f3ee518a87cda23cc5e7d7c07fbd3afb19f5289",
+"en/index.html": "88a0f2a79ab2e9cce030531d8b7c3dffdd86abe1e7786bc1d8f52ac71c85264f",
+"en/js/abc.js": "6a6ebe16249f34397c1ce2a45afd2d1db90da2938d9606794291f63fc23ab0a0",
 "en/js/acordes.js": "57a7ece377327ba6d7f9075a250bf69e957e32b2ea7fa9edaf2bb536baaa29ee",
 "en/js/app.js": "387d623a1be5b04ca0aed16b6cb7f29734c3d9fb6dd80855b2557d688ef18042",
 "en/js/aprender.js": "a220c407ea79ceb654ed5bbd107f8fb9b308c4514e93a1d400014c291ef493e5",
@@ -56,7 +56,7 @@
 "en/js/compartir.js": "93c25457437e84e6e801b7b94d38795a6afd14fde5774ec8d72e14874036fa0e",
 "en/js/datos.js": "48a0c2218565316224a60a620db6606c9a67b377c6f12b07cf3447807d6f0c8b",
 "en/js/digitos.js": "c1d09f13b8261a3f8bc1125747bbaf23b71613fafabe875b8bce6ac1d57d2ae6",
-"en/js/edicion.js": "1fbf651557c2557155faa94a10d10b9206cd3d05e82db744d550cc4daece87d8",
+"en/js/edicion.js": "69e4a1ba738ec8e09639c199c3aaa9fa1a602b2d6825db3e15486175acaa26a4",
 "en/js/editor.js": "f8f5a0a42babc47ddf459bd45724a77fdf61801ee989a3e8c7161d2dbc76adf4",
 "en/js/enlaces.js": "0f71d36c6dd0bd2770427142b578585d2dad2ef7c847ede0f625524c96d09105",
 "en/js/exportar.js": "4b00f6923af59e667c4419d18eb63dc16717c193e87e033a008cd3df62f389da",
@@ -87,8 +87,8 @@
 "iconos/icono-max-512.png": "2aeb635421a796d8eef2118060c3bb6f6a9f45d4e99133d83d40de8d0ee22f96",
 "iconos/icono.svg": "a0c25a320e2883326084f3fff248627d6877e3b29a0ed31dc8eaf150e759cd19",
 "iconos/tarjeta.png": "656c8f242016aeea8025d72fe0166f51cb0cb267220839d8a58b5c8ca13d1253",
-"index.html": "fcb9b8b0f1ef2a9932312f7f69dac40fa822a94b7b9cf68baba21bf183039f7e",
-"js/abc.js": "4a41bf114fecffa40cba075efcb451f4e814441dfce0ff4a72fcada6e4258318",
+"index.html": "1f610b118895b91b80b24d85a3a25101d42649012f5f3392e492c38ddd5f9ee7",
+"js/abc.js": "1b4f20e6f78dd8362c17439bddeb66df40d57ea1f7c75839d2d04ffd0fbe4e08",
 "js/acordes.js": "221a63bd2b47d58807a5ddd8592eba4ce78c30f2963998aa08ac404acceb5807",
 "js/app.js": "257ad7e5682a3eb166cab2751b69113b5f989bf7d47847567fd7535407bf0487",
 "js/aprender.js": "8537194ae5587ab14247d57df6f34c13c462d99fc7b7b6732c3a98a6bcae6d05",
@@ -98,7 +98,7 @@
 "js/compartir.js": "0301da0dfc274bf28c0f9c2109927cea8d1fef8378014ce5c3d3de2650654590",
 "js/datos.js": "8814ec0fa33895c62d95ff14aeeb7809348fbd57f6242e967f839e6f4aecf810",
 "js/digitos.js": "bac3a3c9a87cefaad21cf7ec4c03b4c81a8184b7c3dc59b524d0e59c8b034607",
-"js/edicion.js": "1fbf651557c2557155faa94a10d10b9206cd3d05e82db744d550cc4daece87d8",
+"js/edicion.js": "69e4a1ba738ec8e09639c199c3aaa9fa1a602b2d6825db3e15486175acaa26a4",
 "js/editor.js": "85c08745bfc6fb346c5ce47cccd61d8a6d4b78edc6a8a440e76c17676fe86488",
 "js/enlaces.js": "f9485a870a0090757b32d82333667d2ec9381faa1d21477d9266da92c60ca471",
 "js/exportar.js": "e631e27a90814d1a91805da78fd0a570f16777ab4f6b84a8aaefec151088c925",
@@ -123,6 +123,6 @@
 "manifest.webmanifest": "1bae6df41939d7f58ca2ed7874d6fa28b7d2b82ebda85ac6cc70db97505f200e",
 "robots.txt": "6d3870dfb3399df170b973025c3702d20eb1dfd0a830f6ee9068c7898d00d105",
 "sitemap.xml": "8bf0a17f63b7f57e78227caa97896f8cc2eaa0b0ad098c233a73d32991455d47",
-"sw.js": "9bd49d06269a452c6f6284b959482d835c4ed355e680117abca559899629496f"
+"sw.js": "9e981b43b347c1b64078dfd74344a9d4122404964357e1f964c68bc30f544245"
 }
 }

@@ -513,6 +513,7 @@
   }
   function reflow(src, o) {
     /* recoloca los saltos de línea para que quepan en o.width; no toca ninguna nota */
+    src = src.replace(/:\|\|:/g, '::').replace(/\|\|:/g, '|:'); /* escrito de otra manera, el signo de repetición se partía en dos al cambiar de línea y no se dibujaba */
     const R = parse(src, o.def), B = R.bars; if (!B.length || !o.width) return src;
     /* con letra debajo, cada nota pide al menos el ancho de su sílaba */
     if (o.sy) { let n = 0; o = Object.assign({}, o, { anc: R.ev.map(e => { if (e.rest) return 0; const s = o.sy[n++] || ''; return /^[_*]?$/.test(s) ? 0 : s.length * 7 + 10; }) }); }
