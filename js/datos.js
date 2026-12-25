@@ -60,7 +60,7 @@
   }
   D.cargar = async function (avance) {
     let b = 0; const up = n => { b += n; avance && avance(b); };
-    const R = await Promise.all(RUTAS.map(([u]) => traer(u, up)));
+    const R = await Promise.all(RUTAS.map(([u]) => traer(u, up))); if (root.I18N) R.forEach(x => root.I18N.datos(x)); /* solo en la edición inglesa: notas y fuentes de los tunes */
     R.forEach((x, i) => { const k = RUTAS[i][1]; if (k === 't') D.tunes.push(...x); else if (k === 'rel') for (const [a, z, s, t] of x) { en(D.rel, a).push({ id: z, s, t }); en(D.rel, z).push({ id: a, s, t }); } else D[k] = x; });
     for (const o of D.tunes) meter(o);
     for (const s of D.sets) { D.setId.set(s.id, s); s.t.forEach((t, i) => en(D.enSets, t).push([s.id, i])); }
@@ -123,7 +123,7 @@
   D.citaSet = s => s.b === 'yo' ? 'set propio' : (s.b === 's' ? 'S' + s.vol : FUENTES[s.b].c) + (s.b === 'cd' ? ' set «' + s.n + '»,' : '') + ' p. ' + s.pg;
   D.tono = function (k) { if (!k) return ''; const x = Abc.parseKey(k); return x.ok ? x.tonic + ' ' + MODOS[x.mode] : k; };
   D.tipo = r => TIPOS[r] || r || '';
-  D.pulso = m => Abc.beatLen(m) === 3 ? 'negra con puntillo' : 'negra';
+  D.pulso = m => Abc.beatLen(m) === 3 ? 'negras con puntillo' : 'negras';
   D.pop = f => { const s = new Set(); for (const i of D.fam.get(f) || []) { const o = D.id.get(i); if (o && o.b === 'ca') { for (const [b] of o.li) s.add(b); } else if (o && o.b !== 'yo' && o.b !== 'll') s.add(o.b === 'tt' ? 's' : o.b); } if (D.kss && D.kss[f]) s.add('ks'); return s.size; };
 
   /* ---------- búsqueda ---------- */

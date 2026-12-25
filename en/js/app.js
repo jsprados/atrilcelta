@@ -1,0 +1,403 @@
+/* Aplicación: rutas, biblioteca y ficha de cada tune. */
+(function (root) {
+  'use strict';
+  const { $, $$, esc, ic, boton, icono, aviso, hoja } = UI, D = Datos, G = Guardar, S = Sonido, P = Partitura;
+  const App = { sec: 'tunes', id: null, o: null, tr: 0, H: null, tab: 'partitura', filtro: { q: '', tipos: new Set(), tonos: new Set(), fuentes: new Set(), marcas: new Set(), niveles: new Set(), orden: 'titulo', agrupar: true, notas: false }, vistas: [], secciones: {} };
+  const F = App.filtro, pref = () => G.prefs;
+  const nomK = k => P.nombre(k, false);
+  App.tono = k => esc(D.tono(k).replace(/([A-G])b/, '$1♭').replace('#', '♯'));
+
+  /* ---------- lista de tunes ---------- */
+  const CHIPS = ['reel', 'jig', 'slip jig', 'hornpipe', 'polka', 'slide', 'waltz', 'march', 'air', 'mazurka', 'schottische', 'strathspey', 'two-step', 'carol', 'song'];
+  let filas = [], vistos = 0, vigia = null;
+  function listaTunes() {
+    const L = $('#lista'); const n = nActivos();
+    L.innerHTML = `<div class="busca"><div class="campo">${ic('lupa')}<label class="sr" for="q">Search</label><input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${F.notas ? 'Notes: G3 GBd edB' : 'Title, composer or set'}" value="${esc(F.q)}"></div>
+<button type="button" class="b" data-a="notas" aria-pressed="${F.notas}" aria-label="Search by notes" title="Search by notes">${ic('nota')}</button><button type="button" class="b" data-a="filtros" aria-label="Filters${n ? ': ' + n + ' on' : ''}">${ic('filtro')}<b>${n || ''}</b></button></div>
+<div class="chips scroll" id="ctipos"></div><div class="cuenta"><span id="cuantos" role="status"></span><button type="button" data-a="incipits">${pref().sininc ? 'Show bars' : 'Compact list'}</button></div><ul id="tl"></ul><div class="mas" id="mas"></div>`;
+    L.classList.toggle('sininc', !!pref().sininc); pintaChips(); buscaYpinta();
+    $('#q').addEventListener('input', e => { F.q = e.target.value; clearTimeout(App.tq); App.tq = setTimeout(buscaYpinta, 140); });
+  }
+  const nActivos = () => F.tonos.size + F.fuentes.size + F.marcas.size + F.niveles.size + (F.orden !== 'titulo' ? 1 : 0) + (F.agrupar ? 0 : 1);
+  function pintaChips() {
+    const v = {}, c = {}; for (const o of D.tunes) if (o.abc || !F.marcas.has('abc')) (v[o.r] = v[o.r] || new Set()).add(D.familia(o)); for (const r in v) c[r] = v[r].size; /* tunes distintos de cada tipo */
+    $('#ctipos').innerHTML = `<button type="button" class="chip" data-a="tipo" data-v="" aria-pressed="${!F.tipos.size}">All</button>` + CHIPS.map(t => `<button type="button" class="chip" data-a="tipo" data-v="${t}" aria-pressed="${F.tipos.has(t)}">${D.PLURAL[t]} <small>${c[t] || 0}</small></button>`).join('');
+  }
+  async function buscaYpinta() {
+    if (F.notas && F.q.trim()) {
+      const R = Abc.parse('X:1\nM:none\nL:1/8\nK:C\n' + F.q.replace(/[^A-Ga-gz,'^_=\d/|() ]/g, '') + '\n'), ps = R.ev.filter(e => !e.rest).map(e => Math.max(...e.p));
+      if (ps.length < 5) { filas = []; pintaFilas('Type at least 5 notes in ABC. Key and rhythm do not matter.'); return; }
+      if (!D.melodias) { $('#cuantos').textContent = 'Getting the melodies ready…'; await D.prepararMelodias(x => { const c = $('#cuantos'); if (c) c.textContent = 'Getting the melodies ready… ' + Math.round(x * 100) + ' %'; }); if (!F.notas) return; }
+      filas = D.porNotas(ps).filter(r => !F.tipos.size || F.tipos.has(r.rep.r)); pintaFilas(filas.length ? '' : 'No melody contains those notes. Try fewer, or a different fragment.');
+    } else { filas = D.buscar(Object.assign({ estado: G.marcas }, F)); pintaFilas(''); }
+  }
+  function pintaFilas(msg) {
+    const ul = $('#tl'); if (!ul) return; if (vigia) vigia.disconnect(); vigia = null; vistos = 0; ul.textContent = '';
+    const nt = filas.length;
+    $('#cuantos').textContent = msg ? '' : F.notas && F.q.trim() ? UI.n(nt, 'match', 'matches') : F.agrupar ? UI.n(nt, 'tune', 'different tunes') : UI.n(nt, 'version', 'versions');
+    /* con «Con partitura» puesto, lo que solo está en el índice también se ofrece */
+    const ind = !msg && !F.notas && F.marcas.has('abc') && (F.q.trim() || !nt) ? D.buscar(Object.assign({ estado: G.marcas }, F, { marcas: new Set([...F.marcas].filter(x => x !== 'abc')) })).length - nt : 0, bi = ind > 0 ? `<div class="fila-b" style="justify-content:center">${boton('verindice', 'libro', nt ? 'And ' + UI.n(ind, 'more in the index', 'more in the index') : 'See ' + UI.n(ind, 'entry', 'entries') + ' in the index')}</div>` : '';
+    if (!filas.length && bi) { $('#mas').innerHTML = `<div class="vacio"><p>There is no score under that name, but it is in the index of the books.</p>${bi}</div>`; return; }
+    App.indice = bi;
+    if (!filas.length) { $('#mas').innerHTML = `<div class="vacio"><p>${esc(msg || 'No tunes match those filters.')}</p>${!msg && (nActivos() || F.tipos.size || F.q) ? boton('limpiar', '', 'Clear filters') : ''}</div>`; return; }
+    masFilas(); $('#lista').scrollTop = 0;
+  }
+  /* el tune sale en la búsqueda por el nombre de un set que lo contiene */
+  const enCual = o => { const w = D.norm(F.q).split(' '), s = (D.enSets.get(o.id) || []).map(([i]) => D.setId.get(i)).find(s => w.every(x => D.norm(s.n).includes(x))); return s ? ' · in “' + esc(s.n) + '”' : ''; };
+  const corta = o => o.b === 'cd' ? 'CD p. ' + o.pg : o.b === 'ca' ? D.corta(o) : D.cita(o);
+  App.filaTune = function (r) {
+    const o = r.rep, fav = G.marcas.fav[r.f], est = G.marcas.est[r.f];
+    return `<li class="t" data-id="${o.id}"${App.o && D.familia(App.o) === r.f ? ' aria-current="true"' : ''}><a href="#t-${o.id}"><span class="nom">${esc(o.t)}</span>${o.abc ? `<span class="inc" data-inc="${o.id}"></span>` : ''}<span class="meta"><b>${esc(D.tipo(o.r))}</b>${o.k ? ' · ' + App.tono(o.k) : ''} · ${esc(corta(o))}${r.n > 1 ? ' · ' + r.n + ' versions' : ''}${!o.abc ? ' · ' + (o.le ? 'lyrics and chords' : o.g || o.nc ? 'chords only' : 'index only') : ''}${est ? ' · ' + (est === 2 ? 'I know it' : 'learning') : ''}${r.err ? ' · with ' + UI.n(r.err, 'different note', 'different notes') : ''}${r.p === 0.3 ? enCual(o) : ''}</span></a><button type="button" class="ic" data-a="fav" data-f="${esc(r.f)}" aria-pressed="${!!fav}" aria-label="Favourite: ${esc(o.t)}">${ic('estrella', 'est')}</button></li>`;
+  };
+  function masFilas() {
+    const ul = $('#tl'), L = filas.slice(vistos, vistos + 60); ul.insertAdjacentHTML('beforeend', L.map(App.filaTune).join('')); vistos += L.length;
+    if (!pref().sininc) P.vigila($$('.inc', ul).filter(n => !n.firstChild));
+    const m = $('#mas'); m.innerHTML = vistos < filas.length ? boton('masfilas', '', 'Show more (' + (filas.length - vistos) + ')') : App.indice || '';
+    if (vistos < filas.length && vistos < 300) { const o = vigia = new IntersectionObserver(x => { if (x.some(q => q.isIntersecting)) { o.disconnect(); if (o === vigia && m.isConnected && $('#mas') === m) masFilas(); } }, { root: $('#lista'), rootMargin: '600px' }); o.observe(m); }
+  }
+  App.refrescaLista = () => { if (App.sec === 'tunes' && $('#tl')) { const y = $('#lista').scrollTop, v = vistos; filas = F.notas && F.q.trim() ? filas : D.buscar(Object.assign({ estado: G.marcas }, F)); pintaFilas(''); while (vistos < v && vistos < filas.length) masFilas(); $('#lista').scrollTop = y; } };
+
+  function hojaFiltros() {
+    const cu = (k, v) => D.tunes.reduce((n, o) => n + (o[k] === v ? 1 : 0), 0), tonos = {}; for (const o of D.tunes) if (o.k) tonos[o.k] = (tonos[o.k] || 0) + 1;
+    const chip = (c, v, t, n) => `<button type="button" class="chip" data-c="${c}" data-v="${esc(v)}" aria-pressed="${F[c].has(v)}">${t}${n !== undefined ? ` <small>${n}</small>` : ''}</button>`;
+    const d = hoja('Filters', '', () => { listaTunes(); });
+    const pinta = () => {
+      d.cuerpo.innerHTML = `<h3>Key</h3><div class="chips w">${Object.entries(tonos).sort((a, b) => b[1] - a[1]).map(([k, n]) => chip('tonos', k, App.tono(k), n)).join('')}</div>
+<h3>Book</h3><div class="chips w">${D.ORDEN.filter(b => cu('b', b)).map(b => chip('fuentes', b, esc(D.FUENTES[b].n), cu('b', b))).join('')}</div>
+<h3>Estimated level</h3><div class="chips w">${[1, 2, 3, 4, 5].map(n => chip('niveles', String(n), esc(Historia.NIVEL[n]), cu('ni', n))).join('')}</div>
+<h3>Only those that…</h3><div class="chips w">${[['fav', 'Are favourites'], ['aprendo', 'I am learning'], ['se', 'I know'], ['comunes', 'Are in 3 books or more'], ['acordes', 'Have chords'], ['abc', 'Have a score'], ['whistle', 'Fit on a D whistle'], ['avisos', 'Have reading notes']].map(([v, t]) => chip('marcas', v, t)).join('')}</div>
+<h3>Order</h3><select id="forden" aria-label="Order">${[['titulo', 'By title'], ['libros', 'Those in most books first'], ['tipo', 'By type'], ['tono', 'By key'], ['pagina', 'By book and page']].map(([v, t]) => `<option value="${v}"${F.orden === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
+<label class="chk"><input type="checkbox" id="fagr"${F.agrupar ? ' checked' : ''}> One row per tune, with its versions inside</label>
+<div class="fila-b">${`<button type="button" class="b p" data-cierra>See ${D.buscar(Object.assign({ estado: G.marcas }, F)).length} results</button>`}<button type="button" class="b" id="flimpia">Clear filters</button><button type="button" class="b" id="fcsv">${ic('baja')}List as CSV</button></div>`;
+    }; pinta();
+    d.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { const s = F[b.dataset.c]; s.has(b.dataset.v) ? s.delete(b.dataset.v) : s.add(b.dataset.v); const y = d.scrollTop; pinta(); d.scrollTop = y; } if (e.target.closest('#flimpia')) { limpia(); pinta(); } if (e.target.closest('#fcsv')) bajaCsv(); });
+    d.addEventListener('change', e => { if (e.target.id === 'forden') F.orden = e.target.value; if (e.target.id === 'fagr') F.agrupar = e.target.checked; pinta(); });
+  }
+  /* lista para hoja de cálculo, con las columnas fijas del proyecto */
+  function bajaCsv() {
+    const q = x => { x = String(x === undefined || x === null ? '' : x); if (/^[=+@-]/.test(x)) x = "'" + x; return /[,"\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+    const L = D.buscar(Object.assign({ estado: G.marcas }, F)).map(r => { const o = r.rep; return [o.t, D.tipo(o.r), o.m || '', D.tono(o.k), o.b === 'yo' ? 'My own version' : o.b === 's' ? 'Irish Session Tunes, Session ' + o.vol : D.FUENTES[o.b].n, o.pg || '', (D.enSets.get(o.id) || []).map(([i]) => D.setId.get(i).n).join(', '), G.marcas.nota[D.familia(o)] || ''].map(q).join(','); });
+    UI.baja('tunes.csv', '\uFEFF' + ['Title,Type,Time signature,Key,Source,Page,Set,Notes', ...L].join('\r\n') + '\r\n');
+  }
+  const limpia = () => { F.q = ''; F.orden = 'titulo'; F.agrupar = true; F.notas = false; for (const k of ['tipos', 'tonos', 'fuentes', 'marcas', 'niveles']) F[k].clear(); };
+
+  /* ---------- ficha ---------- */
+  App.textoDe = o => D.abcCorto(o);
+  App.ver = function (id) {
+    const o = D.id.get(id), Z = $('#ficha'); App.vistas = App.vistas.filter(v => v.fija);
+    if (!o) { Z.innerHTML = `<div class="vacio"><h2>That tune is not here</h2><p>It may be a version of your own that you have deleted.</p><a class="b" href="#tunes">See all tunes</a></div>`; return; }
+    const can = D.esCan(o), otro = !App.o || App.o.id !== id; if (otro) { App.tr = App.trPend || 0; App.trPend = 0; App.pon = null; const cam = !App.o || D.familia(App.o) !== D.familia(o);
+      /* una ficha sin partitura abre en Acordes, pero el tune siguiente vuelve a la pestaña de antes */
+      if (can) { /* las canciones recuerdan su propia pestaña */ if (!App.enCan) App.tabT = App.forz || App.tab; App.forz = ''; App.tab = App.tabC || 'letra'; } else if (App.enCan) App.tab = App.tabT || 'partitura'; App.enCan = can;
+      if (can) { /* nada más que hacer */ } else if (!o.abc) { if (!App.forz && App.tab !== 'acordes' && App.tab !== 'versiones') App.forz = App.tab; if (cam) App.tab = 'acordes'; } else { if (App.forz) App.tab = App.forz; App.forz = ''; if (cam && App.tab === 'abc') App.tab = 'partitura'; } }
+    if (!can && !o.abc && App.tab !== 'versiones') App.tab = 'acordes'; App.o = o; App.id = id;
+    const V = D.versiones(o), f = D.familia(o), fav = G.marcas.fav[f], est = G.marcas.est[f] || 0;
+    const alt = (o.alt || []).filter(a => !o.t.includes(a)); const T = can ? [...(Canciones.letraDe(o) ? [['letra', 'Lyrics']] : []), ...(o.abc ? [['partitura', 'Score'], ['acordes', 'Chords']] : o.le ? [['acordes', 'Chords']] : []), ...(o.b === 'ca' ? [['ficha', 'Info']] : [['versiones', 'Versions']]), ...(o.abc ? [['abc', 'ABC']] : [])] : o.abc ? [['partitura', 'Score'], ['acordes', 'Chords'], ['parejas', 'Pairings'], ['versiones', 'Versions'], ['abc', 'ABC']] : [['acordes', o.g || o.nc ? 'Chords' : 'Info'], ['versiones', 'Versions']]; if (can && !T.some(x => x[0] === App.tab)) App.tab = T[0][0];
+    const LE = can ? [] : D.letra.get(f) || [];
+    Z.innerHTML = `<div class="hoja"><h2>${esc(o.t)}</h2><div class="subl"><p class="sub">${esc(D.tipo(o.r))}${o.m ? ' · ' + esc(o.m) : ''}<span id="stono"></span>${o.tp ? ' · <span class="nob">quarter = ' + o.tp + '</span>' : ''}</p>${icono('fav', 'estrella', 'Favourite', `data-f="${esc(f)}" aria-pressed="${!!fav}"`).replace('class="i"', 'class="i est"')}${icono('estado', est === 2 ? 'hecho' : est === 1 ? 'libro' : 'marca', est === 2 ? 'I know it' : est === 1 ? 'Learning' : 'Mark as learning', `data-f="${esc(f)}"`)}</div>
+<p class="alt">${alt.length ? 'Also: ' + esc(alt.join('; ')) + '. ' : ''}${o.c ? esc(o.c) + '. ' : ''}${o.v && o.b !== 'yo' ? esc(o.v) + '. ' : ''}<b>[${esc(D.cita(o))}]</b></p>
+${V.length > 1 || LE.length ? `<div class="vers scroll" role="group" aria-label="Versions of this tune">${V.map(v => { const s = v.id === o.id ? null : D.parecido(o, v); return `<a class="chip" href="#t-${v.id}"${v.id === o.id ? ' aria-current="true"' : ''}>${v.b === 'yo' ? 'My version' : v.b === 'co' ? 'Concert' : v.b === 'ca' ? 'Song' : esc(D.clave(v)) + ' ' + esc(v.pg)}${v.k ? ' <small>' + esc(nomK(v.k)) + (s === 100 ? ' · identical' : s ? ' · ' + s + ' %' : '') + '</small>' : ''}</a>`; }).join('')}${LE.map(i => D.id.get(i)).map(v => `<a class="chip" href="#t-${v.id}">${ic('letra')}Song${LE.length > 1 || D.norm(v.t) !== D.norm(o.t) ? ': ' + esc(v.t) : ''}</a>`).join('')}</div>` : ''}
+<div class="fila-b acc">${o.abc || o.g || o.nc ? boton('toca', 'play', o.abc ? 'Play' : 'Chords', { c: 'p' }) : ''}${o.abc || o.g ? boton('aset', 'mas', '<span class="largo">Add to a set</span><span class="corto">Set</span>', { d: 'aria-label="Add to a set"' }) : ''}${!can && !o.abc && V.some(v => v.abc) ? (v => `<a class="b p" href="#t-${v.id}">${ic('nota')}Score in ${esc(v.b === 'yo' ? 'my version' : D.corta(v))}</a>`)(V.find(v => v.abc)) : ''}${!o.abc && o.g ? boton('historia', 'libro', '<span class="largo">Story</span>', { d: 'aria-label="Story" title="Story"' }) : boton('historia', 'libro', 'Story')}${!o.abc && o.g ? boton('descarga', 'baja', '<span class="largo">Download</span>', { d: 'aria-label="Download as PDF or MIDI" title="Download"' }) : ''}</div>
+<div class="tabs scroll" role="tablist">${T.map(([k, t]) => `<button type="button" role="tab" data-a="tab" data-v="${k}" aria-selected="${App.tab === k}">${t}</button>`).join('')}</div><div id="tabc"></div></div>`;
+    if (otro) Z.scrollTop = 0; const ch = $('.vers [aria-current]', Z); if (ch) ch.parentNode.scrollLeft = ch.offsetLeft - ch.parentNode.offsetLeft - 40; pintaTono(); pintaTab(); if (!S.sonando) cargaEnRep(); marcaActual();
+  };
+  const marcaActual = () => { const f = App.o && D.familia(App.o); for (const li of $$('#tl .t, #cl .t')) { const o = D.id.get(li.dataset.id); if (o && D.familia(o) === f) li.setAttribute('aria-current', 'true'); else li.removeAttribute('aria-current'); } };
+  App.abcActual = () => { const o = App.o; let t = o.abc ? D.abcCorto(o) : o.g ? Acordes.abcDeRejilla(o.g, o.m, o.k) : o.nc ? Acordes.abcDeRejilla(D.rejillas[o.nc[0]].g, D.rejillas[o.nc[0]].m || '4/4', 'C') : ''; return App.tr ? Abc.transpose(t, App.tr) : t; };
+  function pintaTono() { const e = $('#stono'); if (!e) return; const o = App.o; if (!o.k) { e.textContent = ''; return; } const k = App.tr ? Abc.keyName(Abc.newKey(Abc.parseKey(o.k), App.tr)) : o.k; e.innerHTML = ' · ' + App.tono(k) + (o.ki ? ` <span class="inf">${o.ki === 2 ? 'mode uncertain' : 'mode inferred'}</span>` : '') + (App.tr ? ` <span class="inf">(original: ${App.tono(o.k)})</span>` : ''); }
+  function pintaTab() { const c = $('#tabc'); if (!c) return; Canciones.para(); App.H = null; App.digi = null; App.vistas = App.vistas.filter(v => v.fija); ({ partitura: tabPartitura, acordes: tabAcordes, parejas: Parejas.pinta, versiones: tabVersiones, abc: tabAbc, letra: Canciones.tabLetra, ficha: Canciones.tabFicha }[App.tab] || tabPartitura)(c); }
+
+  function tabPartitura(c) {
+    const o = App.o, z = pref().zoom || 1;
+    c.innerHTML = `<div class="barra fila-b"><div class="grupo" role="group" aria-label="Transpose">${icono('tr', 'menos', 'Down a semitone', 'data-v="-1"')}<output id="otr">${App.tr ? (App.tr > 0 ? '+' : '−') + Math.abs(App.tr) : 'Key'}</output>${icono('tr', 'mas', 'Up a semitone', 'data-v="1"')}</div>
+<div class="grupo" role="group" aria-label="Size">${icono('zoom', 'chica', 'Smaller', 'data-v="-1"')}${icono('zoom', 'grande', 'Larger', 'data-v="1"')}</div>${boton('descarga', 'baja', '<span class="largo">Download</span>', { c: 'mini', d: 'aria-label="Download or print: PDF, ABC, MIDI and MusicXML" title="Download or print"' })}${boton('edita', 'lapiz', '<span class="largo">Edit</span>', { c: 'mini', d: 'aria-label="Edit the ABC" title="Edit the ABC"' })}
+<button type="button" class="b mini" data-a="veracordes" aria-pressed="${pref().sinac !== true}">Chords</button><button type="button" class="b mini" data-a="letras" aria-pressed="${!!pref().letras}" title="Show the name of each note">Notes</button>${o.sy ? `<button type="button" class="b mini" data-a="verletra" aria-pressed="${pref().sinlet !== true}" title="Show the lyrics under the notes">Lyrics</button>` : ''}${App.pon ? '<button type="button" class="b mini" data-a="poner" aria-pressed="true">Add chords</button>' : ''}<select id="dsel" class="mini" aria-label="Show the fingering">${[['', 'Fingering'], ...Object.entries(Digitos.INST)].map(([k, n]) => `<option value="${k}"${(pref().digi || '') === k ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
+<div class="papel" id="papel"></div><div id="ponc"></div><div id="digi"></div>${avisosDe(o)}${(o.x || []).map((x, i) => `<details class="x" data-x="${i}"><summary>${esc(x.h ? 'Variation: ' + x.h : 'Variation')}</summary><div class="papel"></div></details>`).join('')}`;
+    dibuja(); pintaDigi();
+    for (const d of $$('details.x', c)) d.addEventListener('toggle', () => { const p = $('.papel', d); if (d.open && !p.firstChild) { const x = o.x[+d.dataset.x], m = /^\[K:([^\]]+)\]/.exec(x.abc); let t = `X:1\nM:${o.m}\nL:${o.l || '1/8'}\nK:${m ? m[1] : o.k}\n${m ? x.abc.slice(m[0].length) : x.abc}\n`; if (App.tr) t = Abc.transpose(t, App.tr); P.dibuja(p, t, { ancho: p.clientWidth - 6, zoom: z * 0.9, latino: pref().latino }); } });
+  }
+  App.avisos = avisosDe;
+  function avisosDe(o) {
+    const L = []; if (o.b === 'yo' && o.base) { const b = D.id.get(o.base); if (b) L.push(`Your own version, based on <a href="#t-${b.id}">[${esc(D.cita(b))}]</a>. The original has not been changed.`); }
+    for (const [n, d, e] of o.w || []) L.push(`<b>Bar ${esc(n)}:</b> adds up to ${esc(d)} eighth notes and the metre calls for ${esc(e)}. It is kept as printed in ${o.b === 'll' ? 'the PDF' : 'the book'}.`);
+    for (const n of o.n || []) L.push(esc(n)); if (o.ly) L.push(`Has lyrics at the end of the book [CD p. ${esc(o.ly)}].`); if (o.rk) L.push(`Number ${esc(o.rk)} in the list of the most popular tunes on The Session, according to the book.`);
+    if (o.src) L.push('Source: ' + esc(o.src)); if (o.b !== 'yo' && o.abc && /read from/.test(D.FUENTES[o.b].abc)) L.push('ABC read from the engraving by a program. If something sounds odd, go by page ' + (o.b === 'll' ? 'of the PDF.' : 'of the book.'));
+    return L.length ? `<ul class="ojo">${L.map(x => `<li>${x}</li>`).join('')}</ul>` : '';
+  }
+  function dibuja() {
+    const p = $('#papel'); if (!p) return; const t = App.abcActual();
+    App.H = P.dibuja(p, t, { ancho: p.clientWidth - 8, zoom: pref().zoom || 1, acordes: pref().sinac !== true, letras: pref().letras, latino: pref().latino, toca: tocaNota, sy: pref().sinlet !== true && App.o.sy });
+    App.vistas = App.vistas.filter(v => v.fija); App.vistas.push({ id: App.o.id, H: App.H, pane: $('#ficha') });
+    if (App.pon) pintaPon();
+  }
+  App.dibuja = dibuja;
+  /* digitación de la nota que suena, para el instrumento elegido */
+  function pintaDigi() { const z = $('#digi'), i = pref().digi; App.digi = null; if (!z) return; z.textContent = ''; if (!i || !Digitos.INST[i]) return; const v = document.createElement('div'); v.className = 'vivo'; z.append(v); App.digi = Digitos.vivo(v, i); }
+  function tocaNota(k) {
+    if (App.selB) return eligeCompas(k);
+    if (App.pon) { App.pon.k = k; pintaPon(); return; }
+    if (App.digi && App.H && !App.H.R.ev[k].rest) App.digi.pon(Math.max(...App.H.R.ev[k].p));
+    if (S.cola.length !== 1 || S.cola[0].id !== App.o.id) { if (S.sonando) return; cargaEnRep(); }
+    const n = S.T.N.find(n => n.e === k && !n.ad); if (n) { const b = S.compasEn(n.t); S.ir(S.sonando ? n.t : b ? n.t : 0); if (!S.sonando) App.H.marca(k); }
+  }
+
+  /* ---------- poner acordes tocando la partitura ---------- */
+  function pintaPon() {
+    const c = $('#ponc'); if (!c) return; if (!App.pon) { c.textContent = ''; App.H && App.H.pinta([], 'elegida'); return; }
+    const k = App.pon.k, R = App.H.R, e = R.ev[k], key = e ? R.bars[e.bar].key : R.key; App.H.pinta(k >= 0 ? [k] : [], 'elegida');
+    const pal = Acordes.paleta(key); if (!e) { c.innerHTML = `<div class="pon"><p>Tap a note in the score to add or change the chord that starts there.</p>${boton('poner', '', 'Finish')}</div>`; return; }
+    c.innerHTML = `<div class="pon"><div class="pcab">${icono('ponant', 'izq', 'Previous beat')}<p><b>Bar ${R.bars[e.bar].no || e.bar + 1}</b><span>${e.ch ? 'now ' + esc(P.nombre(e.ch, pref().latino)) : 'no chord on this note'}</span></p>${icono('ponsig', 'der', 'Next beat')}</div><div class="chips scroll">${pal.map(x => `<button type="button" class="chip" data-a="acorde" data-v="${esc(x)}" aria-pressed="${e.ch === x}">${esc(P.nombre(x, pref().latino))}</button>`).join('')}</div>
+<div class="fila-b"><button type="button" class="b mini" data-a="otroacorde">Other…</button><button type="button" class="b mini" data-a="acorde" data-v=""${e.ch ? '' : ' disabled'}>Remove</button><button type="button" class="b mini" data-a="deshacer" aria-label="Undo" title="Undo"${App.o.b === 'yo' && G.puedeDeshacer('tunes', App.o.id) ? '' : ' disabled'}>${ic('deshacer')}</button><button type="button" class="b mini p" data-a="poner" style="margin-left:auto">Done</button></div></div>`;
+  }
+  function mueve(d) {
+    const R = App.H.R, e = R.ev[App.pon.k]; if (!e) { App.pon.k = 0; return pintaPon(); }
+    let k = App.pon.k; const fuerte = i => { const q = R.ev[i], b = R.bars[q.bar], u = Acordes.unidad(b.meter); return !q.rest && Math.abs(q.pos / u - Math.round(q.pos / u)) < 1e-4; };
+    do k += d; while (k > 0 && k < R.ev.length - 1 && !fuerte(k)); if (k >= 0 && k < R.ev.length) App.pon.k = k; pintaPon(); visible(App.H, App.pon.k, $('#ficha'), 0.55);
+  }
+  function ponAcorde(t) {
+    const k = App.pon.k, y = $('#ficha').scrollTop, real = App.tr && t ? Abc.chordIn(t, -App.tr, App.o.k && Abc.keyName(Abc.newKey(Abc.parseKey(App.o.k), App.tr))) : t;
+    const abc = Abc.setChord(D.abcCorto(App.o), k, real || null); guardaMusica(App.o, abc.slice(Abc.splitHeader(abc).bodyAt).trimEnd());
+    App.pon = { k }; repinta(y); if (t) mueve(1); else pintaPon();
+  }
+  function repinta(y) { const pon = App.pon, tr = App.tr; App.ver(App.o.id); App.pon = pon; App.tr = tr; if (pon) pintaPon(); $('#ficha').scrollTop = y; }
+  /* guarda el cuerpo ABC como versión propia; el original del libro queda intacto */
+  function guardaMusica(o, cuerpo, campos) {
+    let d = o.b === 'yo' ? G.tunes.get(o.id) : [...G.tunes.values()].find(x => x.base === o.id && x.unica);
+    if (!d) { d = { id: G.nuevoId(), base: o.id, unica: 1, t: o.t, r: o.r, m: o.m, l: o.l || '1/8', k: o.k, v: 'My version' }; for (const k of ['alt', 'c', 'ki', 'tp']) if (o[k]) d[k] = o[k]; if (o.x) d.x = o.x; }
+    d = Object.assign({}, d, campos || {}, { abc: cuerpo }); G.pon('tunes', d); D.ponMias(G.todosTunes()); const n = D.id.get(d.id);
+    if (App.o && App.o.id !== d.id) { App.o = n; App.id = d.id; App.salta = true; location.hash = 't-' + d.id; } else App.o = n; return n;
+  }
+  App.guardaMusica = guardaMusica;
+
+  /* ---------- pestaña de acordes ---------- */
+  App.rejilla = function (partes, lat, marca) {
+    return partes.map(p => `<div class="rej"><b>${esc(p.l)}${p.x > 1 ? `<small>×${p.x}</small>` : ''}</b><div class="cc">${p.c.map(c => {
+      const q = c.ch.map(x => esc(P.nombre(x.t, lat))); if (c.sigue !== undefined && c.sigue !== null && c.ch.length) q.unshift('<i>·</i>'); if (!q.length) q.push(`<i>${c.sigue ? '·' : ''}</i>`);
+      return `<span${c.v ? ` class="v" data-v="${esc(c.v)}."` : ''}${marca ? ` data-bar="${c.i}"` : ''}>${q.join(' ')}</span>`; }).join('')}</div></div>`).join('');
+  };
+  App.rejFicha = g => g.map(p => ({ l: p.l, x: p.x, c: p.b.map(b => { const m = /^\[(\d) (.*)$/.exec(b), t = (m ? m[2] : b).split(' '); return { v: m && m[1], ch: t.flatMap(x => x === '.' ? [{ t: '·' }] : x.split(',').map(y => ({ t: y }))) }; }) }));
+  /* une los renglones partidos de una misma frase y deja aparte los demás */
+  const renglones = n => n.reduce((a, t) => { if (a.length && /^[a-z]/.test(t) && !/[.:!?]$/.test(a[a.length - 1])) a[a.length - 1] += ' ' + t; else a.push(t); return a; }, []);
+  function tabAcordes(c) {
+    const o = App.o, lat = pref().latino, af = pref().afin || 'estandar', cej = pref().cej || 0, t = App.abcActual(), R = t ? Abc.parse(t) : null, tiene = R && R.bars.some(b => b.chords.length);
+    const NC = D.versiones(o).flatMap(v => (v.nc || []).map(i => D.rejillas[i])).concat((o.b === 'nc' ? o.nc.map(i => D.rejillas[i]) : [])).filter((x, i, a) => x.g.length && a.indexOf(x) === i), CO = D.versiones(o).filter(v => v.b === 'co' && v.g && v.id !== o.id);
+    const us = []; if (tiene) for (const b of R.bars) for (const x of b.chords) if (!x.alt) { const p = Abc.parseChord(x.t); if (p) { const n = x.t.replace(/[()].*$/, '').replace(/\/.*$/, '') || x.t; const m = cej ? Abc.chordIn(n, -cej, Abc.keyName(R.key)) : n; if (!us.includes(m)) us.push(m); } }
+    if (!us.length && o.us) for (const x of o.us) if (Abc.parseChord(x)) us.push(cej ? Abc.chordIn(x, -cej, o.k) : x);
+    const pua = Acordes.PUA[o.r], can = D.esCan(o);
+    c.innerHTML = `${o.abc ? `<div class="fila-b" style="margin-bottom:12px">${boton('sugiere', 'varita', tiene ? 'Suggest another harmony' : 'Suggest chords', { c: tiene ? '' : 'p' })}${boton('poner', 'lapiz', 'Add chords by hand')}</div><div id="sug"></div>` : ''}
+${o.g ? App.rejilla(App.rejFicha(App.tr ? muta(o.g, App.tr, o.k) : o.g), lat) : tiene ? App.rejilla(Acordes.partes(R), lat, true) : o.abc ? '<p class="nota">The source has no chords for this tune.</p>' : ''}
+${tiene || o.g ? `<p class="nota">${o.b === 'yo' ? 'Chords from your version.' : 'Chords from the source [' + esc(D.cita(o)) + '].'} The dot means the previous chord carries on.${o.prop ? ' Suggested harmony: try it out with the group first.' : ''}</p>` : ''}
+${(o.ga || []).map(g => `<details class="x"><summary>${esc(g.h)}</summary>${App.rejilla(App.rejFicha(g.g), lat)}</details>`).join('')}
+${!o.abc && !can && o.b !== 'co' && o.b !== 'nc' ? `<p class="nota">${o.au ? `Work by a recent composer${o.c ? ': ' + esc(o.c) : ''}. The melody is not copied because anyone with the link can see this page. It is on page ${esc(o.pg)} of ${esc(D.FUENTES[o.b].n)}.` : o.fi ? `Index entry: it only tells you where the tune is. The score is on page ${esc(o.pg)} of ${esc(D.FUENTES[o.b].n)}.` : `Index entry: the book is a commercial edition with a personal licence, so its music is not copied here. It is on page ${esc(o.pg)}.`}</p>${Historia.busca(o)}` : ''}
+${CO.map(v => `<h3>In the concert</h3>${App.rejilla(App.rejFicha(v.g), lat)}<p class="nota"><a href="#t-${v.id}">Number ${esc(v.pg)} on the playlist</a>${v.k ? ', in ' + App.tono(v.k) : ''}.</p>`).join('')}
+${NC.length ? `<h3>New Hampshire Chord Book</h3>${NC.map(x => `<p class="nota"><b>${esc(x.t)}</b> [NHC p. ${esc(x.pg)}]${x.n ? '<br>' + renglones(x.n).map(esc).join('<br>') : ''}</p>${App.rejilla(App.rejFicha(x.g), lat)}`).join('')}` : ''}
+${us.length ? `<h3>Chord shapes</h3><div class="dos"><label class="c">Tuning<select id="afin">${Object.entries(Acordes.AFIN).map(([k, a]) => `<option value="${k}"${k === af ? ' selected' : ''}>${esc(a.n)}</option>`).join('')}</select></label><label class="c">Capo<select id="cej">${[0, 1, 2, 3, 4, 5, 6, 7].map(n => `<option value="${n}"${n === cej ? ' selected' : ''}>${n ? 'Fret ' + n : 'No capo'}</option>`).join('')}</select></label></div><div class="dig" id="dig"></div><p class="nota">Frets from the lowest string to the highest; × is a string not played. Shapes worked out by program and checked note by note [Suggestion]. Tap a diagram to hear it.</p>` : ''}
+${pua ? `<h3>Picking</h3><div class="pua">${pua[0].split(' ').map((x, i) => `<span class="${pua[1].includes(i) ? 'a' : ''}">${x}</span>`).join('')}</div><p class="nota">${esc(pua[2])}</p>` : ''}${o.abc ? '' : avisosDe(o)}`;
+    if (us.length) Acordes.cargar().then(() => { const g = $('#dig'); if (!g) return; g.innerHTML = us.slice(0, 14).map(x => { const d = Acordes.digitar(x, af); if (!d) return ''; return d.f.slice(0, 1).concat(d.s.map(s => s[0])).map((f, i) => `<figure><figcaption>${esc(P.nombre(x, lat))}</figcaption><button type="button" class="ic" style="width:auto;height:auto;color:var(--ink)" data-a="oye" data-f="${f}" data-t="${af}" aria-label="Hear ${esc(x)}">${Acordes.dibujo(f, esc(x))}</button><small>${esc(f)}${i >= d.f.slice(0, 1).length ? '<br>' + esc(d.s[i - d.f.slice(0, 1).length][1]) : ''}</small></figure>`).join(''); }).join(''); }).catch(() => { });
+    App.vistas.push({ id: o.id, rej: c, pane: $('#ficha') });
+  }
+  const muta = (g, n, K) => g.map(p => Object.assign({}, p, { b: p.b.map(b => { const m = /^(\[\d )?(.*)$/.exec(b); return (m[1] || '') + m[2].split(' ').map(x => x.split(',').map(y => Abc.chordIn(y, n, K)).join(',')).join(' '); }) }));
+  async function sugiere(nivel) {
+    const z = $('#sug'); if (!z) return; z.innerHTML = '<p class="nota">Working it out…</p>'; try { await Acordes.cargar(); } catch (e) { z.innerHTML = '<p class="nota">The harmony data could not be loaded.</p>'; return; }
+    nivel = nivel || App.nivel || 'sesion'; App.nivel = nivel; const t = App.abcActual(), L = Acordes.sugerir(t, nivel); App.sug = Acordes.aplicar(t, L);
+    z.innerHTML = `<div class="ojo"><div class="fila-b" role="group" aria-label="Level">${[['basico', 'Basic'], ['sesion', 'Session'], ['avanzado', 'Advanced']].map(([k, n]) => `<button type="button" class="b mini" data-a="nivel" data-v="${k}" aria-pressed="${k === nivel}">${n}</button>`).join('')}</div><p style="margin:10px 0">${{ basico: 'One chord per bar.', sesion: 'Changes on the strong beats, one or two per bar.', avanzado: 'Adds relative chords and passing bass notes.' }[nivel]} [Suggestion]</p>${App.rejilla(Acordes.partes(Abc.parse(App.sug)), pref().latino)}
+<div class="fila-b">${boton('oyesug', 'play', 'Listen')}${boton('usasug', '', 'Use in my version', { c: 'p' })}${boton('cierrasug', '', 'Close')}</div><p class="nota" style="margin-bottom:0">Learned from the chords in the books. In tests it agrees with the book in 75% of half-bars, about the same as two books agree with each other (74%).</p></div>`;
+  }
+
+  /* ---------- pestaña de versiones ---------- */
+  function tabVersiones(c) {
+    const o = App.o, V = D.versiones(o).filter(v => v.id !== o.id), ids = new Set(V.map(v => v.id)), rel = (D.rel.get(o.base || o.id) || []).filter(r => !ids.has(r.id));
+    const hom = rel.filter(r => r.t === 'h'), par = rel.filter(r => r.t !== 'h'), li = (v, x) => `<li><a href="#t-${v.id}"><span class="nom">${esc(v.t)}</span><small>${esc(D.tipo(v.r))}${v.k ? ' · ' + App.tono(v.k) : ''} · ${esc(D.cita(v))}${v.v ? ' · ' + esc(v.v) : ''}${x || ''}</small></a></li>`;
+    const enS = [...new Map(D.versiones(o).flatMap(v => (D.enSets.get(v.id) || []).map(([s]) => [s, v]))).entries()], mios = [...G.sets.values()].filter(s => s.t.some(x => { const q = D.id.get(x.id); return q && D.familia(q) === D.familia(o); }));
+    c.innerHTML = `${V.length ? `<h3 style="margin-top:6px">The same tune in other books</h3><ul class="l">${V.map(v => { const s = D.parecido(o, v); return li(v, s === 100 ? ' · note for note the same' : s ? ' · ' + s + ' % alike' : ''); }).join('')}</ul><p class="nota">Grouped by title and by automatic comparison of the notes: this is a deduction, not something the books say.</p>` : '<p class="nota">There is no other version in the project\'s books.</p>'}
+${mios.length || enS.length ? `<h3>Sets it appears in</h3><ul class="l">${mios.map(s => `<li><a href="#set-${s.id}"><span class="nom">${esc(s.n)}</span><small>my own set</small></a></li>`).join('')}${enS.map(([id]) => { const s = D.setId.get(id); return `<li><a href="#set-${id}"><span class="nom">${esc(s.n)}</span><small>${esc(D.citaSet(s))} · ${s.t.map(t => esc((D.id.get(t) || {}).t || '')).join(', ')}</small></a></li>`; }).join('')}</ul>` : ''}
+${hom.length ? `<h3>Same title, different melody</h3><ul class="l">${hom.map(r => li(D.id.get(r.id), r.s ? ' · ' + r.s + ' % alike' : '')).join('')}</ul>` : ''}${par.length ? `<h3>Similar melodies</h3><ul class="l">${par.map(r => li(D.id.get(r.id), ' · ' + r.s + ' % alike')).join('')}</ul>` : ''}
+<h3>My notes</h3><label class="sr" for="minota">Notes about this tune</label><textarea id="minota" rows="3" placeholder="Who starts it, which variant we play, where to breathe…">${esc(G.marcas.nota[D.familia(o)] || '')}</textarea>`;
+    $('#minota').addEventListener('change', e => { G.marca('nota', D.familia(o), e.target.value.trim()); });
+  }
+  /* ---------- pestaña ABC ---------- */
+  function tabAbc(c) {
+    const o = App.o, t = App.tr ? Abc.transpose(D.abc(o), App.tr) : D.abc(o);
+    c.innerHTML = `<div class="fila-b" style="margin-bottom:12px">${boton('copiaabc', 'copia', 'Copy')}${boton('edita', 'lapiz', 'Edit')}${boton('bajaabc', 'baja', 'Download')}${o.b === 'yo' ? boton('borratune', 'papelera', 'Delete', { c: 'mal' }) : ''}</div><pre class="abc" id="pabc" tabindex="0"></pre>${o.b === 'yo' && o.base ? '<div id="dif"></div>' : ''}<p class="nota">For EasyABC, ABC Transcription Tools or the editor at thesession.org. ${App.tr ? 'It is transposed, as you see it in the score.' : ''}</p>`;
+    $('#pabc').textContent = t; if (o.b === 'yo' && o.base && D.id.get(o.base)) $('#dif').innerHTML = App.diferencias(D.id.get(o.base), o);
+  }
+  /* compara compás a compás con el original */
+  App.diferencias = function (a, b) {
+    const tr = o => { const s = D.abcCorto(o), R = Abc.parse(s); Abc.check(R); return R.bars.map(x => ({ no: x.no, t: s.slice(x.c0, x.c1).replace(/\s+/g, ' ').trim() })); }, A = tr(a), B = tr(b), n = A.length, m = B.length;
+    const L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1)); for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = A[i].t === B[j].t ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    const F = []; let i = 0, j = 0; while (i < n || j < m) { if (i < n && j < m && A[i].t === B[j].t) { i++; j++; continue; } const f = { no: (A[i] || B[j] || {}).no, a: [], b: [] }; while ((i < n || j < m) && !(i < n && j < m && A[i].t === B[j].t)) { if (j >= m || (i < n && L[i + 1][j] >= L[i][j + 1])) f.a.push(A[i++].t); else f.b.push(B[j++].t); } F.push(f); }
+    const cam = ['t', 'm', 'k', 'r'].filter(k => a[k] !== b[k]).map(k => `<tr><td>${{ t: 'Title', m: 'Time signature', k: 'Key', r: 'Type' }[k]}</td><td>${esc(a[k])}</td><td>${esc(b[k])}</td></tr>`).join('');
+    return `<h3>Changes from [${esc(D.cita(a))}]</h3>${F.length || cam ? `<table class="dif"><thead><tr><th>Bar</th><th>Original</th><th>Your version</th></tr></thead><tbody>${cam}${F.map(f => `<tr><td>${f.no || ''}</td><td>${esc(f.a.join(' | '))}</td><td>${esc(f.b.join(' | '))}</td></tr>`).join('')}</tbody></table>` : '<p class="nota">It is the same as the original.</p>'}`;
+  };
+
+  /* ---------- reproductor ---------- */
+  App.bpmDe = o => (!o.tp && !o.bp && pref().ult && pref().ult[o.r]) || D.tempo(o, pref().ritmo || 'sesion', pref().tempos);
+  function cargaEnRep(abc, eti) {
+    const o = App.o; if (!o) return; const t = abc || App.abcActual(); if (!t) { S.cola = []; pintaRep(); return; }
+    S.op.escala = 1; S.pos = 0; S.bucle = null; App.parte = ''; S.preparar([{ id: o.id, t: o.t + (eti || ''), abc: t, m: o.m || '4/4', r: o.r, x: 1, bpm: App.bpmDe(o) }]); App.ruta = 't-' + o.id;
+  }
+  App.cargaEnRep = cargaEnRep;
+  App.tocaCola = function (items, ruta, desde) { S.pausa(); S.op.escala = 1; S.pos = 0; S.bucle = null; App.parte = ''; S.preparar(items); App.ruta = ruta; S.play(desde || 0); };
+  App.itemDe = (o, x, bpm, tr) => { let t = o.abc ? D.abcCorto(o) : o.g ? Acordes.abcDeRejilla(o.g, o.m, o.k) : null; if (!t) return null; if (tr) t = Abc.transpose(t, tr); return { id: o.id, t: o.t, abc: t, m: o.m || '4/4', r: o.r, x: x || 3, bpm: bpm || App.bpmDe(o), tr: tr || 0 }; };
+  const actual = () => S.cola.length ? S.cola[S.segEn(S.ahora())] : null;
+  function pintaRep() {
+    const Z = $('#rep'); if (!S.cola.length || !S.T) { Z.hidden = true; return; } Z.hidden = false; const it = actual(), i = S.segEn(S.ahora()), bpm = Math.round(it.bpm * S.op.escala);
+    if (!Z.firstChild) Z.innerHTML = `<div class="av" id="rav"><u></u><i></i></div><div class="fila"><button type="button" class="play" data-a="alterna"></button><a class="que" id="rque"><b></b><small></small></a><button type="button" class="bpm" data-a="panel"><span></span> <small></small></button>${icono('panel', 'ajuste', 'Speed, loop and sound')}</div>`;
+    const p = $('.play', Z); p.innerHTML = ic(S.sonando || S.cargando ? 'pausa' : 'play', 'lleno'); p.setAttribute('aria-label', S.sonando ? 'Pause' : 'Play'); $('#rque').href = '#' + App.ruta; $('#rque b').textContent = it.t;
+    $('#rque small').textContent = (S.cola.length > 1 ? (i + 1) + ' of ' + S.cola.length + ' · ' : '') + (S.cargando ? 'Loading sound…' : S.bucle ? 'Loop: ' + (App.parte || 'section') : S.sonando ? 'Playing' : 'Paused') + ' · ' + S.INST[S.op.inst];
+    $('.bpm span', Z).textContent = bpm; $('.bpm small', Z).textContent = Abc.beatLen(it.m) === 3 ? 'dotted q.' : 'quarter'; $('.bpm', Z).setAttribute('aria-label', bpm + ' ' + D.pulso(it.m) + ' per minute. Change the speed');
+    const u = $('#rav u'); if (S.bucle) { u.style.left = S.bucle[0] / S.len * 100 + '%'; u.style.width = (S.bucle[1] - S.bucle[0]) / S.len * 100 + '%'; } else u.style.width = 0; barra(S.ahora());
+    for (const b of $$('[data-a=toca]')) { const s = S.sonando && App.o && it.id === App.o.id; b.innerHTML = ic(s ? 'pausa' : 'play') + `<span>${s ? 'Pause' : App.o && !App.o.abc ? 'Chords' : 'Play'}</span>`; }
+  }
+  App.pintaRep = pintaRep;
+  const barra = p => { const i = $('#rav i'); if (i) i.style.width = Math.min(100, p / (S.len || 1) * 100) + '%'; };
+  let segAnt = -1, dedo = 0; addEventListener('pointerdown', () => { dedo = performance.now(); }, true); addEventListener('wheel', () => { dedo = performance.now(); }, { capture: true, passive: true });
+  function visible(H, k, pane, alt) { const r = H.caja(k); if (!r || !pane) return; const q = pane.getBoundingClientRect(); if (r.top < q.top + 60 || r.bottom > q.top + q.height * (alt || 0.72)) pane.scrollBy({ top: r.top - q.top - q.height * 0.28, behavior: 'smooth' }); }
+  S.al((q, x) => {
+    if (q === 'pos') {
+      barra(x); const i = S.segEn(x); if (i !== segAnt) { segAnt = i; pintaRep(); App.alCambiar && App.alCambiar(i); } const it = S.cola[i], n = S.sonando && !S.enCuenta() ? S.notaEn(x) : null, b = S.compasEn(x);
+      for (const v of App.vistas) {
+        const mio = v.x !== undefined ? v.x === i && App.ruta === v.ruta : it && v.id === it.id;
+        if (v.H) { const k = mio && n ? n.e : -1; if (k !== -1 && k !== v.H.act) { const nl = v.H.lin[k]; if (nl !== v.lin && performance.now() - dedo > 2500) { v.lin = nl; visible(v.H, k, v.pane); } } if (S.sonando || k >= 0) v.H.marca(k); }
+        if (v.rej && b) { const c = mio && S.sonando ? b.bar : -1; if (c !== v.bar) { v.bar = c; for (const s of $$('.cc .on', v.rej)) s.classList.remove('on'); const s = c >= 0 && $(`[data-bar="${c}"]`, v.rej); if (s) s.classList.add('on'); } }
+      }
+    } else if (q === 'aviso') aviso(x); else { if (q === 'estado' && !S.sonando) for (const v of App.vistas) { v.H && v.H.marca(-1); v.bar = null; if (v.rej) for (const s of $$('.cc .on', v.rej)) s.classList.remove('on'); } pintaRep(); if (App.panel) App.panel(q); }
+  });
+
+  /* partes del tune como tramos de la línea de tiempo */
+  function tramos() {
+    const it = actual(), i = S.segEn(S.ahora()), R = S.T.seg[i].R, out = []; const A = Acordes.partes(R);
+    for (const p of A) { const a = p.c[0].i, z = p.c[p.c.length - 1].i; let ini = null, fin = null; for (const b of S.T.B) { if (b.x !== i) continue; const dentro = b.bar >= a - (R.bars[a - 1] && R.bars[a - 1].d < 5 && b.bar === a - 1 && /\|:/.test(R.bars[a - 1].left) ? 1 : 0) && b.bar <= z; if (dentro) { if (ini === null) ini = b.t; fin = b.t + b.d; } else if (ini !== null) break; } if (ini !== null) out.push({ n: 'Part ' + p.l, r: [ini, fin] }); }
+    return out;
+  }
+  function eligeCompas(k) {
+    const R = App.H.R, bar = R.ev[k].bar, s = App.selB; if (s.a === undefined) { s.a = bar; pintaBucle(bar, bar); aviso('Now tap the last bar of the loop.'); return; }
+    const [a, z] = [Math.min(s.a, bar), Math.max(s.a, bar)]; App.selB = null; if (S.cola.length !== 1 || S.cola[0].id !== App.o.id) { S.pausa(); cargaEnRep(); }
+    const A = S.T.B.find(b => b.bar === a), Z = A && S.T.B.find(b => b.bar === z && b.t >= A.t); if (!Z) { aviso('Those bars are not played one after the other. Choose another stretch.'); return; }
+    App.parte = 'bars ' + (R.bars[a].no || a + 1) + ' to ' + (R.bars[z].no || z + 1); S.ponBucle([A.t, Z.t + Z.d]); pintaBucle(a, z); S.play();
+  }
+  function pintaBucle(a, z) { const R = App.H && App.H.R; if (!R) return; const L = []; R.ev.forEach((e, i) => { if (e.bar >= a && e.bar <= z) L.push(i); }); App.H.pinta(L, 'bucle'); }
+
+  function panel() {
+    if (App.panel) return; const d = hoja('Playback', '', () => { App.panel = null; G.prefs.son = { inst: S.op.inst, acomp: S.op.acomp, vm: S.op.vm, va: S.op.va, vb: S.op.vb, vc: S.op.vc, entrada: S.op.entrada, rolls: S.op.rolls, sube: S.op.sube }; G.guardaPrefs(); });
+    const pinta = () => {
+      const it = actual(); if (!it) return; const bpm = Math.round(it.bpm * S.op.escala), [e, s] = D.TEMPO[it.r] || D.TEMPO.otro, B = tramos();
+      d.cuerpo.innerHTML = `<div class="tempo"><button type="button" class="b" data-t="-4" aria-label="Slower">${ic('menos')}</button><div style="text-align:center"><span class="gran"><span id="pbpm">${bpm}</span><small>${esc(D.pulso(it.m))} per minute<span class="largo2">, <span id="ppc">${Math.round(S.op.escala * 100)}</span>&nbsp;%</span></small></span></div><button type="button" class="b" data-t="4" aria-label="Faster">${ic('mas')}</button></div>
+<label class="sr" for="ptempo">Speed</label><input type="range" id="ptempo" min="${Math.round(e * 0.35)}" max="${Math.round(s * 1.35)}" value="${bpm}"><div class="chips w">${[['Very slow', Math.round(e * 0.6)], ['Practice', e], ['Session', s]].map(([t, v]) => `<button type="button" class="chip" data-v="${v}" aria-pressed="${v === bpm}">${t} <small>${v}</small></button>`).join('')}</div>
+<h3>Loop</h3><div class="chips w"><button type="button" class="chip" data-b="no" aria-pressed="${!S.bucle}">Once</button><button type="button" class="chip" data-b="todo" aria-pressed="${!!S.bucle && App.parte === 'todo'}">Repeat all</button>${B.length > 1 ? B.map((b, i) => `<button type="button" class="chip" data-b="${i}" aria-pressed="${!!S.bucle && App.parte === b.n}">${esc(b.n)}</button>`).join('') : ''}${App.H && App.o && it.id === App.o.id ? '<button type="button" class="chip" data-b="sel">Choose bars</button>' : ''}</div>
+<label class="c" style="margin-top:12px">Speed up each time round the loop<select id="psube">${[0, 2, 3, 5, 8].map(n => `<option value="${n}"${S.op.sube === n ? ' selected' : ''}>${n ? n + ' %' : 'No'}</option>`).join('')}</select></label>
+<h3>Sound</h3><div class="dos"><label class="c">Melody<select id="pinst">${Object.entries(S.INST).map(([k, n]) => `<option value="${k}"${S.op.inst === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label><label class="c">Accompaniment<select id="pac">${[['guitar', 'Guitar'], ['piano', 'Piano'], ['', 'None']].map(([k, n]) => `<option value="${k}"${(S.op.acomp || '') === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
+<label class="c">Melody volume<input type="range" id="pvm" min="0" max="1.4" step="0.05" value="${S.op.vm}"></label><label class="c">Chord volume<input type="range" id="pva" min="0" max="1.3" step="0.05" value="${S.op.va}"></label><label class="c">Bodhrán<input type="range" id="pvb" min="0" max="1.4" step="0.05" value="${S.op.vb || 0}"></label><label class="c">Metronome<input type="range" id="pvc" min="0" max="1.5" step="0.05" value="${S.op.vc}"></label>
+<label class="chk"><input type="checkbox" id="pent"${S.op.entrada ? ' checked' : ''}> One bar count-in</label><label class="chk"><input type="checkbox" id="prol"${S.op.rolls ? ' checked' : ''}> Play the written ornaments (rolls and grace notes, approximate)</label>
+<label class="c">Swing<select id="psw">${[['', 'The usual one for each type'], ['0.5', 'Straight'], ['0.55', 'Light'], ['0.6', 'Medium'], ['0.667', 'Triplet']].map(([v, t]) => `<option value="${v}"${String(S.op.swing === null ? '' : S.op.swing) === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label><p class="nota">If there is no sound on an iPhone, check the silent switch.</p>`;
+    }; pinta(); App.panel = q => { if (q === 'tempo') { const it = actual(), b = $('#pbpm', d); if (b && it) { const v = Math.round(it.bpm * S.op.escala); b.textContent = v; $('#ppc', d).textContent = Math.round(S.op.escala * 100); const r = $('#ptempo', d); if (document.activeElement !== r) r.value = v; for (const c of $$('[data-v]', d)) c.setAttribute('aria-pressed', +c.dataset.v === v); } } };
+    const pon = v => { const it = actual(), [e, s] = D.TEMPO[it.r] || D.TEMPO.otro; v = Math.max(Math.round(e * 0.35), Math.min(Math.round(s * 1.35), v)); S.tempo(v / it.bpm); if (S.cola.length === 1 && D.id.has(it.id) && !D.id.get(it.id).tp && !D.id.get(it.id).bp) { G.prefs.ult = Object.assign({}, G.prefs.ult, { [it.r]: v }); } };
+    const rehaz = () => { const p = S.sonando ? S.ahora() / S.len : 0, s = S.sonando, e = S.op.escala, b = S.bucle; S.pausa(); S.preparar(S.cola); S.op.escala = e; S.bucle = b; if (s) { const en = S.op.entrada; S.op.entrada = 0; S.play(p * S.len); S.op.entrada = en; } };
+    d.addEventListener('click', ev => {
+      const b = ev.target.closest('button'); if (!b) return; const it = actual();
+      if (b.dataset.t) pon(Math.round(it.bpm * S.op.escala) + +b.dataset.t); if (b.dataset.v) pon(+b.dataset.v);
+      if (b.dataset.b) { const q = b.dataset.b; App.H && App.H.pinta([], 'bucle'); if (q === 'no') { App.parte = ''; S.ponBucle(null); } else if (q === 'todo') { App.parte = 'todo'; S.ponBucle([0, S.len]); } else if (q === 'sel') { App.selB = {}; App.tab = 'partitura'; d.close(); if (!$('#papel')) App.ver(App.o.id); aviso('Tap the first bar of the loop in the score.'); return; } else { const t = tramos()[+q]; App.parte = t.n; S.ponBucle(t.r); } pinta(); }
+    });
+    d.addEventListener('input', ev => { const t = ev.target, v = +t.value; if (t.id === 'ptempo') pon(v); if (t.id === 'pvm') S.op.vm = v; if (t.id === 'pva') S.op.va = v; if (t.id === 'pvc') S.op.vc = v; if (t.id === 'pvb') S.op.vb = v; });
+    d.addEventListener('change', ev => { const t = ev.target; if (t.id === 'pinst') { S.op.inst = t.value; S.instrumento(t.value).then(pintaRep); } if (t.id === 'pac') { S.op.acomp = t.value; S.instrumento(t.value); } if (t.id === 'pent') S.op.entrada = t.checked ? 1 : 0; if (t.id === 'prol') { S.op.rolls = t.checked; rehaz(); } if (t.id === 'psw') { S.op.swing = t.value === '' ? null : +t.value; rehaz(); } if (t.id === 'psube') S.op.sube = +t.value; });
+  }
+
+  /* ---------- añadir a un set ---------- */
+  App.anadirASet = function (o) {
+    const L = [...G.sets.values()].sort((a, b) => (b.cam || '') < (a.cam || '') ? -1 : 1), tipo = s => { const q = s.t[0] && D.id.get(s.t[0].id); return q ? q.r : ''; };
+    L.sort((a, b) => (tipo(b) === o.r) - (tipo(a) === o.r));
+    const d = hoja('Add to a set', `<div class="fila-b"><button type="button" class="b p" data-n>${ic('mas')}New set with this tune</button></div><ul class="l">${L.map(s => `<li><button type="button" class="cu" style="border:0;background:none;text-align:left;padding:6px 0" data-s="${s.id}"><span class="nom">${esc(s.n)}</span><small>${s.t.map(x => esc((D.id.get(x.id) || { t: 'deleted tune' }).t)).join(', ') || 'empty'}</small></button></li>`).join('')}</ul>`);
+    d.addEventListener('click', e => {
+      const n = e.target.closest('[data-n]'), b = e.target.closest('[data-s]'); if (!n && !b) return; d.close();
+      if (n) { const s = G.pon('sets', { id: G.nuevoId(), n: o.t, t: [{ id: o.id, x: D.vueltas(o), tr: App.tr || 0 }], nota: '' }); location.hash = 'set-' + s.id; }
+      else { const s = JSON.parse(JSON.stringify(G.sets.get(b.dataset.s))); s.t.push({ id: o.id, x: D.vueltas(o), tr: App.tr || 0 }); G.pon('sets', s); aviso('Added to “' + s.n + '”.', 'Undo', () => G.deshacer('sets', s.id)); }
+    });
+  };
+
+  /* ---------- acciones ---------- */
+  const A = App.acciones = {
+    tipo: b => { const v = b.dataset.v; if (!v) F.tipos.clear(); else F.tipos.has(v) ? F.tipos.delete(v) : F.tipos.add(v); const x = $('#ctipos').scrollLeft; pintaChips(); $('#ctipos').scrollLeft = x; buscaYpinta(); },
+    filtros: hojaFiltros, limpiar: () => { limpia(); listaTunes(); }, masfilas: masFilas,
+    notas: () => { F.notas = !F.notas; F.q = ''; listaTunes(); $('#q').focus(); if (F.notas) $('#cuantos').textContent = 'Find a tune from a fragment, in any key.'; },
+    incipits: () => { G.prefs.sininc = !G.prefs.sininc; G.guardaPrefs(); listaTunes(); },
+    fav: b => { const f = b.dataset.f; G.marca('fav', f, G.marcas.fav[f] ? null : 1); for (const x of $$('[data-a=fav]')) if (x.dataset.f === f) x.setAttribute('aria-pressed', !!G.marcas.fav[f]); },
+    estado: b => { const f = b.dataset.f, n = ((G.marcas.est[f] || 0) + 1) % 3; G.marca('est', f, n); b.innerHTML = ic(n === 2 ? 'hecho' : n === 1 ? 'libro' : 'marca'); const t = n === 2 ? 'I know it' : n === 1 ? 'Learning' : 'Mark as learning'; b.setAttribute('aria-label', t); b.title = t; aviso(n === 2 ? 'Marked: I know it.' : n === 1 ? 'Marked: learning.' : 'Mark removed.'); },
+    verindice: () => { F.marcas.delete('abc'); listaTunes(); },
+    tab: b => { App.tab = b.dataset.v; if (App.enCan && App.o.le) App.tabC = App.tab; for (const x of $$('.tabs [role=tab]')) x.setAttribute('aria-selected', x === b); App.pon = null; pintaTab(); const z = $('#ficha'), t = $('.tabs').offsetTop; if (z.scrollTop > t) z.scrollTop = t; },
+    tr: b => { App.tr += +b.dataset.v; if (App.tr > 11 || App.tr < -11) App.tr = 0; pintaTono(); const s = S.sonando && S.cola.length === 1 && S.cola[0].id === App.o.id; pintaTab(); if (s) { const p = S.ahora(), e = S.op.escala, q = S.bucle, n = App.parte; S.pausa(); cargaEnRep(); S.op.escala = e; S.bucle = q; App.parte = n; const en = S.op.entrada; S.op.entrada = 0; S.play(p); S.op.entrada = en; } else if (!S.sonando) cargaEnRep(); },
+    zoom: b => { G.prefs.zoom = Math.max(0.6, Math.min(2.2, Math.round(((pref().zoom || 1) + b.dataset.v * 0.15) * 100) / 100)); G.guardaPrefs(); dibuja(); },
+    verletra: b => { G.prefs.sinlet = pref().sinlet !== true; b.setAttribute('aria-pressed', !G.prefs.sinlet); App.mudo = true; G.guardaPrefs(); App.mudo = false; dibuja(); },
+    veracordes: b => { G.prefs.sinac = pref().sinac !== true; b.setAttribute('aria-pressed', !G.prefs.sinac); G.guardaPrefs(); dibuja(); },
+    letras: b => { G.prefs.letras = !pref().letras; b.setAttribute('aria-pressed', G.prefs.letras); G.guardaPrefs(); dibuja(); },
+    poner: () => { if (App.tab !== 'partitura') { App.tab = 'partitura'; App.pon = { k: -1 }; App.ver(App.o.id); App.pon = { k: -1 }; } else App.pon = App.pon ? null : { k: -1 }; if (App.pon && G.prefs.sinac) { G.prefs.sinac = false; } const x = App.pon; pintaTab(); App.pon = x; pintaPon();
+      /* la música sube para que el teclado de acordes no la tape */
+      const z = $('#ficha'), p = $('#papel'); if (x && p) { const d = p.getBoundingClientRect().top - z.getBoundingClientRect().top - 62; if (d > 20) z.scrollTop += d; } },
+    acorde: b => ponAcorde(b.dataset.v), ponsig: () => mueve(1), ponant: () => mueve(-1),
+    otroacorde: () => { const d = hoja('Another chord', `<label class="c">Chord name (Em, D7, G/B, Asus4)<input type="text" id="oac" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button type="button" class="b p" id="oacb">Add</button><p class="nota" id="oace" role="alert"></p>`); const f = () => { let v = $('#oac', d).value.trim().replace(/♯/g, '#').replace(/♭/g, 'b'); v = v.charAt(0).toUpperCase() + v.slice(1); if (!Abc.parseChord(v)) { $('#oace', d).textContent = 'I do not recognise that chord. Examples: Am, F#m, C/E, D7, Gsus4.'; return; } d.close(); ponAcorde(v); }; $('#oacb', d).onclick = f; $('#oac', d).addEventListener('keydown', e => { if (e.key === 'Enter') f(); }); $('#oac', d).focus(); },
+    deshacer: () => {
+      const y = $('#ficha').scrollTop, id = App.o.id, base = App.o.base, pon = App.pon; if (!G.deshacer('tunes', id)) return; D.ponMias(G.todosTunes());
+      if (D.id.get(id)) return repinta(y);
+      /* se ha deshecho la creación de la versión: se vuelve al original */
+      App.o = null; App.salta = true; location.hash = 't-' + base; App.ver(base); if (pon) { App.pon = pon; pintaTab(); } $('#ficha').scrollTop = y;
+    },
+    toca: () => { if (S.sonando && S.cola.length === 1 && S.cola[0].id === App.o.id) return S.pausa(); if (S.cola.length !== 1 || S.cola[0].id !== App.o.id) { S.pausa(); cargaEnRep(); } S.play(); }, alterna: () => S.alterna(), panel,
+    aset: () => App.anadirASet(App.o), sugiere: () => sugiere(), nivel: b => sugiere(b.dataset.v), cierrasug: () => { $('#sug').textContent = ''; },
+    oyesug: () => { S.pausa(); cargaEnRep(App.sug, ' (suggested chords)'); S.play(); },
+    usasug: () => { let t = App.sug; if (App.tr) t = Abc.transpose(t, -App.tr); /* solo se copian los acordes: la melodía es la del original */ const L = []; Abc.parse(t).bars.forEach(b => b.chords.forEach(c => { if (!c.alt) L.push({ e: c.e, t: c.t }); })); const abc = Acordes.aplicar(D.abcCorto(App.o), L); guardaMusica(App.o, abc.slice(Abc.splitHeader(abc).bodyAt).trimEnd()); App.ver(App.o.id); S.pausa(); cargaEnRep(); aviso('Saved in your version.', 'Undo', () => A.deshacer()); },
+    oye: b => S.probar(Acordes.notasDe(b.dataset.f, b.dataset.t).map(x => x + (pref().cej || 0))),
+    copiaabc: () => UI.copia($('#pabc').textContent), bajaabc: () => UI.baja(UI.fichero(App.o.t) + '.txt', $('#pabc').textContent), edita: () => { location.hash = 'editar-' + App.o.id; }, imprime: () => Imprimir.hojaTune(App.o, App.tr), descarga: () => Exportar.tune(App.o, App.tr), historia: () => Historia.abre(App.o),
+    borratune: () => UI.pregunta('Delete this version', 'This deletes “' + App.o.t + '”.' + (App.o.base ? ' The sets and sessions that use it go back to the version in the book.' : ''), 'Delete', () => {
+      const o = App.o, T = []; /* los sets y sesiones que la usan pasan a la versión del libro */
+      if (o.base) for (const c of ['sets', 'sesiones']) for (const d of [...G[c].values()]) { const q = JSON.parse(JSON.stringify(d)); let n = 0; for (const L of c === 'sets' ? [q.t] : q.i.map(x => x.t || [])) for (const x of L) if (x.id === o.id) { x.id = o.base; n++; } if (n) { G.pon(c, q); T.push([c, q.id]); } }
+      G.quita('tunes', o.id); location.hash = o.base ? 't-' + o.base : 'tunes';
+      aviso('Version deleted.', 'Undo', () => { G.deshacer('tunes', o.id); for (const [c, id] of T) G.deshacer(c, id); location.hash = 't-' + o.id; });
+    })
+  };
+  document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled || b.closest('dialog')) return; const f = A[b.dataset.a]; if (f) { e.preventDefault(); f(b, e); } });
+  document.addEventListener('change', e => { if (e.target.id === 'afin') { G.prefs.afin = e.target.value; G.guardaPrefs(); pintaTab(); } if (e.target.id === 'cej') { G.prefs.cej = +e.target.value; G.guardaPrefs(); pintaTab(); } if (e.target.id === 'dsel') { G.prefs.digi = e.target.value; App.mudo = true; G.guardaPrefs(); App.mudo = false; pintaDigi(); } });
+  document.addEventListener('keydown', e => { if (e.code === 'Space' && !/INPUT|TEXTAREA|SELECT|BUTTON|A|SUMMARY/.test(e.target.tagName) && S.cola.length && !$('dialog')) { e.preventDefault(); S.alterna(); } });
+
+  /* ---------- rutas ---------- */
+  App.secciones.tunes = { t: 'Atril, Celtic music', lista: listaTunes };
+  App.ruta0 = '';
+  function ruta() {
+    if (!D.listo) return; let h = 'tunes'; try { h = decodeURIComponent(location.hash.slice(1)) || 'tunes'; } catch (e) { /* dirección mal escrita */ } const m = /^(t|set|ses|editar|curso|lec)-(.+)$/.exec(h), ab = root.Compartir && /^abre-([\w-]+)$/.exec(h), en = /^(enlaces|canales|gente)$/.test(h); let sec = App.sec, det = false;
+    if (App.salta) { App.salta = false; App.det = true; App.ruta0 = h; cab(); return; }
+    if (App.dejar && App.dejar(h) === false) return;
+    if (ab) { Compartir.abre(ab[1]); return; }
+    if (m) { det = true; sec = { t: !$('#lista').firstChild ? ((D.id.get(m[2]) || {}).b === 'ca' ? 'canciones' : 'tunes') : App.sec, set: 'sets', ses: 'sesiones', editar: 'tunes', curso: 'aprender', lec: 'aprender' }[m[1]]; if (m[1] === 't' && ancho() && App.sec !== 'tunes') sec = App.sec; } else if (h === 'nuevo') { det = true; sec = 'tunes'; } else if (en) { det = true; sec = 'mas'; } else sec = App.secciones[h] ? h : 'tunes';
+    if (sec !== App.sec || !$('#lista').firstChild) { App.sec = sec; App.secciones[sec].lista(); $('#lista').scrollTop = 0; }
+    App.det = det; document.body.classList.toggle('det', det); if (m || h === 'nuevo' || en) { App.atras = m && m[1] === 't' && /^(set|ses|curso|lec)-/.test(App.ruta0) ? App.ruta0 : m && m[1] === 'lec' ? 'curso-' + m[2].replace(/-\d+$/, '') : sec; }
+    if (h !== 'nuevo' && !(m && m[1] === 'editar')) App.edit = null;
+    if (m && m[1] === 't') App.ver(m[2]); else if (m && m[1] === 'editar') Editor.abre(m[2]); else if (h === 'nuevo') Editor.abre(null); else if (m) App.secciones[sec].ver(m[2], m[1]); else if (en) h === 'gente' ? Historia.gente() : Enlaces.ver(h); else if (ancho()) defecto(sec);
+    if (det) App.ruta0 = h; cab(); for (const a of $$('#nav a')) { if (a.hash.slice(1) === App.sec) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+  }
+  const ancho = () => matchMedia('(min-width:900px)').matches; App.ancho = ancho;
+  function defecto(sec) { const z = $('#ficha'); if (App.secciones[sec].defecto) App.secciones[sec].defecto(z); else if (filas[0]) App.ver((App.o && App.o.id) || (filas.find(f => f.rep.abc) || filas[0]).rep.id); }
+  function cab() { const v = $('#volver'); v.href = '#' + (App.atras || App.sec); $('#cab h1').textContent = App.det && !ancho() ? { tunes: 'Tunes', canciones: 'Songs', sets: 'Sets', sesiones: 'Sessions', aprender: 'Learn', mas: 'More' }[/^(set|ses|curso|lec)-/.test(App.atras || '') ? { set: 'sets', ses: 'sesiones', curso: 'aprender', lec: 'aprender' }[App.atras.split('-')[0]] : App.sec] : root.ATRIL ? root.ATRIL.nombre : 'Atril, Celtic music'; document.title = (App.det && App.o && /^t-/.test(location.hash.slice(1)) ? App.o.t + ' · ' : '') + (root.ATRIL ? root.ATRIL.nombre : 'Atril, Celtic music'); estadoNube(); }
+  function estadoNube() { const b = $('#nube'); const m = G.fallo ? 'fallo' : G.modo; b.innerHTML = ic(m === 'fallo' ? 'alerta' : m === 'local' ? 'local' : m === 'cargando' || G.pend ? 'sube' : 'nube'); const t = G.fallo || (m === 'nube' ? (G.pend ? 'Saving…' : 'Everything saved on the page') : m === 'cargando' ? 'Connecting to storage…' : 'Saved only in this browser'); b.setAttribute('aria-label', t); b.title = t; }
+  /* fondo claro u oscuro: el botón cambia al contrario del que se ve; las tres opciones están en Más */
+  const ponFondo = m => { G.prefs.tema = m; G.guardaPrefs(); Primero.pon(m); }; A.tema = () => ponFondo(Primero.oscuro() ? 'claro' : 'oscuro'); A.fondo = b => ponFondo(b.dataset.v);
+  const pintaFondo = () => { const b = $('#tema'), o = Primero.oscuro(), t = o ? 'Switch to light background' : 'Switch to dark background'; b.innerHTML = ic(o ? 'sol' : 'luna'); b.setAttribute('aria-label', t); b.title = t; for (const x of $$('[data-a=fondo]')) x.setAttribute('aria-pressed', x.dataset.v === Primero.modo); };
+  Primero.al(pintaFondo); pintaFondo();
+  App.estadoNube = estadoNube; A.nube = () => aviso($('#nube').title + (G.modo === 'local' && !G.fallo ? '. Make a copy from More.' : '.'));
+  G.al(q => {
+    if (!D.listo) return; if (q === 'tunes' || q === 'todo' || q === 'compart') { D.ponMias(G.todosTunes()); if (App.sec === 'tunes' && !App.edit) App.refrescaLista(); if (App.o && App.det && !D.id.get(App.o.id) && App.ruta0 === 't-' + App.o.id) ruta(); else if (App.pend === location.hash) { App.pend = null; ruta(); } }
+    if (/^(sets|sesiones|todo|aqui|compart)$/.test(q) && App.alDatos) App.alDatos(q);
+    if (q === 'prefs') Primero.pon(G.prefs.tema); if (q === 'prefs' && !App.mudo) { if (!S.sonando) Object.assign(S.op, G.prefs.son || {}); if (App.o && App.det && !App.pon && !App.edit) App.ver(App.o.id); }
+    estadoNube();
+  });
+
+  /* ---------- arranque ---------- */
+  let rz = 0, wAnt = innerWidth; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (innerWidth === wAnt) return; wAnt = innerWidth; if (!D.listo) return; if ($('#papel')) dibuja(); else if (App.sec === 'aprender') Aprender.redibuja(); for (const n of $$('.inc')) { n.textContent = ''; } P.vigila($$('.inc')); cab(); if (ancho() && !App.det) defecto(App.sec); }, 180); });
+  const PESO = 585271; /* bytes de los datos de arranque */
+  App.iniciar = async function (guardado) {
+    const b = $('#carga i'), t = $('#carga p');
+    try { await D.cargar(n => { if (b) b.style.width = Math.min(98, n / PESO * 100) + '%'; }); } catch (e) { if (await Primero.arregla()) return; t.textContent = 'The tunes could not be loaded. Check your connection and open the page again.'; return; }
+    Primero.entera(); G.iniciar(); Primero.pon(G.prefs.tema); if (root.ATRIL && root.ATRIL.publica) F.marcas.add('abc'); Object.assign(S.op, G.prefs.son || {}); if (guardado && guardado.h) App.recupera(guardado); D.ponMias(G.todosTunes());
+    App.sec = ''; $('#lista').textContent = ''; const h = location.hash; if (/^#(t|editar)-k/.test(h) || /^#(set|ses)-k/.test(h)) App.pend = h; App.sec = 'tunes'; ruta(); addEventListener('hashchange', ruta);
+    if ($('#ficha').querySelector('.vacio') && App.pend) $('#ficha').innerHTML = '<div class="vacio"><p>Opening…</p></div>';
+  };
+  App.estado = () => ({ h: location.hash, q: F.q, n: F.notas, o: F.orden, a: F.agrupar, s: ['tipos', 'tonos', 'fuentes', 'marcas', 'niveles'].map(k => [...F[k]]), tr: App.tr, tab: App.tab, ed: App.edit ? Editor.borrador() : null });
+  App.recupera = s => { F.q = s.q || ''; F.notas = !!s.n; F.orden = s.o || 'titulo'; F.agrupar = s.a !== false; ['tipos', 'tonos', 'fuentes', 'marcas', 'niveles'].forEach((k, i) => { F[k] = new Set((s.s || [])[i] || []); }); App.trPend = s.tr || 0; App.tab = s.tab || 'partitura'; App.borr = s.ed || null; if (s.h && s.h !== location.hash) history.replaceState(null, '', s.h); };
+  App.ruta1 = ruta; root.App = App;
+})(self);

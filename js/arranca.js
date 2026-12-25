@@ -5,6 +5,8 @@
   const hot = root.claude && root.claude.hot, empieza = d => App.iniciar(d && d.h !== undefined ? d : null);
   if (hot && hot.snapshot) hot.snapshot(() => App.estado());
   if (hot && hot.ready) hot.ready(empieza); else empieza(hot && hot.data);
+  /* al cambiar de idioma se sigue en el mismo sitio */
+  const len = document.getElementById('idioma'); if (len) len.addEventListener('click', () => { len.href = len.href.split('#')[0] + location.hash; });
   if (!root.ATRIL || !('serviceWorker' in navigator) || !/^https:$/.test(location.protocol) && location.hostname !== 'localhost') return;
   addEventListener('load', async () => {
     try {

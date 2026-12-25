@@ -5,7 +5,7 @@
   const Abc = root.Abc || require('./abc.js');
   const A = { modelo: null, formas: null };
   A.cargar = async () => {
-    if (!A.modelo) [A.modelo, A.formas] = await Promise.all(['data/armonia.json', 'data/digitaciones.json'].map(async u => { const r = await fetch(root.Primero.ver(u)); if (!r.ok) throw new Error(u); return r.json(); }));
+    if (!A.modelo) { [A.modelo, A.formas] = await Promise.all(['data/armonia.json', 'data/digitaciones.json'].map(async u => { const r = await fetch(root.Primero.ver(u)); if (!r.ok) throw new Error(u); return r.json(); })); if (root.I18N) root.I18N.datos(A.formas); }
     return A;
   };
   const cierra = s => /:\||\|\||\|\]|::/.test(s || ''), abre = s => /\|:|::/.test(s || '');
