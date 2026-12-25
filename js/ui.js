@@ -1,0 +1,43 @@
+/* Piezas comunes de la interfaz. */
+(function (root) {
+  'use strict';
+  const U = {};
+  U.$ = (s, r) => (r || document).querySelector(s); U.$$ = (s, r) => [...(r || document).querySelectorAll(s)];
+  U.esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  U.ic = (n, c) => `<svg class="i${c ? ' ' + c : ''}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+  U.dur = s => { s = Math.round(s || 0); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, '0'); return h ? h + ':' + String(m).padStart(2, '0') + ':' + x : m + ':' + x; };
+  U.n = (n, uno, varios) => n + ' ' + (n === 1 ? uno : varios);
+  U.boton = (act, icono, txt, x) => `<button type="button" class="b ${x && x.c || ''}" data-a="${act}"${x && x.d ? ' ' + x.d : ''}>${icono ? U.ic(icono) : ''}${txt ? `<span>${txt}</span>` : ''}</button>`;
+  U.icono = (act, icono, eti, d) => `<button type="button" class="ic" data-a="${act}" aria-label="${U.esc(eti)}" title="${U.esc(eti)}"${d ? ' ' + d : ''}>${U.ic(icono)}</button>`;
+  let tm = 0;
+  U.aviso = function (t, boton, f) {
+    const a = U.$('#aviso'); a.textContent = ''; const s = document.createElement('span'); s.textContent = t; a.append(s);
+    if (boton) { const b = document.createElement('button'); b.type = 'button'; b.textContent = boton; b.onclick = () => { a.textContent = ''; f(); }; a.append(b); }
+    clearTimeout(tm); tm = setTimeout(() => { a.textContent = ''; }, boton ? 8000 : 4200);
+  };
+  /* hoja emergente; devuelve el diálogo para poder repintarlo */
+  U.hoja = function (tit, html, al) {
+    const d = document.createElement('dialog'); d.setAttribute('aria-label', tit);
+    d.innerHTML = `<div class="cabd"><h2>${U.esc(tit)}</h2><button type="button" class="ic" data-cierra aria-label="Cerrar">${U.ic('x')}</button></div><div class="d"></div>`;
+    U.$('.d', d).innerHTML = html; document.body.append(d);
+    d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-cierra]')) d.close(); });
+    d.addEventListener('close', () => { d.remove(); al && al(); }); d.showModal(); d.cuerpo = U.$('.d', d); return d;
+  };
+  U.pregunta = (tit, txt, si, f) => { const d = U.hoja(tit, `<p>${U.esc(txt)}</p><div class="fila-b"><button type="button" class="b mal" data-si>${U.esc(si)}</button><button type="button" class="b" data-cierra>Cancelar</button></div>`); U.$('[data-si]', d).onclick = () => { d.close(); f(); }; };
+  U.copia = async function (t) { try { await navigator.clipboard.writeText(t); U.aviso('Copiado al portapapeles.'); } catch (e) { const d = U.hoja('Copiar', '<p>El navegador no deja copiar solo. Mantén pulsado el texto para copiarlo.</p><textarea class="abc" rows="12" readonly aria-label="Texto para copiar"></textarea>'); const a = U.$('textarea', d); a.value = t; a.select(); } };
+  /* descargas: solo por el servicio de la página */
+  U.baja = async function (nombre, datos) {
+    if (!(root.claude && root.claude.use)) { /* fuera de claude.ai, la descarga normal del navegador */
+      try { const b = datos instanceof Blob ? datos : new Blob([datos], { type: { pdf: 'application/pdf', mid: 'audio/midi', zip: 'application/zip', csv: 'text/csv;charset=utf-8', html: 'text/html;charset=utf-8', ics: 'text/calendar;charset=utf-8', json: 'application/json', musicxml: 'application/vnd.recordare.musicxml+xml' }[nombre.split('.').pop()] || 'text/plain;charset=utf-8' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nombre; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return true; } catch (e) { U.aviso('No se ha podido descargar el fichero.'); return false; }
+    }
+    let s = null; try { s = root.claude && root.claude.use ? await Promise.race([root.claude.use('downloads'), new Promise(r => setTimeout(r, 12000, null))]) : null; } catch (e) { s = null; }
+    if (!s) { if (typeof datos === 'string') { U.aviso('Aquí no se puede descargar. Te dejo el texto para copiarlo.'); U.copia(datos); } else U.aviso('Este visor no permite descargar ficheros. Abre la página en claude.ai.'); return false; }
+    try { await s.save({ filename: nombre, data: datos }); return true; } catch (e) {
+      const c = e && e.code; if (c === 'declined') return false;
+      U.aviso(c === 'host_unavailable' ? 'Esta versión de la app no puede guardar ficheros. Abre la página en el navegador o en un ordenador.' : c === 'rate_limited' ? 'Hay otra descarga esperando respuesta. Prueba en unos segundos.' : c === 'too_large' ? 'El fichero es demasiado grande para guardarlo aquí. Prueba con menos páginas.' : 'No se ha podido descargar el fichero.'); return false;
+    }
+  };
+  U.fichero = s => (s || 'tune').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 _-]+/g, '').trim().replace(/\s+/g, ' ').slice(0, 60) || 'tune';
+  U.fecha = f => { if (!f) return ''; const [a, m, d] = f.slice(0, 10).split('-').map(Number); return new Date(a, m - 1, d).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); };
+  root.UI = U;
+})(self);
