@@ -126,9 +126,37 @@
         if (t !== ant || nuevaParte || (s.q === 0 && s.n > 0 && ant === null)) out.push({ e: s.e, t }); ant = t;
       });
     }
-    return out;
+    /* donde la melodía se apoya en la tercera contraria (el F de Chief O'Neill's sobre D), manda la melodía */
+    for (let v = 0; v < 4; v++) {
+      const C = A.choques(Abc.parse(A.aplicar(abc, out))); if (!C.length) break;
+      for (const c of C) for (const e of c.en) { const x = out.find(y => y.e === e); if (x) x.t = c.otro; else out.push({ e, t: c.otro }); }
+    }
+    return out.sort((a, b) => a.e - b.e);
   };
   A.aplicar = function (abc, L) { let t = Abc.stripChords(abc); for (const c of L.slice().sort((a, b) => b.e - a.e)) t = Abc.setChord(t, c.e, c.t); return t; };
+
+  /* acordes que chocan: la melodía se apoya en la tercera contraria (C sobre A, C# sobre Am) y no toca la del acorde.
+     Se avisa si esa nota ocupa un tercio del acorde, o un cuarto cuando además cae en su comienzo o en tiempo fuerte */
+  A.choques = function (R) {
+    const M = new Map(), ALT = { '-2': 'bb', '-1': 'b', 0: '', 1: '#', 2: '##' }; let act = null; Abc.check(R);
+    R.bars.forEach((b, nb) => {
+      const L = b.chords.filter(c => !c.alt).map(c => ({ pos: c.pos, t: c.t })), u = A.unidad(b.meter); if (act && (!L.length || L[0].pos > 1e-4)) L.unshift({ pos: 0, t: act });
+      L.forEach((c, i) => {
+        const fin = i + 1 < L.length ? L[i + 1].pos : b.d, q = /\(/.test(c.t) ? null : Abc.parseChord(c.t); if (!q || !/^m?(6|7|9)?$/.test(q.q)) return; const me = q.minor;
+        const si = (q.r + (me ? 3 : 4)) % 12, no = (q.r + (me ? 4 : 3)) % 12; let mal = 0, bien = false, peso = false, nota = '';
+        for (let k = b.n0; k < b.n1; k++) {
+          const e = R.ev[k]; if (e.rest || e.pos < c.pos - 1e-4 || e.pos > fin - 1e-4) continue; const p = e.p.map(x => x % 12); if (p.includes(si)) bien = true; if (!p.includes(no)) continue;
+          mal += e.d; if (e.pos - c.pos < 1e-4 || Math.abs(e.pos / u - Math.round(e.pos / u)) < 1e-4) peso = true;
+          for (const x in e.nm) { const n = x[0].toUpperCase() + (ALT[e.nm[x]] || ''); if (Abc.pcOf(n) === no) nota = n; }
+        }
+        const du = fin - c.pos; if (bien || !nota || !(mal >= du / 3 - 1e-4 || (peso && mal >= du / 4 - 1e-4))) return;
+        const k = c.t + '|' + nota; if (!M.has(k)) M.set(k, { t: c.t, nota, no: [], otro: q.root + (me ? '' : 'm') + (/^m?(6|7|9)$/.exec(q.q) || ['', ''])[1], quinta: q.root + '5', en: [] }); const v = M.get(k), w = b.no || nb + 1; if (!v.no.includes(w)) v.no.push(w);
+        let k0 = b.n0; while (k0 < b.n1 - 1 && R.ev[k0].pos < c.pos - 1e-4) k0++; v.en.push(k0);
+      });
+      if (L.length) act = L[L.length - 1].t;
+    });
+    return [...M.values()];
+  };
 
   /* ---------- digitaciones ---------- */
   A.AFIN = {

@@ -30,9 +30,17 @@
     if (G.modo === 'nube' && !caida) return;
     G.modo = 'local'; for (const c of COL) { const o = lee(c) || {}; for (const k in o) if (!G[c].has(k)) G[c].set(k, o[k]); } avisa('todo');
   }
+  /* las marcas van por tune, no por versión: si dos fichas que estaban separadas ahora son el mismo tune, sus marcas pasan a la ficha común */
+  const casa = v => {
+    const D = root.Datos; if (!D || !D.listo) return v;
+    for (const k in v) for (const f of Object.keys(v[k])) { const o = D.id.get(f), g = o && D.familia(o); if (!o || g === f) continue; if (v[k][g] === undefined) v[k][g] = v[k][f]; else if (k === 'nota' && v[k][g] !== v[k][f]) v[k][g] += '\n' + v[k][f]; delete v[k][f]; }
+    return v;
+  };
+  /* otra vez, cuando llega la segunda parte de la biblioteca */
+  G.recasa = () => { const a = JSON.stringify(G.marcas); casa(G.marcas); if (JSON.stringify(G.marcas) !== a) avisa('marcas'); };
   G.iniciar = async function () {
     Object.assign(G.prefs, lee('prefs') || {});
-    const m = lee('marcas'); if (m) G.marcas = Object.assign({ fav: {}, est: {}, nota: {}, letra: {} }, m);
+    const m = lee('marcas'); if (m) G.marcas = casa(Object.assign({ fav: {}, est: {}, nota: {}, letra: {} }, m));
     const limite = setTimeout(aLocal, 9000);
     /* se piden a la vez para no sumar esperas */
     const quien = root.claude && root.claude.use ? Promise.resolve().then(() => root.claude.use('user')).catch(() => null) : null;
@@ -62,7 +70,7 @@
         priv = db.collection('data/users/' + id);
         priv.doc('marcas').onSnapshot(s => {
           if (s.metadata && s.metadata.fromCache && !s.exists) return;
-          if (s.exists && !espera.has('marcas')) { const v = Object.assign({ fav: {}, est: {}, nota: {}, letra: {} }, copia(s.data())); for (const [k, f, x] of toques) if (x === null) delete v[k][f]; else v[k][f] = x; G.marcas = v; pon('marcas', v); avisa('marcas'); }
+          if (s.exists && !espera.has('marcas')) { const v = casa(Object.assign({ fav: {}, est: {}, nota: {}, letra: {} }, copia(s.data()))); for (const [k, f, x] of toques) if (x === null) delete v[k][f]; else v[k][f] = x; G.marcas = v; pon('marcas', v); avisa('marcas'); }
           if (!(s.metadata && s.metadata.fromCache)) { marcasListas = true; if (toques.length) { toques = []; G.guardaMarcas(); } }
         }, () => { priv = null; });
         priv.doc('prefs').onSnapshot(s => { if (s.exists && !espera.has('prefs')) { const v = s.data(); if ((v.cam || '') > (G.prefs.cam || '')) { for (const k in G.prefs) delete G.prefs[k]; Object.assign(G.prefs, copia(v)); pon('prefs', G.prefs); avisa('prefs'); } } }, () => { });
@@ -137,7 +145,7 @@
   G.restaura = function (j) {
     if (!j || j.formato !== 'atril-1') throw new Error('El fichero no es una copia de este atril.');
     const n = { fuera: 0 }; for (const c of COL) { n[c] = 0; for (const d of li(j[c])) { const x = G.sano(c, d); if (x) { G.pon(c, x); n[c]++; } else n.fuera++; } }
-    const m = j.marcas; if (m && typeof m === 'object') for (const k of ['fav', 'est', 'nota', 'letra']) for (const f of Object.keys(m[k] && typeof m[k] === 'object' ? m[k] : {})) if (ID(f)) G.marca(k, f, k === 'nota' ? tx(m[k][f], 4000) : k === 'letra' ? tx(m[k][f], 8000) : k === 'fav' ? 1 : typeof m[k][f] === 'number' ? nu(m[k][f], 0, 9, 0) : tx(m[k][f], 12));
+    const m = j.marcas && typeof j.marcas === 'object' ? casa(Object.fromEntries(['fav', 'est', 'nota', 'letra'].map(k => [k, j.marcas[k] && typeof j.marcas[k] === 'object' ? copia(j.marcas[k]) : {}]))) : null; if (m) for (const k of ['fav', 'est', 'nota', 'letra']) for (const f of Object.keys(m[k])) if (ID(f)) G.marca(k, f, k === 'nota' ? tx(m[k][f], 4000) : k === 'letra' ? tx(m[k][f], 8000) : k === 'fav' ? 1 : typeof m[k][f] === 'number' ? nu(m[k][f], 0, 9, 0) : tx(m[k][f], 12));
     return n;
   };
   root.Guardar = G;

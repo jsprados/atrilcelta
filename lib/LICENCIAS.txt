@@ -289,3 +289,108 @@ Sonidos de FluidR3 GM, de Frank Wen (audio/)
 
 Licencia MIT. Edición en MP3 del proyecto midi-js-soundfonts, de Benjamin Gleitzman.
 Muestras recortadas, afinadas y unidas en un fichero por instrumento para esta página.
+
+
+Libros de sesión que permiten copiarse
+======================================
+Estas partituras se pueden copiar y repartir, pero no vender.
+
+King Street Sessions Tunebook, en data/kss.json. Es el ABC original de Michael D. Long. Su aviso, que él
+pide incluir al repartirlo, dice:
+
+  This tune section of The King Street Sessions Tunebook, in its original abc notation,
+  is copyright 2002, Michael D. Long
+
+  You are welcome to distribute it, but:
+  it may not be sold, and it may not be printed and sold for profit.
+  If you do distribute it, please include this forward.
+
+  For a pdf of the final book, please visit www.m-d-long.com.
+
+  Michael Long, Santa Cruz CA, 2112
+
+Cambios hechos para Atril en 2026: cuatro compases por línea, acordes escritos siempre de la misma forma,
+modo deducido cuando el original pone solo la armadura, tipo, nivel y familia de cada tune. Los tunes de
+autor reciente van sin melodía. No se ha cambiado ninguna nota.
+
+Paul Hardy's Session Tunebook 2026, en data/hardy.json. Copyright Paul Hardy, 2004-2026,
+https://pghardy.net/tunebooks/ . Licencia Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+International (CC BY-NC-SA 4.0): https://creativecommons.org/licenses/by-nc-sa/4.0/
+Cambios hechos para Atril en 2026: el ABC de cada tune se ha pasado a un fichero JSON, sin los campos de
+partes, tempo y notas; se han añadido tipo, nivel y familia. Los tunes de autor reciente van sin melodía.
+El fichero data/hardy.json se ofrece con esa misma licencia, CC BY-NC-SA 4.0.
+
+Kingston Irish Slow Session Tune Book, revisión 1.0 (2013), en data/kingston.json. De la rama Harp of Tara de
+Comhaltas Ceoltóirí Éireann en Kingston (Canadá); tunes y texto de Robert MacDiarmid, diseño de David Vrooman.
+En lo que tiene de original del equipo editor lleva licencia Creative Commons Attribution-NonCommercial 3.0
+Unported (CC BY-NC 3.0): https://creativecommons.org/licenses/by-nc/3.0/ . El libro permite además usarlo, entero o
+en parte, para aprender o enseñar, sin sacar beneficio y citando la fuente de cada tune, que aquí aparece en
+su ficha y en el campo «fu». Los tunes de autor reciente, a los que ese permiso no alcanza, y los que el libro
+tomó de The Session o de ediciones comerciales sin permiso para copiarse van sin música.
+Cambios hechos para Atril en 2026: un programa ha leído el grabado del PDF y lo ha pasado a ABC. Los textos y
+biografías del libro no se han copiado.
+
+Craobh Dugan Seisiún Tunebook, versión 4.2, en data/cd.json, reunido por Skip Mansur para la rama de Comhaltas en
+Utica (Nueva York). El libro da permiso para copiarlo, usarlo y disfrutarlo. Un programa ha leído el grabado
+del PDF y lo ha pasado a ABC.
+
+Nottingham Music Database, en data/nottingham.json. Reunida por Eric Foxley. La pasaron a ABC James Allwright y
+Seymour Shlien, y la revisó Jukedeck, que la reparte con la licencia GNU GPL, versión 3 (GPL-3.0.txt):
+https://github.com/jukedeck/nottingham-dataset
+Cambios hechos para Atril en 2026: aquí van solo los tunes que no estaban en los demás libros libres, en un fichero
+JSON, con cuatro compases por línea, los acordes escritos como en el resto de la página y el título completo en
+los que venían abreviados. En «Reel De Montreal» se ha corregido el tono de la primera parte. El fichero
+data/nottingham.json se ofrece con esa misma licencia, GNU GPL, versión 3.
+
+En la edición pública, los tunes que usa algún set van en data/lola.json, cada uno con las condiciones del libro
+del que sale.
+
+O'Neill's Music of Ireland (1903), en data/oneill.json
+======================================================
+El libro es de dominio público. Las transcripciones ABC son del O'Neill's Project:
+
+  Copyright (C) 1997-2000 the contributors to the O'Neill's Project
+  https://trillian.mit.edu/~jc/music/book/ONeills/_1850/Copyright.html
+
+  This collection is free software; you can redistribute it and/or modify it under the terms of the
+  GNU General Public License as published by the Free Software Foundation; either version 2 of the
+  License, or (at your option) any later version. It is distributed WITHOUT ANY WARRANTY; without even
+  the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See GPL-2.0.txt.
+
+Las hicieron John Chambers, Henrik Norbeck, Bob Safranek, Trish O'Neil, Dan G. Petersen, John B. Walsh,
+Stephen Foy, Michael Hogan, Tom Keays, Norbert Paap, Chris Falt, Dave Wooldridge, Robert Thorpe,
+A. Lee Worman, Nick Terhorst, mvhplank, Ted Hastings y Michael D. Long. Cada tune dice quién lo pasó.
+
+Cambios hechos para Atril el 25 de diciembre de 2026: los tunes se han reunido en un solo fichero JSON,
+con el ABC de cada uno en el campo «abc»; se han quitado digitaciones y arcadas, se ha arreglado el
+formato, se ha elegido una transcripción por número cuando había dos, y se han añadido el tipo, el modo
+deducido, el nivel y la familia. Se han corregido signos ABC mal colocados en unas pocas líneas; no se ha
+cambiado ninguna otra nota. Ese fichero sigue siendo GNU GPL, versión 2
+o posterior, y es su propio código fuente: se puede copiar y modificar con las mismas condiciones.
+
+Ryan's Mammoth Collection (1883), en data/ryan.json
+===================================================
+El libro es de dominio público. Las transcripciones ABC son de Ray Davies, John Chambers, John B. Walsh,
+Bob Puckette, Ivan Bradley, Bob Safranek, Paul de Grae y otras personas que no firmaron.
+
+Otros ocho libros de dominio público, en data/antiguos.json
+===========================================================
+O'Neill's Dance Music of Ireland (1907), pasado a ABC por Frank Nordberg, Musica Viva, http://www.musicaviva.com
+O'Neill's Waifs and Strays of Gaelic Melody (1922), por Paul Kinder; se reparte con la licencia GNU GPL 2
+O'Farrell's Pocket Companion (1805-1810), por Bill Black
+Kerr's Merry Melodies (hacia 1880) y Köhler's Violin Repository (1881-1885), por John Chambers
+The Athole Collection (1884), reunida por una persona que prefirió no dar su nombre, en softflute.co.uk
+Northumbrian Minstrelsy (1882) y Aird's Airs (hacia 1782-1801), por Jack Campin, http://www.campin.me.uk
+
+Como lleva los tunes de Waifs and Strays, el fichero data/antiguos.json se reparte también con la licencia
+GNU GPL, versión 2.
+
+En estos nueve libros se han hecho los mismos arreglos de formato que en el de 1903. Se han quitado los
+tunes que ya estaban iguales en otro de los diez, los que tienen títulos racistas y los de autores cuya
+fecha de muerte no se ha podido comprobar. Del de 1907 se ha corregido la numeración, que venía corrida
+en dos tramos, y se han vuelto a unir las líneas que el correo había partido.
+
+Las colecciones de 1903 y 1883 (Ryan), Northumbrian Minstrelsy y Aird se han tomado del corpus de música
+que reparte music21, de Michael Scott Asato Cuthbert, con permiso de quienes las hicieron:
+https://github.com/cuthbertLab/music21
+Las demás, de la web de John Chambers: https://trillian.mit.edu/~jc/music/book/

@@ -82,11 +82,11 @@ ${o.le ? '' : `<h3>My lyrics</h3><p class="nota">Paste the lyrics with the chord
   }
   function chips() {
     const T = todas(), n = t => T.filter(o => (!C.con || o.le || C.mia(o)) && (o.tm || []).includes(t)).length;
-    $('#cch').innerHTML = `<button type="button" class="chip" data-a="cancon" data-v="1" aria-pressed="${C.con}">With lyrics <small>${T.filter(o => o.le || C.mia(o)).length}</small></button><button type="button" class="chip" data-a="cancon" data-v="" aria-pressed="${!C.con}">All <small>${T.length}</small></button>` + Object.keys(TEMAS).filter(t => n(t) || C.tema === t).map(t => `<button type="button" class="chip" data-a="cantema" data-v="${t}" aria-pressed="${C.tema === t}">${TEMAS[t]} <small>${n(t)}</small></button>`).join('');
+    UI.casillas($('#cch'), [{ t: 'With lyrics', n: T.filter(o => o.le || C.mia(o)).length, on: C.con, d: 'data-a="cancon" data-v="1"' }, { t: 'All', n: T.length, on: !C.con, d: 'data-a="cancon" data-v=""' }].concat(Object.keys(TEMAS).filter(t => n(t) || C.tema === t).map(t => ({ t: TEMAS[t], n: n(t), on: C.tema === t, d: `data-a="cantema" data-v="${t}"` }))), 'temas', 'More themes');
   }
   function lista() {
     const L = $('#lista'); L.classList.remove('sininc');
-    L.innerHTML = `<div class="busca"><div class="campo">${ic('lupa')}<label class="sr" for="cq">Search songs</label><input id="cq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Title, author or a bit of the lyrics" value="${esc(C.q)}"></div></div><div class="chips scroll" id="cch"></div><div class="cuenta"><span id="ccu" role="status"></span><select id="cli" aria-label="Book">${[['', 'All books'], ...['CL', 'IS', 'BK', 'AL', 'BJ', 'PB', 'CD'].map(b => [b, D.LIB[b][0].split(/, (?:by|arranged|for)\b| \(PDF\)| v4/)[0]])].map(([k, t]) => `<option value="${k}"${C.libro === k ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></div><ul id="cl"></ul><div id="cva"></div>`;
+    L.innerHTML = `<div class="busca"><div class="campo">${ic('lupa')}<label class="sr" for="cq">Search songs</label><input id="cq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Title, author or a bit of the lyrics" value="${esc(C.q)}"></div></div><div class="casillas" id="cch" role="group" aria-label="With lyrics and by theme"></div><div class="cuenta"><span id="ccu" role="status"></span><select id="cli" aria-label="Book">${[['', 'All books'], ...['CL', 'IS', 'BK', 'AL', 'BJ', 'PB', 'CD'].map(b => [b, D.LIB[b][0].split(/, (?:by|arranged|for)\b| \(PDF\)| v4/)[0]])].map(([k, t]) => `<option value="${k}"${C.libro === k ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></div><ul id="cl"></ul><div id="cva"></div>`;
     chips(); pinta(); $('#cq').addEventListener('input', e => { C.q = e.target.value; clearTimeout(C.tq); C.tq = setTimeout(pinta, 140); }); $('#cli').addEventListener('change', e => { C.libro = e.target.value; pinta(); });
   }
   C.refresca = () => { if (App.sec === 'canciones' && $('#cl')) { const y = $('#lista').scrollTop; chips(); pinta(); $('#lista').scrollTop = y; } };
@@ -96,8 +96,8 @@ ${o.le ? '' : `<h3>My lyrics</h3><p class="nota">Paste the lyrics with the chord
   let rel = 0, y0 = 0; function paraSubir() { if (rel) { cancelAnimationFrame(rel); rel = 0; } for (const b of $$('[data-a=sube]')) b.setAttribute('aria-pressed', 'false'); }
   C.para = paraSubir;
   Object.assign(App.acciones, {
-    cancon: b => { C.con = !!b.dataset.v; const x = $('#cch').scrollLeft; chips(); $('#cch').scrollLeft = x; pinta(); }, cantodas: () => { C.con = false; chips(); pinta(); },
-    cantema: b => { C.tema = C.tema === b.dataset.v ? '' : b.dataset.v; const x = $('#cch').scrollLeft; chips(); $('#cch').scrollLeft = x; pinta(); $('#lista').scrollTop = 0; },
+    cancon: b => { C.con = !!b.dataset.v; chips(); pinta(); }, cantodas: () => { C.con = false; chips(); pinta(); },
+    cantema: b => { C.tema = C.tema === b.dataset.v ? '' : b.dataset.v; chips(); pinta(); $('#lista').scrollTop = 0; },
     zletra: b => { G.prefs.zl = Math.max(0.7, Math.min(2.4, Math.round(((pref().zl || 1) + b.dataset.v * 0.1) * 100) / 100)); App.mudo = true; G.guardaPrefs(); App.mudo = false; const l = $('.letra'); if (l) l.style.fontSize = Math.round(18 * G.prefs.zl * 10) / 10 + 'px'; columnas(); },
     acletra: b => { G.prefs.sinac = pref().sinac !== true; App.mudo = true; G.guardaPrefs(); App.mudo = false; C.tabLetra($('#tabc')); void b; },
     copialetra: () => UI.copia(C.texto(App.o, App.tr, pref().sinac !== true)),

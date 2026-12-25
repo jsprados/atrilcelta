@@ -90,7 +90,7 @@
     op = op || S.op; const N = [], C = [], K = [], B = [], P = [], seg = []; let t = 0;
     items.forEach((it, x) => {
       const R = Abc.parse(it.abc), tl = Abc.timeline(R, { rounds: it.x || 1 }), beat = Abc.beatLen(R.meter), sw = tipoSwing(it, op);
-      const w = warp(tl.bars, R, sw, beat); const t0 = t;
+      const w = warp(tl.bars, R, sw, beat, /^2\/4/.test(it.m || R.meter) && /^(reel|hornpipe|clog|strathspey|fling)$/.test(it.r) ? 0.5 : 1); const t0 = t;
       for (const n of tl.notes) {
         const p = n.p + (it.tr || 0), a = w(n.t), b = w(n.t + n.d); let q = { t: t0 + a, d: b - a, p, e: n.e, x, top: n.top, also: n.also.map(([k, z]) => [k, t0 + w(z)]) };
         const bar = tl.bars.find(z => n.t >= z.t - 1e-6 && n.t < z.t + z.d - 1e-6), pos = bar ? n.t - bar.t : 0;
@@ -132,19 +132,19 @@
     for (let i = 0; i < L; i++) o.push([i, i % 4 === 0 ? 'g' : 'a', i % 4 === 0 ? (i ? 0.82 : 1) : i % 4 === 2 ? 0.62 : 0.34]); return o;
   }
   S.patronBodhran = bodhran;
-  const tipoSwing = (it, op) => op.swing !== null && op.swing !== undefined ? op.swing : it.r === 'hornpipe' || it.r === 'barndance' || it.r === 'fling' || it.r === 'schottische' ? 0.6 : it.r === 'reel' || it.r === 'polka' ? 0.52 : 0.5;
-  /* balanceo: retrasa la segunda corchea de cada pareja; no toca tresillos ni puntillos escritos */
-  function warp(bars, R, sw, beat) {
+  const tipoSwing = (it, op) => op.swing !== null && op.swing !== undefined ? op.swing : it.r === 'hornpipe' || it.r === 'barndance' || it.r === 'fling' || it.r === 'schottische' || it.r === 'clog' ? 0.6 : it.r === 'reel' || it.r === 'polka' ? 0.52 : 0.5;
+  /* balanceo: retrasa la segunda corchea de cada pareja; no toca tresillos ni puntillos escritos. u: 0.5 si el reel o el hornpipe está escrito en semicorcheas */
+  function warp(bars, R, sw, beat, u) {
     if (beat !== 2 || Math.abs(sw - 0.5) < 0.005) return t => t;
     const rec = new Map();
-    const recto = (bi, k) => { const b = R.bars[bi], key = bi + ':' + k; if (rec.has(key)) return rec.get(key); let ok = true; for (let i = b.n0; i < b.n1; i++) { const e = R.ev[i]; if (e.pos >= k - 1e-6 && e.pos < k + 2 - 1e-6 && Math.abs(e.pos * 2 - Math.round(e.pos * 2)) > 1e-4 || (e.pos > k + 1e-6 && e.pos < k + 2 - 1e-6 && Math.abs(e.pos - k - 1.5) < 1e-4 && e.d < 0.6 && !hay(b, k + 1))) { ok = false; break; } } rec.set(key, ok); return ok; };
-    const hay = (b, p) => { for (let i = b.n0; i < b.n1; i++) if (Math.abs(R.ev[i].pos - p) < 1e-4) return true; return false; };
+    const recto = (bi, k) => { const b = R.bars[bi], key = bi + ':' + k; if (rec.has(key)) return rec.get(key); let ok = true; for (let i = b.n0; i < b.n1; i++) { const e = R.ev[i], z = e.pos / u; if (z >= k - 1e-6 && z < k + 2 - 1e-6 && Math.abs(z * 2 - Math.round(z * 2)) > 1e-4 || (z > k + 1e-6 && z < k + 2 - 1e-6 && Math.abs(z - k - 1.5) < 1e-4 && e.d / u < 0.6 && !hay(b, k + 1))) { ok = false; break; } } rec.set(key, ok); return ok; };
+    const hay = (b, p) => { for (let i = b.n0; i < b.n1; i++) if (Math.abs(R.ev[i].pos / u - p) < 1e-4) return true; return false; };
     let last = 0;
     return t => {
       let i = last; while (i > 0 && bars[i].t > t + 1e-6) i--; while (i + 1 < bars.length && bars[i + 1].t <= t + 1e-6) i++; last = i;
-      const b = bars[i]; if (!b) return t; const off = b.pick ? (b.full - b.d) % 2 : 0, p = t - b.t + off, k = Math.floor(p / 2 + 1e-6) * 2, f = p - k;
+      const b = bars[i]; if (!b) return t; const off = b.pick ? (b.full - b.d) / u % 2 : 0, p = (t - b.t) / u + off, k = Math.floor(p / 2 + 1e-6) * 2, f = p - k;
       if (f < 1e-6 || !recto(b.bar, k - off)) return t;
-      const g = f <= 1 ? f * 2 * sw : 2 * sw + (f - 1) * 2 * (1 - sw); return b.t + k + g - off;
+      const g = f <= 1 ? f * 2 * sw : 2 * sw + (f - 1) * 2 * (1 - sw); return b.t + (k + g - off) * u;
     };
   }
   /* roll aproximado: nota, corte por arriba, nota, golpe por abajo, nota */
