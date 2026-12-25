@@ -21,7 +21,21 @@
       const b = U.$('.otras', el); if (b) b.onclick = e => { e.stopPropagation(); if (ab) abiertas.delete(clave); else abiertas.add(clave); pinta(); }; if (ac) { const f = U.$(`[data-i="${ac}"]`, el); if (f) f.focus(); }
     }; el.className = 'casillas'; el._casillas = pinta; pinta();
   };
-  let ancho = innerWidth; addEventListener('resize', () => { if (innerWidth === ancho) return; ancho = innerWidth; for (const e of U.$$('.casillas')) if (e._casillas) e._casillas(); });
+  /* enlaces de ancho libre: se ven enteros los que caben en «max» renglones y el resto sale al tocar el último */
+  U.renglones = function (el, max, clave) {
+    if (!el) return; const H = [...el.children], b = document.createElement('button'), n = k => '+' + U.n(k, 'version', 'versions'); b.type = 'button'; b.className = 'chip mas-v'; el.append(b);
+    const cabe = (A, W) => { let x = 0, r = 1; for (const a of A) { if (x && x + 7 + a > W) { r++; x = 0; } x += (x ? 7 : 0) + a; } return r <= max; };
+    const pinta = () => {
+      const ab = abiertas.has(clave); H.forEach(h => { h.hidden = false; }); b.hidden = false; b.setAttribute('aria-expanded', ab); b.textContent = ab ? 'Fewer' : n(H.length);
+      const s = getComputedStyle(el), W = el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight), A = H.map(h => h.getBoundingClientRect().width), z = b.getBoundingClientRect().width, ac = H.findIndex(h => h.hasAttribute('aria-current'));
+      if (!W || cabe(A, W)) { b.hidden = true; return; } if (ab) return;
+      let S = []; for (let k = H.length - 1; k > 0; k--) { S = H.map((h, i) => i).filter(i => i < k || i === ac); if (cabe(S.map(i => A[i]).concat(z), W)) break; }
+      H.forEach((h, i) => { h.hidden = !S.includes(i); }); b.textContent = n(H.length - S.length);
+    };
+    b.onclick = e => { e.stopPropagation(); if (abiertas.has(clave)) abiertas.delete(clave); else abiertas.add(clave); pinta(); }; el._casillas = pinta; pinta();
+  };
+  const remide = q => { for (const e of U.$$(q)) if (e._casillas) e._casillas(); }; let ancho = innerWidth; addEventListener('resize', () => { if (innerWidth === ancho) return; ancho = innerWidth; remide('.casillas,.vers'); });
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => remide('.vers')); /* con la letra definitiva cambian los anchos */
   let tm = 0;
   U.aviso = function (t, boton, f) {
     const a = U.$('#aviso'); a.textContent = ''; const s = document.createElement('span'); s.textContent = t; a.append(s);

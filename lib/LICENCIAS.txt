@@ -311,7 +311,8 @@ pide incluir al repartirlo, dice:
 
 Cambios hechos para Atril en 2026: cuatro compases por línea, acordes escritos siempre de la misma forma,
 modo deducido cuando el original pone solo la armadura, tipo, nivel y familia de cada tune. Los tunes de
-autor reciente van sin melodía. No se ha cambiado ninguna nota.
+autor reciente van sin melodía. No se ha cambiado ninguna nota. En www.atrilcelta.es, los que el fichero da como
+transcritos por Henrik Norbeck van sin música, porque él pide permiso para poner sus ABC en una web.
 
 Paul Hardy's Session Tunebook 2026, en data/hardy.json. Copyright Paul Hardy, 2004-2026,
 https://pghardy.net/tunebooks/ . Licencia Creative Commons Attribution-NonCommercial-ShareAlike 4.0
@@ -326,7 +327,8 @@ En lo que tiene de original del equipo editor lleva licencia Creative Commons At
 Unported (CC BY-NC 3.0): https://creativecommons.org/licenses/by-nc/3.0/ . El libro permite además usarlo, entero o
 en parte, para aprender o enseñar, sin sacar beneficio y citando la fuente de cada tune, que aquí aparece en
 su ficha y en el campo «fu». Los tunes de autor reciente, a los que ese permiso no alcanza, y los que el libro
-tomó de The Session o de ediciones comerciales sin permiso para copiarse van sin música.
+tomó de The Session o de ediciones comerciales sin permiso para copiarse van sin música. En www.atrilcelta.es, tampoco
+la llevan los que tomó de la colección de Henrik Norbeck.
 Cambios hechos para Atril en 2026: un programa ha leído el grabado del PDF y lo ha pasado a ABC. Los textos y
 biografías del libro no se han copiado.
 
