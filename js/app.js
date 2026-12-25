@@ -11,7 +11,7 @@
 
   /* ---------- lista de tunes ---------- */
   const CHIPS = ['reel', 'jig', 'slip jig', 'hornpipe', 'polka', 'slide', 'waltz', 'march', 'air', 'mazurka', 'schottische', 'strathspey', 'two-step', 'barndance', 'fling', 'clog', 'set dance', 'dance', 'polska', 'muiñeira', 'carol', 'song', 'otro'];
-  let filas = [], vistos = 0, vigia = null;
+  let filas = [], vistos = 0, vigia = null, dibujados = new Map();
   function listaTunes() {
     if (!F.orden) F.orden = ORD();
     const L = $('#lista'); const n = nActivos();
@@ -22,8 +22,11 @@
     $('#q').addEventListener('input', e => { F.q = e.target.value; clearTimeout(App.tq); App.tq = setTimeout(buscaYpinta, 140); });
   }
   const nActivos = () => F.tonos.size + F.fuentes.size + F.marcas.size + F.niveles.size + (F.orden !== ORD() ? 1 : 0) + (F.agrupar ? 0 : 1);
+  /* mientras llega el resto de la biblioteca se enseñan las cuentas finales, que vienen con la página */
+  const dePrevia = () => !D.completo && App.previa && F.marcas.has('abc') === !!App.previa.abc ? App.previa : null;
   function pintaChips() {
-    const v = {}, c = {}; for (const o of D.tunes) if (o.abc || !F.marcas.has('abc')) (v[o.r] = v[o.r] || new Set()).add(D.familia(o)); for (const r in v) c[r] = v[r].size; /* tunes distintos de cada tipo */
+    const pv = dePrevia();
+    const v = {}, c = {}; for (const o of D.tunes) if (o.abc || !F.marcas.has('abc')) (v[o.r] = v[o.r] || new Set()).add(D.familia(o)); for (const r in v) c[r] = v[r].size; if (pv) Object.assign(c, pv.t); /* tunes distintos de cada tipo */
     UI.casillas($('#ctipos'), [{ t: 'Todos', on: !F.tipos.size, d: 'data-a="tipo" data-v=""' }].concat(CHIPS.filter(t => c[t] || F.tipos.has(t)).map(t => ({ t: D.PLURAL[t], n: c[t] || 0, on: F.tipos.has(t), d: `data-a="tipo" data-v="${t}"` }))), 'tipos', 'Más tipos');
   }
   async function buscaYpinta() {
@@ -35,9 +38,9 @@
     } else { filas = D.buscar(Object.assign({ estado: G.marcas }, F)); pintaFilas(''); }
   }
   function pintaFilas(msg) {
-    const ul = $('#tl'); if (!ul) return; if (vigia) vigia.disconnect(); vigia = null; vistos = 0; ul.textContent = '';
-    const nt = filas.length;
-    $('#cuantos').textContent = msg ? '' : F.notas && F.q.trim() ? UI.n(nt, 'coincidencia', 'coincidencias') : F.agrupar ? UI.n(nt, 'tune', 'tunes distintos') + (!D.completo ? ', y siguen llegando' : F.orden === 'libros' && nt > 1 && !F.q.trim() ? ', los más comunes primero' : '') : UI.n(nt, 'versión', 'versiones');
+    const ul = $('#tl'); if (!ul) return; if (vigia) vigia.disconnect(); vigia = null; vistos = 0; dibujados = new Map($$('.inc', ul).filter(n => n.firstChild).map(n => [n.dataset.inc, n])); ul.textContent = '';
+    const nt = filas.length, pv = !F.q.trim() && !F.tipos.size && F.orden === 'libros' && F.agrupar && nActivos() === (F.marcas.has('abc') ? 1 : 0) ? dePrevia() : null;
+    $('#cuantos').textContent = msg ? '' : F.notas && F.q.trim() ? UI.n(nt, 'coincidencia', 'coincidencias') : F.agrupar ? UI.n(pv ? pv.n : nt, 'tune', 'tunes distintos') + (!D.completo && !pv ? ', y siguen llegando' : F.orden === 'libros' && nt > 1 && !F.q.trim() ? ', los más comunes primero' : '') : UI.n(nt, 'versión', 'versiones');
     /* con «Con partitura» puesto, lo que solo está en el índice también se ofrece */
     const ind = !msg && !F.notas && F.marcas.has('abc') && (F.q.trim() || !nt) ? D.buscar(Object.assign({ estado: G.marcas }, F, { marcas: new Set([...F.marcas].filter(x => x !== 'abc')) })).length - nt : 0, bi = ind > 0 ? `<div class="fila-b" style="justify-content:center">${boton('verindice', 'libro', nt ? 'Y ' + UI.n(ind, 'más en el índice', 'más en el índice') : 'Ver ' + UI.n(ind, 'ficha', 'fichas') + ' en el índice')}</div>` : '';
     if (!filas.length && bi) { $('#mas').innerHTML = `<div class="vacio"><p>No hay partitura con ese nombre, pero está en el índice de los libros.</p>${bi}</div>`; return; }
@@ -54,6 +57,8 @@
   };
   function masFilas() {
     const ul = $('#tl'), L = filas.slice(vistos, vistos + 60); ul.insertAdjacentHTML('beforeend', L.map(App.filaTune).join('')); vistos += L.length;
+    /* lo que ya estaba dibujado se aprovecha: ni parpadea ni se vuelve a calcular */
+    if (dibujados.size) for (const n of $$('.inc', ul)) { const v = !n.firstChild && dibujados.get(n.dataset.inc); if (v) { n.append(...v.childNodes); n.style.cssText = v.style.cssText; } }
     if (!pref().sininc) P.vigila($$('.inc', ul).filter(n => !n.firstChild));
     const m = $('#mas'); m.innerHTML = vistos < filas.length ? boton('masfilas', '', 'Mostrar más (' + (filas.length - vistos) + ')') : App.indice || '';
     if (vistos < filas.length && vistos < 300) { const o = vigia = new IntersectionObserver(x => { if (x.some(q => q.isIntersecting)) { o.disconnect(); if (o === vigia && m.isConnected && $('#mas') === m) masFilas(); } }, { root: $('#lista'), rootMargin: '600px' }); o.observe(m); }
@@ -417,15 +422,19 @@ ${dud.length ? `<h3>Título compartido, parentesco dudoso</h3><ul class="l">${du
   const PESO = 571848; /* bytes de los datos de arranque */
   App.iniciar = async function (guardado) {
     const b = $('#carga i'), t = $('#carga p');
-    try { await D.cargar(n => { if (b) b.style.width = Math.min(98, n / PESO * 100) + '%'; }); } catch (e) { if (await Primero.arregla()) return; t.textContent = 'No se han podido cargar los tunes. Comprueba la conexión y vuelve a abrir la página.'; return; }
-    Primero.entera(); G.iniciar(); Primero.pon(G.prefs.tema); if (root.ATRIL && root.ATRIL.publica) F.marcas.add('abc'); Object.assign(S.op, G.prefs.son || {}); if (guardado && guardado.h) App.recupera(guardado); D.ponMias(G.todosTunes());
-    App.sec = ''; $('#lista').textContent = ''; const h = location.hash; if (/^#(t|editar)-k/.test(h) || /^#(set|ses)-k/.test(h)) App.pend = h; App.sec = 'tunes'; ruta(); addEventListener('hashchange', ruta);
+    try { await D.cargar(n => { if (b) b.style.width = Math.min(98, n / PESO * 100) + '%'; }); } catch (e) { if (await Primero.arregla()) return; Primero.sinPrevia(); t.textContent = 'No se han podido cargar los tunes. Comprueba la conexión y vuelve a abrir la página.'; return; }
+    /* la primera pantalla escrita deja paso a la de verdad, una vez que se ha visto: se conserva lo tecleado, el foco y la altura */
+    if ($('#previa')) await new Promise(r => { const t = setTimeout(r, 150); requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => { clearTimeout(t); r(); }))); });
+    const pv = $('#previa'), caja = pv && $('#q', pv), foco = caja && document.activeElement === caja, alto = $('#lista').scrollTop, dicho = caja ? caja.value : ''; if (pv) App.previa = JSON.parse(pv.dataset.n || 'null'); $('#lista').textContent = '';
+    Primero.entera(); G.iniciar(); Primero.pon(G.prefs.tema); if (root.ATRIL && root.ATRIL.publica) F.marcas.add('abc'); Object.assign(S.op, G.prefs.son || {}); if (guardado && guardado.h) App.recupera(guardado); if (dicho && !F.q) F.q = dicho; D.ponMias(G.todosTunes());
+    App.sec = ''; const h = location.hash; if (/^#(t|editar)-k/.test(h) || /^#(set|ses)-k/.test(h)) App.pend = h; App.sec = 'tunes'; ruta(); addEventListener('hashchange', ruta);
+    if (foco && $('#q')) { const q = $('#q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); } else if (alto && $('#tl')) $('#lista').scrollTop = alto;
     if ($('#ficha').querySelector('.vacio') && App.pend) $('#ficha').innerHTML = '<div class="vacio"><p>Abriendo…</p></div>';
     fondo(0);
   };
   /* segunda parte de la biblioteca: si falla la red, se vuelve a intentar */
   async function fondo(n) {
-    try { await D.cargarFondo(); } catch (e) { if (n < 6) setTimeout(() => fondo(n + 1), 2000 * 2 ** n); return; }
+    try { await D.cargarFondo(); } catch (e) { if (n < 6) setTimeout(() => fondo(n + 1), 2000 * 2 ** n); else { App.previa = null; if (App.sec === 'tunes' && !App.edit && $('#ctipos')) { pintaChips(); App.refrescaLista(); } } return; }
     G.recasa(); D.ponMias(G.todosTunes()); if (App.sec === 'tunes' && !App.edit && $('#ctipos')) { pintaChips(); App.refrescaLista(); }
     if (App.alDatos) App.alDatos('todo'); const e = document.activeElement, escribe = e && /^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) && $('#ficha').contains(e);
     if (App.espera) { App.espera = false; ruta(); } else if (App.o && !App.edit && !App.pon && !S.sonando && !escribe && !document.querySelector('dialog[open]') && $('#tabc') && D.versiones(App.o).some(v => /^(ks|ki|nd|ph)$/.test(v.b) || D.FUENTES[v.b].dp)) App.ver(App.o.id);

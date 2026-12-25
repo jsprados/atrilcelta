@@ -78,14 +78,15 @@
     const u = new Uint8Array(n); let p = 0; for (const c of tr) { u.set(c, p); p += c.length; }
     return JSON.parse(new TextDecoder().decode(u));
   }
+  const respira = () => root.scheduler && root.scheduler.yield ? root.scheduler.yield() : new Promise(r => setTimeout(r));
   D.cargar = async function (avance) {
     let b = 0; const up = n => { b += n; avance && avance(b); };
     const R = await Promise.all(RUTAS.map(([u]) => traer(u, up))); if (root.I18N) R.forEach(x => root.I18N.datos(x)); /* solo en la edición inglesa: notas y fuentes de los tunes */
     R.forEach((x, i) => { const k = RUTAS[i][1]; if (k === 't') D.tunes.push(...x); else if (k === 'rel') for (const [a, z, s, t] of x) { en(D.rel, a).push({ id: z, s, t }); en(D.rel, z).push({ id: a, s, t }); } else D[k] = x; });
-    for (const o of D.tunes) meter(o);
+    let t = performance.now(); for (const o of D.tunes) { meter(o); if (performance.now() - t > 12) { await respira(); t = performance.now(); } } /* a trozos, para que la página responda mientras tanto */
     for (const s of D.sets) { D.setId.set(s.id, s); s.t.forEach((t, i) => en(D.enSets, t).push([s.id, i])); }
     for (const c of D.tunes) if (c.b === 'co' && c.mel) { c.f = D.familia(D.id.get(c.mel)); en(D.fam, c.f).push(c.id); }
-    ponLetra();
+    ponLetra(); await respira();
     D.listo = true;
   };
   /* qué canciones se cantan con la melodía de cada tune */
@@ -93,7 +94,7 @@
   D.completo = false;
   D.cargarFondo = async function () {
     const R = await Promise.all(FONDO.map(u => traer(u, () => { }))), L = R.pop(); if (root.I18N) R.forEach(x => root.I18N.datos(x));
-    let t = performance.now(); for (const x of R) for (const o of x) { if (D.id.has(o.id)) continue; D.tunes.push(o); meter(o); if (performance.now() - t > 12) { await new Promise(r => setTimeout(r)); t = performance.now(); } }
+    let t = performance.now(); for (const x of R) for (const o of x) { if (D.id.has(o.id)) continue; D.tunes.push(o); meter(o); if (performance.now() - t > 12) { await respira(); t = performance.now(); } }
     for (const [a, z, s, k] of L) { en(D.rel, a).push({ id: z, s, t: k }); en(D.rel, z).push({ id: a, s, t: k }); }
     ponLetra(); D.melodias = null; D.completo = true;
   };

@@ -17,12 +17,16 @@
   let guardado = null; try { guardado = JSON.parse(localStorage.getItem('atril.prefs') || 'null'); } catch (e) { guardado = null; }
   obs.observe(H, { attributes: true, attributeFilter: ['data-theme'] }); mq.addEventListener('change', aplica); P.pon(guardado && guardado.tema);
 
+  /* El principio de la lista viene ya escrito en la página, para que se vea al momento. No vale si se entra por otra dirección o si la lista está puesta de otra manera. */
+  P.sinPrevia = () => H.classList.add('sinprevia');
+  if (!/^#?(tunes)?$/.test(location.hash) || guardado && (guardado.sininc || guardado.orden && guardado.orden !== 'libros')) P.sinPrevia(); else addEventListener('hashchange', P.sinPrevia, { once: true });
+
   /* dirección con su versión: así nunca se mezclan ficheros de dos versiones */
   P.ver = u => u + (root.ATRIL && root.ATRIL.v ? '?v=' + root.ATRIL.v : '');
 
   /* En la web propia, si falta algún fichero (una subida a medias, un corte) se pide otra vez y se recarga. A la tercera se avisa. */
-  const web = H.hasAttribute('data-web'), CUENTA = 'atril.arreglo', PIEZAS = ['ABCJS', 'Abc', 'Datos', 'Save', 'Sound', 'Score', 'Chords', 'Sugerir', 'UI', 'Midi', 'Mxl', 'Digitos', 'App', 'Sets', 'Exportar', 'Story', 'Pairings', 'Enlaces', 'Learn', 'Editor', 'Print', 'Atril'];
-  P.faltan = () => PIEZAS.filter(x => !root[x]).concat(web ? ['ATRIL', 'Compartir'].filter(x => !root[x]) : []);
+  const web = H.hasAttribute('data-web'), CUENTA = 'atril.arreglo', PIEZAS = 'ABCJS Abc Datos Guardar Sonido Partitura Acordes Sugerir UI Midi Mxl Digitos App Sets Exportar Historia Parejas Enlaces Aprender Editor Imprimir Atril'.split(' '), PIEZAS_WEB = 'ATRIL Compartir'.split(' '); /* en una sola cadena: son nombres de programa y no se traducen */
+  P.faltan = () => PIEZAS.concat(web ? PIEZAS_WEB : []).filter(x => !root[x]);
   const espera = ms => new Promise(r => setTimeout(r, ms));
   async function pide() {
     const U = [...document.querySelectorAll('script[src],link[rel=stylesheet],link[rel=preload][as=fetch]')].map(x => x.src || x.href);
@@ -35,7 +39,7 @@
     const p = c.querySelector('p');
     if (n < 3) { if (p) p.textContent = 'Part of the page is missing. Asking for it again…'; try { sessionStorage.setItem(CUENTA, n + 1); } catch (e) { n = 3; } }
     if (n < 3) { await espera([700, 3000, 8000][n]); await pide(); return true; }
-    c.innerHTML = '<h2>It has not arrived in full</h2><p>A file is missing or the connection dropped. Your sets and sessions have not been lost.</p><p><button type="button" class="b p">Try again</button></p>';
+    P.sinPrevia(); c.innerHTML = '<h2>It has not arrived in full</h2><p>A file is missing or the connection dropped. Your sets and sessions have not been lost.</p><p><button type="button" class="b p">Try again</button></p>';
     c.querySelector('button').onclick = e => { e.target.disabled = true; e.target.textContent = 'Fetching the files…'; try { sessionStorage.removeItem(CUENTA); } catch (x) { } pide(); };
     return true;
   };

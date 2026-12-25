@@ -76,6 +76,9 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc)}
 .sininc .t .inc{display:none}.sininc .t{contain-intrinsic-size:auto 66px}
 .t[aria-current]{background:var(--accfondo)}
 .mas{padding:18px 16px 30px;text-align:center}
+/* principio de la lista, que viene escrito en la página: se ve mientras llega la biblioteca */
+.sinprevia #previa{display:none}#previa .inc{--l:1px;height:var(--h,50px);opacity:.4;background:repeating-linear-gradient(currentColor 0 var(--l),transparent var(--l) var(--p,4.7px)) 0 var(--y,14px)/100% calc(var(--p,4.7px)*4 + var(--l)) no-repeat}@media(min-resolution:1.9dppx){#previa .inc{--l:.7px}}
+:root:not(.sinprevia) #previa~#carga{position:sticky;bottom:14px;width:max-content;max-width:calc(100% - 28px);margin:0 auto 14px;padding:9px 16px 11px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.3}:root:not(.sinprevia) #previa~#carga h2{display:none}:root:not(.sinprevia) #previa~#carga .lin{height:4px;margin:7px 0 0;background:color-mix(in srgb,var(--bg) 30%,transparent)}:root:not(.sinprevia) #previa~#carga .lin i{background:var(--bg)}
 .vacio{padding:34px 22px;text-align:center;color:var(--tenue);max-width:46ch;margin:auto}.vacio h2{font-size:26px;color:var(--ink);margin-bottom:8px}.vacio .fila-b{justify-content:center;margin-top:14px}
 
 /* ficha de tune */
