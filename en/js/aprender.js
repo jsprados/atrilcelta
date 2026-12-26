@@ -68,6 +68,7 @@ ${recursos(i)}
       case 'lista': return `<h3>Before you go on</h3><div class="chks">${b[1].map(t => `<label class="chk"><input type="checkbox"${h ? ' checked' : ''}> ${esc(t)}</label>`).join('')}</div>`;
     } return ''; }).join('\n');
     Z.innerHTML = `<div class="hoja lec"><p class="sub"><a href="#curso-${id}">${esc(i.n)}</a> · lesson ${n} of ${i.lec.length}</p><h2>${esc(l.t)}</h2><p class="obj">${esc(l.o)}</p>${B}
+<h3>Where this comes from</h3><p class="nota">${l.fu ? esc(l.fu) + ' The rest is [General knowledge]' : 'It is [General knowledge]'}: no teacher${id === 'base' ? '' : ' of this instrument'} has reviewed it yet. The exercises are [Suggestion].</p>
 <div class="pega fila-b">${n > 1 ? `<a class="b" href="#lec-${id}-${n - 1}" aria-label="Previous lesson">${ic('izq')}</a>` : ''}<button type="button" class="b${h ? '' : ' p'}" data-a="lechecha" aria-pressed="${h}">${ic('hecho')}<span>${h ? 'Done' : '<span class="largo">Mark as done</span><span class="corto">Done</span>'}</span></button>${n < i.lec.length ? `<a class="b${h ? ' p' : ''}" href="#lec-${id}-${n + 1}" style="margin-left:auto">Next${ic('der')}</a>` : `<a class="b" href="#curso-${id}" style="margin-left:auto">Repertoire</a>`}</div></div>`;
     Z.scrollTop = 0; C.lec = [id, n]; G.prefs.dig = dig || G.prefs.dig;
     for (const e of EJ.values()) prepara(e, dig); for (const d of $$('.acd', Z)) formas(d); C.inst = dig;

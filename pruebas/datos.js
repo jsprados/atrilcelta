@@ -28,5 +28,7 @@ prueba('N8', 'los 54 pares con el mismo título y la misma música son un solo t
 /* lo que se cuenta de cada tune */
 prueba('N10', 'ninguna historia da un tune por tradicional sin un libro que lo diga, y las tres que contradecían a los libros citan su fuente', () => { const H = J('data/historias.json').t, e = []; for (const f in H) if (/^(Reel|Jig|Slip jig|Polka|Hornpipe|Set dance)?\s*tradicional\b/i.test(H[f].h || '')) e.push(f + ': ' + H[f].h.slice(0, 40)); for (const f of ['cd015a', 'cd053c', 'cd035b']) if (!H[f] || !H[f].w || !H[f].d) e.push(f + ' sin fuente'); for (const f in H) if (!F.has(f)) e.push(f + ' no es de ningún tune'); return e; });
 
+prueba('N11', 'diez lecciones citan la página de Pete Cooper que las respalda, y todas dicen de dónde salen', () => { const C = J('data/curso.json'), e = [], n = C.flatMap(i => i.lec).filter(l => /\[PC p\. [456]\]/.test(l.fu || '')).length; if (n !== 10) e.push(n + ' lecciones con página'); if (!/De dónde sale<|Where this comes from</.test(fs.readFileSync(W + 'js/aprender.js', 'utf8'))) e.push('la lección no lo enseña'); return e; });
+
 /* FIN */
 console.log(mal ? mal + ' pruebas fallan' : 'todas bien'); process.exit(mal ? 1 : 0);
