@@ -105,7 +105,7 @@
   function meter(o) {
     D.id.set(o.id, o);
     const base = o.t.replace(/\s*\([^)]*\)\s*$/, '');
-    o._t = norm(o.t); o._x = norm([o.t, ...(o.alt || []), o.c, o.c ? D.autor(o.c) : '', o.v].join(' ')); o._o = norm(base).replace(/^(the|an|a) /, '');
+    o._t = norm(o.t); o._x = norm([o.t, o.t0, ...(o.alt || []), o.c, o.c ? D.autor(o.c) : '', o.v].join(' ')); o._o = norm(base).replace(/^(the|an|a) /, '');
     if (!(o.b === 'co' && o.mel)) en(D.fam, D.familia(o)).push(o.id);
   }
   D.familia = o => o.f || o.id;

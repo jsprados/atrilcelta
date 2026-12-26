@@ -128,6 +128,7 @@ ${V.length > 1 || LE.length ? `<div class="vers" role="group" aria-label="Versio
   function avisosDe(o) {
     const L = []; if (o.b === 'yo' && o.base) { const b = D.id.get(o.base); if (b) L.push(`Your own version, based on <a href="#t-${b.id}">[${esc(D.cita(b))}]</a>. The original has not been changed.`); }
     for (const [n, d, e] of o.w || []) L.push(`<b>Bar ${esc(n)}:</b> adds up to ${esc(d)} eighth notes and the metre calls for ${esc(e)}. It is kept as printed in ${o.b === 'll' ? 'the PDF' : D.FUENTES[o.b].dp ? 'the transcription' : 'the book'}.`);
+    if (o.t0) L.push(`${D.FUENTES[o.b].dp ? 'The transcription' : 'The book'} has “${esc(o.t0)}”.`);
     if (o.k0) L.push(`${D.FUENTES[o.b].dp ? 'The transcription' : 'The ABC in the book'} gives ${App.tono(o.k0)}. Its notes and its ending are in ${App.tono(o.k)}, with the same key signature.`);
     for (const n of o.n || []) L.push(esc(n)); if (o.ly) L.push(`Has lyrics at the end of the book [CD p. ${esc(o.ly)}].`); if (o.rk) L.push(`Number ${esc(o.rk)} in the list of the most popular tunes on The Session, according to the book.`);
     if (o.ind) L.push('The book\'s own marking: “' + esc(o.ind) + '”.');
@@ -421,7 +422,7 @@ ${dud.length ? `<h3>Shared title, doubtful relationship</h3><ul class="l">${dud.
   /* al imprimir, la partitura se dibuja al ancho del papel; después, al de la pantalla */
   addEventListener('beforeprint', () => { if (D.listo && $('#papel')) { App.hojaA4 = 690; dibuja(); } }); addEventListener('afterprint', () => { if (App.hojaA4) { App.hojaA4 = 0; dibuja(); } });
   let rz = 0, wAnt = innerWidth; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (innerWidth === wAnt) return; wAnt = innerWidth; if (!D.listo) return; if ($('#papel')) dibuja(); else if (App.sec === 'aprender') Aprender.redibuja(); for (const n of $$('.inc')) { n.textContent = ''; } P.vigila($$('.inc')); cab(); if (ancho() && !App.det) defecto(App.sec); }, 180); });
-  const PESO = 571850; /* bytes de los datos de arranque */
+  const PESO = 572328; /* bytes de los datos de arranque */
   App.iniciar = async function (guardado) {
     const b = $('#carga i'), t = $('#carga p');
     try { await D.cargar(n => { if (b) b.style.width = Math.min(98, n / PESO * 100) + '%'; }); } catch (e) { if (await Primero.arregla()) return; Primero.sinPrevia(); t.textContent = 'The tunes could not be loaded. Check your connection and open the page again.'; return; }

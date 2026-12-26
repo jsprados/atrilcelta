@@ -369,7 +369,7 @@
 {"id":"nh213b","b":"nh","pg":213,"t":"Svensk Annas Vals","alt":["Peek-A-Boo Waltz"],"r":"waltz","m":"3/4","k":"D","ki":1,"f":"nh213a","v":"Swedish Version","q":0,"fi":1},
 {"id":"nh214a","b":"nh","pg":214,"t":"Planxty Fanny Power","c":"Turlough O'Carolan","r":"waltz","m":"3/4","k":"G","ki":1,"f":"cd146a","q":0,"fi":1},
 {"id":"nh214b","b":"nh","pg":214,"t":"Planxty Irwin","c":"Turlough O'Carolan","r":"waltz","m":"3/4","k":"D","ki":1,"q":0,"fi":1},
-{"id":"nh215a","b":"nh","pg":215,"t":"Si Bheag, Si Mhor","alt":["Sheebag Sheemore"],"c":"Turlough O'Carolan","r":"waltz","m":"3/4","k":"D","ki":1,"f":"cd150a","q":0,"fi":1},
+{"id":"nh215a","b":"nh","pg":215,"t":"Sí Bheag, Sí Mhór","alt":["Sheebag Sheemore"],"c":"Turlough O'Carolan","r":"waltz","m":"3/4","k":"D","ki":1,"f":"cd150a","t0":"Si Bheag, Si Mhor","q":0,"fi":1},
 {"id":"nh215b","b":"nh","pg":215,"t":"Star of the County Down","r":"waltz","m":"3/4","k":"Am","ki":1,"q":0,"fi":1},
 {"id":"nh216a","b":"nh","pg":216,"t":"Southwind","c":"Tradicional","r":"waltz","m":"3/4","k":"G","ki":1,"f":"nh216a","q":0,"fi":1},
 {"id":"nh216b","b":"nh","pg":216,"t":"The South Wind","c":"Tradicional","r":"waltz","m":"3/4","k":"G","ki":1,"f":"nh216a","q":0,"fi":1},

@@ -128,6 +128,7 @@ ${V.length > 1 || LE.length ? `<div class="vers" role="group" aria-label="Versio
   function avisosDe(o) {
     const L = []; if (o.b === 'yo' && o.base) { const b = D.id.get(o.base); if (b) L.push(`Versión tuya a partir de <a href="#t-${b.id}">[${esc(D.cita(b))}]</a>. El original no se ha tocado.`); }
     for (const [n, d, e] of o.w || []) L.push(`<b>Compás ${esc(n)}:</b> suma ${esc(d)} corcheas y el compás pide ${esc(e)}. Se respeta lo que pone ${o.b === 'll' ? 'el PDF' : D.FUENTES[o.b].dp ? 'la transcripción' : 'el libro'}.`);
+    if (o.t0) L.push(`${D.FUENTES[o.b].dp ? 'La transcripción' : 'El libro'} escribe «${esc(o.t0)}».`);
     if (o.k0) L.push(`${D.FUENTES[o.b].dp ? 'La transcripción' : 'El ABC del libro'} pone ${App.tono(o.k0)}. Por las notas y el final es ${App.tono(o.k)}, con la misma armadura.`);
     for (const n of o.n || []) L.push(esc(n)); if (o.ly) L.push(`Tiene letra al final del libro [CD p. ${esc(o.ly)}].`); if (o.rk) L.push(`Número ${esc(o.rk)} en la lista de los más populares de The Session, según el libro.`);
     if (o.ind) L.push('Indicación del libro: «' + esc(o.ind) + '».');
@@ -421,7 +422,7 @@ ${dud.length ? `<h3>Título compartido, parentesco dudoso</h3><ul class="l">${du
   /* al imprimir, la partitura se dibuja al ancho del papel; después, al de la pantalla */
   addEventListener('beforeprint', () => { if (D.listo && $('#papel')) { App.hojaA4 = 690; dibuja(); } }); addEventListener('afterprint', () => { if (App.hojaA4) { App.hojaA4 = 0; dibuja(); } });
   let rz = 0, wAnt = innerWidth; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (innerWidth === wAnt) return; wAnt = innerWidth; if (!D.listo) return; if ($('#papel')) dibuja(); else if (App.sec === 'aprender') Aprender.redibuja(); for (const n of $$('.inc')) { n.textContent = ''; } P.vigila($$('.inc')); cab(); if (ancho() && !App.det) defecto(App.sec); }, 180); });
-  const PESO = 571850; /* bytes de los datos de arranque */
+  const PESO = 572328; /* bytes de los datos de arranque */
   App.iniciar = async function (guardado) {
     const b = $('#carga i'), t = $('#carga p');
     try { await D.cargar(n => { if (b) b.style.width = Math.min(98, n / PESO * 100) + '%'; }); } catch (e) { if (await Primero.arregla()) return; Primero.sinPrevia(); t.textContent = 'No se han podido cargar los tunes. Comprueba la conexión y vuelve a abrir la página.'; return; }
