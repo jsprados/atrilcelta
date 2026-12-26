@@ -128,6 +128,7 @@ ${V.length > 1 || LE.length ? `<div class="vers" role="group" aria-label="Versio
   function avisosDe(o) {
     const L = []; if (o.b === 'yo' && o.base) { const b = D.id.get(o.base); if (b) L.push(`Your own version, based on <a href="#t-${b.id}">[${esc(D.cita(b))}]</a>. The original has not been changed.`); }
     for (const [n, d, e] of o.w || []) L.push(`<b>Bar ${esc(n)}:</b> adds up to ${esc(d)} eighth notes and the metre calls for ${esc(e)}. It is kept as printed in ${o.b === 'll' ? 'the PDF' : D.FUENTES[o.b].dp ? 'the transcription' : 'the book'}.`);
+    if (o.k0) L.push(`${D.FUENTES[o.b].dp ? 'The transcription' : 'The ABC in the book'} gives ${App.tono(o.k0)}. Its notes and its ending are in ${App.tono(o.k)}, with the same key signature.`);
     for (const n of o.n || []) L.push(esc(n)); if (o.ly) L.push(`Has lyrics at the end of the book [CD p. ${esc(o.ly)}].`); if (o.rk) L.push(`Number ${esc(o.rk)} in the list of the most popular tunes on The Session, according to the book.`);
     if (o.ind) L.push('The book\'s own marking: “' + esc(o.ind) + '”.');
     if (D.FUENTES[o.b].dp) L.push((o.z ? 'Turned into ABC by ' + esc(o.z) + ', a volunteer.' : 'Turned into ABC by volunteers.') + (o.b === 'on' ? ' It comes from the O\'Neill\'s Project, under the GNU GPL, adapted here.' : o.b === 'ws' ? ' It is under the GNU GPL and has been adapted here.' : '') + ' The book is in the public domain. The transcription has no chords and has not been checked against the facsimile.' + (o.b === 'of' ? ' The page is that of the modern edition by Patrick Sky.' : ''));

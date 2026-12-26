@@ -128,6 +128,7 @@ ${V.length > 1 || LE.length ? `<div class="vers" role="group" aria-label="Versio
   function avisosDe(o) {
     const L = []; if (o.b === 'yo' && o.base) { const b = D.id.get(o.base); if (b) L.push(`Versión tuya a partir de <a href="#t-${b.id}">[${esc(D.cita(b))}]</a>. El original no se ha tocado.`); }
     for (const [n, d, e] of o.w || []) L.push(`<b>Compás ${esc(n)}:</b> suma ${esc(d)} corcheas y el compás pide ${esc(e)}. Se respeta lo que pone ${o.b === 'll' ? 'el PDF' : D.FUENTES[o.b].dp ? 'la transcripción' : 'el libro'}.`);
+    if (o.k0) L.push(`${D.FUENTES[o.b].dp ? 'La transcripción' : 'El ABC del libro'} pone ${App.tono(o.k0)}. Por las notas y el final es ${App.tono(o.k)}, con la misma armadura.`);
     for (const n of o.n || []) L.push(esc(n)); if (o.ly) L.push(`Tiene letra al final del libro [CD p. ${esc(o.ly)}].`); if (o.rk) L.push(`Número ${esc(o.rk)} en la lista de los más populares de The Session, según el libro.`);
     if (o.ind) L.push('Indicación del libro: «' + esc(o.ind) + '».');
     if (D.FUENTES[o.b].dp) L.push((o.z ? 'Pasado a ABC por ' + esc(o.z) + ', voluntario.' : 'Pasado a ABC por voluntarios.') + (o.b === 'on' ? " Es del O'Neill's Project, con licencia GNU GPL, adaptado aquí." : o.b === 'ws' ? ' Lleva licencia GNU GPL y está adaptado aquí.' : '') + ' El libro es de dominio público. La transcripción no trae acordes y no se ha cotejado con el facsímil.' + (o.b === 'of' ? ' La página es la de la edición moderna de Patrick Sky.' : ''));
