@@ -40,7 +40,7 @@
   function pintaFilas(msg) {
     const ul = $('#tl'); if (!ul) return; if (vigia) vigia.disconnect(); vigia = null; vistos = 0; dibujados = new Map($$('.inc', ul).filter(n => n.firstChild).map(n => [n.dataset.inc, n])); ul.textContent = '';
     const nt = filas.length, pv = !F.q.trim() && !F.tipos.size && F.orden === 'libros' && F.agrupar && nActivos() === (F.marcas.has('abc') ? 1 : 0) ? dePrevia() : null;
-    $('#cuantos').textContent = msg ? '' : F.notas && F.q.trim() ? UI.n(nt, 'coincidencia', 'coincidencias') : F.agrupar ? UI.n(pv ? pv.n : nt, 'tune', 'tunes distintos') + (!D.completo && !pv ? ', y siguen llegando' : F.orden === 'libros' && nt > 1 && !F.q.trim() ? ', los más comunes primero' : '') : UI.n(nt, 'versión', 'versiones');
+    $('#cuantos').textContent = msg ? '' : F.notas && F.q.trim() ? UI.n(nt, 'coincidencia', 'coincidencias') : F.agrupar ? UI.n(pv ? pv.n : nt, 'tune', 'tunes') + (!D.completo && !pv ? ', y siguen llegando' : F.orden === 'libros' && nt > 1 && !F.q.trim() ? ', los más comunes primero' : '') : UI.n(nt, 'versión', 'versiones');
     /* con «Con partitura» puesto, lo que solo está en el índice también se ofrece */
     const ind = !msg && !F.notas && F.marcas.has('abc') && (F.q.trim() || !nt) ? D.buscar(Object.assign({ estado: G.marcas }, F, { marcas: new Set([...F.marcas].filter(x => x !== 'abc')) })).length - nt : 0, bi = ind > 0 ? `<div class="fila-b" style="justify-content:center">${boton('verindice', 'libro', nt ? 'Y ' + UI.n(ind, 'más en el índice', 'más en el índice') : 'Ver ' + UI.n(ind, 'ficha', 'fichas') + ' en el índice')}</div>` : '';
     if (!filas.length && bi) { $('#mas').innerHTML = `<div class="vacio"><p>No hay partitura con ese nombre, pero está en el índice de los libros.</p>${bi}</div>`; return; }
@@ -422,7 +422,7 @@ ${dud.length ? `<h3>Título compartido, parentesco dudoso</h3><ul class="l">${du
   /* al imprimir, la partitura se dibuja al ancho del papel; después, al de la pantalla */
   addEventListener('beforeprint', () => { if (D.listo && $('#papel')) { App.hojaA4 = 690; dibuja(); } }); addEventListener('afterprint', () => { if (App.hojaA4) { App.hojaA4 = 0; dibuja(); } });
   let rz = 0, wAnt = innerWidth; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (innerWidth === wAnt) return; wAnt = innerWidth; if (!D.listo) return; if ($('#papel')) dibuja(); else if (App.sec === 'aprender') Aprender.redibuja(); for (const n of $$('.inc')) { n.textContent = ''; } P.vigila($$('.inc')); cab(); if (ancho() && !App.det) defecto(App.sec); }, 180); });
-  const PESO = 572328; /* bytes de los datos de arranque */
+  const PESO = 572746; /* bytes de los datos de arranque */
   App.iniciar = async function (guardado) {
     const b = $('#carga i'), t = $('#carga p');
     try { await D.cargar(n => { if (b) b.style.width = Math.min(98, n / PESO * 100) + '%'; }); } catch (e) { if (await Primero.arregla()) return; Primero.sinPrevia(); t.textContent = 'No se han podido cargar los tunes. Comprueba la conexión y vuelve a abrir la página.'; return; }
