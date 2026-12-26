@@ -89,7 +89,7 @@
   S.compon = function (items, op) {
     op = op || S.op; const N = [], C = [], K = [], B = [], P = [], seg = []; let t = 0;
     items.forEach((it, x) => {
-      const R = Abc.parse(it.abc), tl = Abc.timeline(R, { rounds: it.x || 1 }), beat = Abc.beatLen(R.meter), sw = tipoSwing(it, op);
+      const R = Abc.parse(it.abc), tl = Abc.timeline(R, { rounds: it.x || 1, sinCoda: x < items.length - 1 }), beat = Abc.beatLen(R.meter), sw = tipoSwing(it, op);
       const w = warp(tl.bars, R, sw, beat, /^2\/4/.test(it.m || R.meter) && /^(reel|hornpipe|clog|strathspey|fling)$/.test(it.r) ? 0.5 : 1); const t0 = t;
       for (const n of tl.notes) {
         const p = n.p + (it.tr || 0), a = w(n.t), b = w(n.t + n.d); let q = { t: t0 + a, d: b - a, p, e: n.e, x, top: n.top, also: n.also.map(([k, z]) => [k, t0 + w(z)]) };
@@ -106,7 +106,7 @@
         const pt = it.pat || patron(it.m || R.meter, it.r); if (Math.abs(b.full - Abc.meterLen(it.m || R.meter)) < 1e-6) for (const [z, q, v] of pt) { const y = z - off; if (y >= -1e-6 && y < b.d - 1e-6) P.push({ t: t0 + w(b.t + y), q, v, x }); }
         else for (let i = 0; i < b.d; i += b.beat) P.push({ t: t0 + b.t + i, q: i ? 'r' : 'b', v: i ? 0.6 : 1, x });
       }
-      t += tl.len; seg.push({ t: t0, fin: t, beat, bpm: it.bpm, R, len: tl.len / (it.x || 1) });
+      t += tl.len; seg.push({ t: t0, fin: t, beat, bpm: it.bpm, R, len: (tl.len - tl.coda) / (it.x || 1), coda: tl.coda });
     });
     N.sort((a, b) => a.t - b.t);
     /* golpes de acompañamiento con el acorde vigente; los cambios que caen fuera del patrón suenan en su sitio */
@@ -122,7 +122,7 @@
     const E = []; for (const b of B) { const it = items[b.x], off = b.d < b.full - 1e-6 && b.pick ? b.full - b.d : 0; for (const [z, q, v] of it.bod || bodhran(it.m || seg[b.x].R.meter, it.r)) { const y = z - off; if (y >= -1e-6 && y < b.d - 1e-6) E.push({ t: b.t + y, q, v, f: it.bod ? 1 : 0 }); } }
     return { N, C, K, B, A, E, seg, len: t };
   };
-  S.preparar = function (items) { S.cola = items; T = S.compon(items); S.len = T.len; S.T = T; if (S.pos >= T.len) S.pos = 0; di('lista'); };
+  S.preparar = function (items) { S.cola = items; T = S.compon(items); S.len = T.len; S.vuelta = T.len - (T.seg.length ? T.seg[T.seg.length - 1].coda : 0); S.T = T; if (S.pos >= T.len) S.pos = 0; di('lista'); };
   /* [posición en corcheas, sonido, fuerza]: g grave con la mano suelta, a agudo con la mano apretada, r aro */
   function bodhran(m, tipo) {
     const L = Abc.meterLen(m) || 8, b = Abc.beatLen(m), o = [];

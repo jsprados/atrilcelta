@@ -128,6 +128,7 @@ ${V.length > 1 || LE.length ? `<div class="vers" role="group" aria-label="Versio
   function avisosDe(o) {
     const L = []; if (o.b === 'yo' && o.base) { const b = D.id.get(o.base); if (b) L.push(`Versión tuya a partir de <a href="#t-${b.id}">[${esc(D.cita(b))}]</a>. El original no se ha tocado.`); }
     for (const [n, d, e] of o.w || []) L.push(`<b>Compás ${esc(n)}:</b> suma ${esc(d)} corcheas y el compás pide ${esc(e)}. Se respeta lo que pone ${o.b === 'll' ? 'el PDF' : D.FUENTES[o.b].dp ? 'la transcripción' : 'el libro'}.`);
+    if (o.abc && Abc.coda(Abc.parse(D.abcCorto(o))) >= 0) L.push('El último compás es el de cierre: suena solo al acabar, no en cada vuelta.');
     if (o.t0) L.push(`${D.FUENTES[o.b].dp ? 'La transcripción' : 'El libro'} escribe «${esc(o.t0)}».`);
     if (o.k0) L.push(`${D.FUENTES[o.b].dp ? 'La transcripción' : 'El ABC del libro'} pone ${App.tono(o.k0)}. Por las notas y el final es ${App.tono(o.k)}, con la misma armadura.`);
     for (const n of o.n || []) L.push(esc(n)); if (o.ly) L.push(`Tiene letra al final del libro [CD p. ${esc(o.ly)}].`); if (o.rk) L.push(`Número ${esc(o.rk)} en la lista de los más populares de The Session, según el libro.`);
@@ -320,7 +321,7 @@ ${dud.length ? `<h3>Título compartido, parentesco dudoso</h3><ul class="l">${du
     d.addEventListener('click', ev => {
       const b = ev.target.closest('button'); if (!b) return; const it = actual();
       if (b.dataset.t) pon(Math.round(it.bpm * S.op.escala) + +b.dataset.t); if (b.dataset.v) pon(+b.dataset.v);
-      if (b.dataset.b) { const q = b.dataset.b; App.H && App.H.pinta([], 'bucle'); if (q === 'no') { App.parte = ''; S.ponBucle(null); } else if (q === 'todo') { App.parte = 'todo'; S.ponBucle([0, S.len]); } else if (q === 'sel') { App.selB = {}; App.tab = 'partitura'; d.close(); if (!$('#papel')) App.ver(App.o.id); aviso('Toca en la partitura el primer compás del bucle.'); return; } else { const t = tramos()[+q]; App.parte = t.n; S.ponBucle(t.r); } pinta(); }
+      if (b.dataset.b) { const q = b.dataset.b; App.H && App.H.pinta([], 'bucle'); if (q === 'no') { App.parte = ''; S.ponBucle(null); } else if (q === 'todo') { App.parte = 'todo'; S.ponBucle([0, S.vuelta]); } else if (q === 'sel') { App.selB = {}; App.tab = 'partitura'; d.close(); if (!$('#papel')) App.ver(App.o.id); aviso('Toca en la partitura el primer compás del bucle.'); return; } else { const t = tramos()[+q]; App.parte = t.n; S.ponBucle(t.r); } pinta(); }
     });
     d.addEventListener('input', ev => { const t = ev.target, v = +t.value; if (t.id === 'ptempo') pon(v); if (t.id === 'pvm') S.op.vm = v; if (t.id === 'pva') S.op.va = v; if (t.id === 'pvc') S.op.vc = v; if (t.id === 'pvb') S.op.vb = v; });
     d.addEventListener('change', ev => { const t = ev.target; if (t.id === 'pinst') { S.op.inst = t.value; S.instrumento(t.value).then(pintaRep); } if (t.id === 'pac') { S.op.acomp = t.value; S.instrumento(t.value); } if (t.id === 'pent') S.op.entrada = t.checked ? 1 : 0; if (t.id === 'prol') { S.op.rolls = t.checked; rehaz(); } if (t.id === 'psw') { S.op.swing = t.value === '' ? null : +t.value; rehaz(); } if (t.id === 'psube') S.op.sube = +t.value; });

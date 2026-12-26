@@ -324,19 +324,30 @@
     }
   }
 
+  /* ---------- compás de cierre ----------
+     El que va suelto detrás de la última repetición («Out», «End», un calderón) no es parte de la vuelta: solo se toca al acabar.
+     Se reconoce porque sin él la vuelta mide un múltiplo de cuatro compases y con él no. Da su sitio en R.bars, o -1 */
+  function coda(R, seq) {
+    seq = seq || order(R); const B = R.bars, i = B.length - 1, b = B[i], full = meterLen(R.meter);
+    if (!full || seq.length < 9 || seq[seq.length - 1] !== i || b.volta || b.d < EPS || b.d > full + EPS || isStart(b.left) || isEnd(b.right) || !(isEnd(B[i - 1].right) || isDouble(B[i - 1].right))) return -1;
+    let u = i - 1; while (u >= 0 && !isEnd(B[u].right)) { if (isStart(B[u].left)) return -1; u--; } if (u < 0) return -1;
+    const n = seq.reduce((s, k) => s + B[k].d, 0) / full, sobra = x => Math.abs(x - Math.round(x / 4) * 4); const z = sobra(n - b.d / full); return z < 0.51 && sobra(n) > z + 0.12 ? i : -1;
+  }
+
   /* ---------- línea de tiempo ---------- */
+  /* opt: rounds, vueltas; sinCoda, para lo que sigue con otro tune */
   function timeline(R, opt) {
     opt = opt || {};
-    const seq = order(R), notes = [], chords = [], bars = []; let t = 0, tie = {}, cur = null;
+    const todo = order(R), cd = coda(R, todo), corta = cd < 0 ? todo : todo.slice(0, -1), notes = [], chords = [], bars = []; let t = 0, tie = {}, cur = null;
     const rounds = opt.rounds || 1; let first = true;
     for (let v = 0; v < rounds; v++) {
-      const T0 = t;
+      const T0 = t, seq = v < rounds - 1 || opt.sinCoda ? corta : todo;
       for (let s = 0; s < seq.length; s++) {
         const b = R.bars[seq[s]], full = meterLen(b.meter) || b.d;
         const pick = s === 0 && b.d < full - EPS;
         if (pick && v > 0) {
           /* si la última vuelta cerró un compás completo, la anacrusa no añade tiempo */
-          const l = R.bars[seq[seq.length - 1]], lf = meterLen(l.meter) || l.d;
+          const l = R.bars[corta[corta.length - 1]], lf = meterLen(l.meter) || l.d;
           if (Math.abs((l.d % lf)) < EPS) continue;
         }
         bars.push({ t, d: b.d, bar: seq[s], round: v, full, pick, beat: beatLen(b.meter) });
@@ -360,9 +371,9 @@
       if (v === 0 && opt.onRound) opt.onRound(t - T0);
       first = false;
     }
-    return { notes, chords, bars, len: t, seq };
+    return { notes, chords, bars, len: t, seq: todo, coda: cd < 0 || opt.sinCoda ? 0 : R.bars[cd].d };
   }
-  const roundLen = R => order(R).reduce((s, i) => s + R.bars[i].d, 0);
+  const roundLen = R => { const q = order(R), c = coda(R, q); return (c < 0 ? q : q.slice(0, -1)).reduce((s, i) => s + R.bars[i].d, 0); };
 
   /* ---------- comprobación aritmética ---------- */
   function check(R) {
@@ -586,6 +597,6 @@
     return src.slice(0, R.bodyAt) + out.join('\n') + '\n';
   }
 
-  const API = { words, parse, parseKey, keyName, meterLen, beatLen, order, timeline, roundLen, check, frac, parseChord, chordShift, chordIn, transpose, newKey, setChord, stripChords, reflow, splitHeader, splitBook, pcOf, sigMap, NAT };
+  const API = { words, parse, parseKey, keyName, meterLen, beatLen, order, coda, timeline, roundLen, check, frac, parseChord, chordShift, chordIn, transpose, newKey, setChord, stripChords, reflow, splitHeader, splitBook, pcOf, sigMap, NAT };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Abc = API;
 })(typeof self !== 'undefined' ? self : this);
