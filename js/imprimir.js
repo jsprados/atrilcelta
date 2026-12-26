@@ -33,7 +33,7 @@
     /* letra por estrofas, con los acordes encima. Prueba a una columna, a dos y con letra algo menor hasta que cabe en la página; si no hay manera, sigue en la siguiente */
     planLetra(E, o) {
       const p = this.p, sg = 9, sep = 8, w2 = (AN - sep) / 2;
-      const parte = l => { const ac = []; let s = ''; for (const t of l.split(/(\[[^\]]+\])/)) if (/^\[/.test(t)) ac.push([s.length, t.slice(1, -1).split(' ').map(x => lat(Partitura.nombre(o.tr && Abc.parseChord(x) ? Abc.chordIn(x, o.tr, o.K) : x, o.latino))).join(' ')]); else s += lat(t); return { s, ac: o.sin ? [] : ac }; };
+      const parte = l => { if (o.sin) return { s: lat(D.sinAc(l)), ac: [] }; const ac = []; let s = ''; for (const t of l.split(/(\[[^\]]+\])/)) if (/^\[/.test(t)) ac.push([s.length, t.slice(1, -1).split(' ').map(x => lat(Partitura.nombre(o.tr && Abc.parseChord(x) ? Abc.chordIn(x, o.tr, o.K) : x, o.latino))).join(' ')]); else s += lat(t); return { s, ac }; };
       const plan = (z, y0, dos) => {
         const hl = z * 0.3528 * 1.26, ha = z * 0.88 * 0.3528 * 1.18, w = (dos ? w2 : AN) - sg; p.setFont('helvetica', 'normal'); p.setFontSize(z); let largo = 0;
         /* corta un renglón largo por la última palabra que cabe */

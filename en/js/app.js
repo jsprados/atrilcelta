@@ -215,7 +215,7 @@ ${V.length > 1 || LE.length ? `<div class="vers" role="group" aria-label="Versio
     const pua = Acordes.PUA[o.r], can = D.esCan(o);
     c.innerHTML = `${o.abc ? `<div class="fila-b" style="margin-bottom:12px">${boton('sugiere', 'varita', tiene ? 'Suggest another harmony' : 'Suggest chords', { c: tiene ? '' : 'p' })}${boton('poner', 'lapiz', 'Add chords by hand')}</div><div id="sug"></div>` : ''}
 ${o.g ? App.rejilla(App.rejFicha(App.tr ? muta(o.g, App.tr, o.k) : o.g), lat) : tiene ? App.rejilla(Acordes.partes(R), lat, true) : o.abc ? '<p class="nota">The source has no chords for this tune.</p>' : ''}
-${tiene || o.g ? `<p class="nota">${o.b === 'yo' ? D.ajena(o) ? 'Chords from the version you were sent.' : 'Chords from your version.' : 'Chords from the source [' + esc(D.cita(o)) + '].'} The dot means the previous chord carries on.${o.prop ? ' Suggested harmony: try it out with the group first.' : ''}</p>` : ''}
+${tiene || o.g ? `<p class="nota">${o.b === 'yo' ? D.ajena(o) ? 'Chords from the version you were sent.' : 'Chords from your version.' : o.b === 'ca' ? esc(D.deAcordes(o)) : 'Chords from the source [' + esc(D.cita(o)) + '].'} The dot means the previous chord carries on.${o.prop ? ' Suggested harmony: try it out with the group first.' : ''}</p>` : ''}
 ${choca(o, R, tiene, lat)}
 ${(o.ga || []).map(g => `<details class="x"><summary>${esc(g.h)}</summary>${App.rejilla(App.rejFicha(g.g), lat)}</details>`).join('')}
 ${!o.abc && !can && o.b !== 'co' && o.b !== 'nc' ? `<p class="nota">${o.au ? `${o.au === 2 ? 'It is not clear who composed it' : 'Work by a recent composer'}${o.c ? ': ' + esc(o.c) : ''}. The melody is not copied because anyone with the link can see this page. It is on page ${esc(o.pg)} of ${esc(D.FUENTES[o.b].n)}.` : o.fi ? `Index entry: it only tells you where the tune is. The score is on page ${esc(o.pg)} of ${esc(D.FUENTES[o.b].n)}.` : `Index entry: the book is a commercial edition with a personal licence, so its music is not copied here. It is on page ${esc(o.pg)}.`}</p>${Historia.busca(o)}<p class="nota">If you have it in ABC, paste it and it will be kept as your version of this tune.</p><div class="fila-b">${boton('pegaabc', 'sube', 'Paste the ABC')}</div>` : ''}
@@ -433,7 +433,7 @@ ${dud.length ? `<h3>Shared title, doubtful relationship</h3><ul class="l">${dud.
   /* al imprimir, la partitura se dibuja al ancho del papel; después, al de la pantalla */
   addEventListener('beforeprint', () => { if (D.listo && $('#papel')) { App.hojaA4 = 690; dibuja(); } }); addEventListener('afterprint', () => { if (App.hojaA4) { App.hojaA4 = 0; dibuja(); } });
   let rz = 0, wAnt = innerWidth; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (innerWidth === wAnt) return; wAnt = innerWidth; if (!D.listo) return; if ($('#papel')) dibuja(); else if (App.sec === 'aprender') Aprender.redibuja(); for (const n of $$('.inc')) { n.textContent = ''; } P.vigila($$('.inc')); cab(); if (ancho() && !App.det) defecto(App.sec); }, 180); });
-  const PESO = 573648; /* bytes de los datos de arranque */
+  const PESO = 588984; /* bytes de los datos de arranque */
   App.iniciar = async function (guardado) {
     const b = $('#carga i'), t = $('#carga p');
     try { await D.cargar(n => { if (b) b.style.width = Math.min(98, n / PESO * 100) + '%'; }); } catch (e) { if (await Primero.arregla()) return; Primero.sinPrevia(); t.textContent = 'The tunes could not be loaded. Check your connection and open the page again.'; return; }
@@ -450,7 +450,7 @@ ${dud.length ? `<h3>Shared title, doubtful relationship</h3><ul class="l">${dud.
   async function fondo(n) {
     try { await D.cargarFondo(); } catch (e) { if (n < 6) setTimeout(() => fondo(n + 1), 2000 * 2 ** n); else { App.previa = null; if (App.sec === 'tunes' && !App.edit && $('#ctipos')) { pintaChips(); App.refrescaLista(); } } return; }
     G.recasa(); D.ponMias(G.todosTunes()); if (App.sec === 'tunes' && !App.edit && $('#ctipos')) { pintaChips(); App.refrescaLista(); }
-    if (App.alDatos) App.alDatos('todo'); const e = document.activeElement, escribe = e && /^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) && $('#ficha').contains(e);
+    if (App.sec === 'canciones' && !App.espera) Canciones.refresca(); if (App.alDatos) App.alDatos('todo'); const e = document.activeElement, escribe = e && /^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) && $('#ficha').contains(e);
     if (App.espera) { App.espera = false; ruta(); } else if (App.o && !App.edit && !App.pon && !S.sonando && !escribe && !document.querySelector('dialog[open]') && $('#tabc') && D.versiones(App.o).some(v => /^(ks|ki|nd|ph)$/.test(v.b) || D.FUENTES[v.b].su || D.FUENTES[v.b].dp)) App.ver(App.o.id);
   }
   App.estado = () => ({ h: location.hash, q: F.q, n: F.notas, o: F.orden, a: F.agrupar, s: ['tipos', 'tonos', 'fuentes', 'marcas', 'niveles'].map(k => [...F[k]]), tr: App.tr, tab: App.tab, ed: App.edit ? Editor.borrador() : null });

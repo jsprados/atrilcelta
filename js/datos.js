@@ -37,14 +37,19 @@
     pc: { c: 'PC', n: 'Pete Cooper, Irish Fiddle Solos', abc: 'solo índice' },
     te: { c: 'TEX', n: 'Tune Explorers Tunebook 1 (Karen Dale, 2024)', abc: 'solo el orden de sus sets' },
     mo: { c: 'IST', n: 'The Irish Session Tunebook (John Mortensen, 2011)', abc: 'solo el orden de sus sets' },
-    ca: { c: 'CAN', n: 'Canciones, de siete cancioneros', abc: 'letra y melodía solo de las de dominio público; de las demás, ficha' }
+    ca: { c: 'CAN', n: 'Canciones, de dieciséis cancioneros', abc: 'letra y melodía solo de las de dominio público; de las demás, ficha' }
   };
   /* libros de canciones y de lectura: abreviatura, título, qué trae de cada canción */
   const LIB = {
     CL: ['The Irish Songbook, de The Clancy Brothers y Tommy Makem', 'letra, melodía y arreglo para piano y guitarra'], IS: ['Irish Sheet Music With Chords And Bass (PDF)', 'letra, melodía, bajo y acordes'],
-    BK: ['Irish Songs, arreglos de Kenneth Baker', 'letra y arreglo para órgano, con acordes'], AL: ['Traditional Irish Favourites, for keyboard', 'letra y arreglo para teclado, con acordes'],
+    BK: ['Irish Songs, arreglos de Kenneth Baker', 'letra y arreglo para órgano, con acordes', 'Irish Songs (Kenneth Baker)'], AL: ['Traditional Irish Favourites, for keyboard', 'letra y arreglo para teclado, con acordes'],
     BJ: ['Irish Pub Songs for the 5-String Banjo, de Kelly J. Griner', 'letra y tablatura de banjo, con acordes'], PB: ['Irish Pub Songs, de Hal Leonard', 'letra, melodía y acordes; el libro digital no lleva páginas'],
     CD: ['Craobh Dugan Seisiún Tunebook v4.2', 'melodía o letra, con acordes'], KSS: ['King Street Sessions Tunebook', 'melodía con acordes'], RB: ['The Red Book, 2ª edición', 'melodía con acordes'],
+    MOF: ['The Minstrelsy of Ireland, de Alfred Moffat, 4ª edición', 'letra, melodía y arreglo para piano, con notas'], WAL: ["Walton's Treasury of Irish Songs and Ballads", 'solo letra'],
+    DOV: ['Popular Irish Songs, de Dover (1992)', 'hojas sueltas originales de voz y piano'], LI: ['Little Irish Songbook, de Chronicle Books (1992)', 'letra, melodía y acordes'],
+    APP: ['Irish Songs, de Appletree Press (2008)', 'letra, melodía y acordes', 'Irish Songs (Appletree Press)'], HL: ['Irish Songs, de Hal Leonard (2009)', 'letra y acordes de guitarra', 'Irish Songs (Hal Leonard)'],
+    BE: ['The Best Irish Songs in the World, de Peter Evans y Paul Honey', 'letra, melodía y arreglo para piano, con acordes'], FAM: ['Famous Irish Songs, de Armin Woods y Stefan Kohl', 'letra, melodía y acordes'],
+    EMI: ['The Ernest Newton Community Song Book', 'letra, melodía y arreglo para piano'],
     SITM: ['Aloys Fleischmann (ed.), Sources of Irish Traditional Music, c. 1600-1855, tomo II', 'melodía de la edición antigua'],
     300: ['Grey Larsen, 300 Gems of Irish Music for All Instruments'], MII: ["Mark Fitzgerald y John O'Flynn (eds.), Music and Identity in Ireland and Beyond (2014)"], MCN: ['Richard Parfitt, Musical Culture and the Spirit of Irish Nationalism, 1848-1972'],
     GTS: ['Susan H. Motherway, The Globalization of Irish Traditional Song Performance (2013)'], OTA: ['Rosemary Day, On the Air: 100 Years of Irish Radio (2026)']
@@ -74,7 +79,7 @@
     ['data/sets.json', 'sets'], ['data/programas.json', 'programas'], ['data/rejillas.json', 'rejillas'], ['data/relaciones.json', 'rel'], ['data/kss-datos.json', 'kss'], ['data/orden.json', 'orden']];
 
   /* estos libros son la mayor parte de la biblioteca: llegan con la página ya abierta */
-  const FONDO = ['data/kss.json', 'data/kingston.json', 'data/nottingham.json', 'data/hardy.json', 'data/sueltas.json', 'data/oneill.json', 'data/ryan.json', 'data/antiguos.json', 'data/relaciones-antiguos.json'];
+  const FONDO = ['data/kss.json', 'data/kingston.json', 'data/nottingham.json', 'data/hardy.json', 'data/sueltas.json', 'data/oneill.json', 'data/ryan.json', 'data/antiguos.json', 'data/cancionero-mas.json', 'data/relaciones-antiguos.json'];
 
   async function traer(url, sube) {
     const r = await fetch(root.Primero.ver(url)); if (!r.ok) throw new Error(url + ': ' + r.status);
@@ -133,16 +138,23 @@
 
   /* de quién es la edición de una partitura y con qué condiciones: va al pie de todo lo que se descarga */
   D.credito = function (o) {
-    if (!o || !o.abc || o.b === 'ca') return ''; if (o.b === 'yo') { const b = o.base && D.id.get(o.base), t = b ? D.credito(b) : ''; return t ? t + '; versión cambiada' : ''; }
+    if (o && o.b === 'ca') return o.le && o.mu ? [...new Set(o.mu.map(x => x[0]))].map(b => b + ': ' + LIB[b][0]).join('; ') + '; solo letra y melodía, de dominio público' + (D.acordesAqui(o) ? '; acordes de Atril [Propuesta]' : '; acordes simplificados') : '';
+    if (!o || !o.abc) return ''; if (o.b === 'yo') { const b = o.base && D.id.get(o.base), t = b ? D.credito(b) : ''; return t ? t + '; versión cambiada' : ''; }
     const F = FUENTES[o.b], de = F.c + ': '; if (F.z) return de + F.z; if (!F.dp) return de + F.n;
     return de + F.n + ', dominio público; ABC de ' + (o.z || 'voluntarios') + (o.b === 'on' ? ", O'Neill's Project, GNU GPL 2 o posterior; adaptado por Atril en 2026" : o.b === 'ws' ? ', GNU GPL; adaptado por Atril en 2026' : '');
   };
   D.creditos = L => [...new Set(L.map(D.credito).filter(Boolean))];
+  /* de dónde salen los acordes de una canción: del libro que los trae, o puestos aquí cuando solo trae la melodía */
+  D.acordesAqui = o => o.mu.every(x => /^(SITM|MOF)$/.test(x[0]));
+  D.deAcordes = function (o) {
+    if (!o || o.b !== 'ca' || !o.mu) return ''; if (D.acordesAqui(o)) return 'Acordes puestos aquí [Propuesta]: el libro trae la melodía sin cifrar.';
+    return 'Acordes a partir de ' + o.mu.filter(x => !/^(SITM|MOF)$/.test(x[0])).map(x => '[' + D.citaLib(x) + ']').join(', ') + ', simplificados.';
+  };
 
   /* texto ABC completo */
   D.abc = function (o, x) {
     x = x || 1; const h = ['X:' + x, 'T:' + o.t]; for (const a of o.alt || []) h.push('T:' + a);
-    if (o.c) h.push('C:' + o.c); if (o.or) h.push('O:' + o.or.join(', ')); if (o.fu) h.push('S:' + o.fu.join('; ')); if (o.src) h.push('S:' + o.src.replace(/\n/g, ' ')); if (o.b !== 'yo') h.push('B:' + D.cita(o)); if (o.b === 'll') for (const a of o.n || []) h.push('N:' + a); if (o.r && o.r !== 'otro') h.push('R:' + o.r); if (o.b === 'on') h.push('Z:' + (o.z ? o.z + ', ' : '') + "O'Neill's Project, 1997-2000, GNU GPL 2 o posterior; adaptado por Atril en 2026"); else { if (o.z) h.push('Z:' + o.z + (o.b === 'ws' ? ', GNU GPL; adaptado por Atril en 2026' : '')); if (FUENTES[o.b] && FUENTES[o.b].z) h.push('Z:' + FUENTES[o.b].z); if (o.u) h.push('F:' + o.u); }
+    if (o.c) h.push('C:' + o.c); if (o.or) h.push('O:' + o.or.join(', ')); if (o.fu) h.push('S:' + o.fu.join('; ')); if (o.src) h.push('S:' + o.src.replace(/\n/g, ' ')); if (o.b !== 'yo') h.push('B:' + D.cita(o)); if (o.b === 'll') for (const a of o.n || []) h.push('N:' + a); if (o.b === 'ca' && o.abc) h.push('N:' + D.deAcordes(o)); if (o.r && o.r !== 'otro') h.push('R:' + o.r); if (o.b === 'on') h.push('Z:' + (o.z ? o.z + ', ' : '') + "O'Neill's Project, 1997-2000, GNU GPL 2 o posterior; adaptado por Atril en 2026"); else { if (o.z) h.push('Z:' + o.z + (o.b === 'ws' ? ', GNU GPL; adaptado por Atril en 2026' : '')); if (FUENTES[o.b] && FUENTES[o.b].z) h.push('Z:' + FUENTES[o.b].z); if (o.u) h.push('F:' + o.u); }
     h.push('M:' + (o.m || '4/4'), 'L:' + (o.l || '1/8'), ...(o.tp ? ['Q:1/4=' + o.tp] : []), 'K:' + (o.k || 'C'));
     const t = h.join('\n') + '\n' + (o.abc || '') + '\n'; if (!o.sy) return t;
     /* con su letra: la primera estrofa bajo las notas y las demás al final */

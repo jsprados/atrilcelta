@@ -9,7 +9,7 @@
     X = { t: j.t, g: j.g.map(([r, t]) => [new RegExp(r, 'i'), t]), o: q.f, p: [...nue, ...vie.filter(v => !nue.some(x => x.n === v.n))] }; X.k = new Map(nue.map(p => [p.k, p])); return X;
   }).catch(e => { carga = null; throw e; }));
   /* citas dentro de un texto: [CG] es conocimiento general; el resto, libro y página */
-  H.citas = t => esc(t).replace(/\[CG\]/g, '<i class="fu">[Conocimiento general]</i>').replace(/\[((?:SITM|MII|MCN|GTS|OTA|300|CL|IS|BK|AL|BJ|PB|CD|KSS|RB|NHT|PC)\b[^\]]*)\]/g, '<i class="fu">[$1]</i>');
+  H.citas = t => esc(t).replace(/\[CG\]/g, '<i class="fu">[Conocimiento general]</i>').replace(/\[((?:SITM|MII|MCN|GTS|OTA|300|CL|IS|BK|AL|BJ|PB|CD|KSS|RB|NHT|PC|MOF|WAL|DOV|LI|APP|HL|BE|FAM|EMI)\b[^\]]*)\]/g, '<i class="fu">[$1]</i>');
   const de = x => /^el /.test(x) ? 'del ' + x.slice(3) : 'de ' + x;
   /* fuentes antiguas del catálogo de Fleischmann. Clase 1: melodía cotejada; 2: entrada a la que remite el catálogo; 3: solo coincide el título */
   const may = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -74,7 +74,7 @@
     const an = H.analiza(o), k = o.k && Abc.parseKey(o.k), te = D.marcas(o);
     sec('Cómo tocarlo', [t.c ? esc(t.c) + ' <i class="fu">[Propuesta]</i>' : '', TIPO[o.r] && (o.r !== 'song' || o.abc || o.le) ? esc(TIPO[o.r]) + (o.bp ? ` Tempo de partida: ${o.bp}, ${esc(D.pulso(o.m))} por minuto. <i class="fu">[Propuesta]</i>` : ` De ${te[0]} para estudiar a ${te[1]} en sesión, ${esc(D.pulso(o.m))} por minuto.`) : '', k && MODO[k.mode] ? 'Para acompañar en ' + App.tono(o.k) + ': ' + esc(MODO[k.mode]) : '', an ? '<ul class="pts">' + an.L.map(x => `<li>${esc(x)}</li>`).join('') + (an.ni ? `<li>Nivel estimado: <b>${H.NIVEL[an.ni]}</b>, ${an.ni} de 5, por saltos, velocidad y notas fuera de la escala.</li>` : '') + `</ul><p><i class="fu">[Calculado sobre la partitura de ${esc(D.corta(o))}]</i></p>` : '']);
     S.push(`<section><h3>Seguir buscando</h3>${D.esCan(o) ? Canciones.enlaces(o) : H.busca(o)}</section>`);
-    const usa = [...new Set([...S.join('').matchAll(/\[(SITM|MII|MCN|GTS|OTA|300|CL|IS|BK|AL|BJ|PB) ?/g)].map(m => m[1]))];
+    const usa = [...new Set([...S.join('').matchAll(/\[(SITM|MII|MCN|GTS|OTA|300|CL|IS|BK|AL|BJ|PB|MOF|WAL|DOV|LI|APP|HL|BE|FAM|EMI) ?/g)].map(m => m[1]))];
     d.cuerpo.innerHTML = S.join('') + (usa.length ? `<details class="x"><summary>Libros citados</summary><ul class="pts">${usa.map(b => `<li><b>${b}</b>: ${esc(D.LIB[b][0])}</li>`).join('')}</ul></details>` : '') + `<p class="nota">Los textos los ha redactado un modelo de lenguaje, Claude. Lo marcado como [Conocimiento general] no sale de los libros del proyecto y no está cotejado con ellos: tómalo como punto de partida.</p>`;
     d.addEventListener('click', e => { if (e.target.closest('a[href^="#"]')) d.close(); if (e.target.closest('[data-par]')) { d.close(); App.tab = 'parejas'; if (App.o && App.o.id === o.id) App.ver(o.id); else location.hash = 't-' + o.id; } });
   };
