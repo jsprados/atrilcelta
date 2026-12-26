@@ -27,11 +27,12 @@
     el.textContent = '';
     const caja = document.createElement('div'); el.append(caja);
     const V = ABCJS.renderAbc(caja, t, {
-      staffwidth: w - 3, scale: z, add_classes: true, foregroundColor: 'currentColor', selectionColor: 'currentColor', paddingleft: 1, paddingright: 2, paddingtop: 2, paddingbottom: o.pie || 6, ...(o.sy ? { minPadding: 5 } : {}),
+      staffwidth: W - 3 * z, scale: z, add_classes: true, foregroundColor: 'currentColor', selectionColor: 'currentColor', paddingleft: 1, paddingright: 2, paddingtop: 2, paddingbottom: o.pie || 6, ...(o.sy ? { minPadding: 5 } : {}),
       clickListener: o.toca ? (e, n, c) => { const k = e && e.startChar >= 0 ? evento(e.startChar, e.endChar) : -1; if (k >= 0) o.toca(k, e.startChar); } : undefined, selectTypes: o.toca ? ['note', 'gracenotes'] : [],
       format: { gchordfont: 'Helvetica ' + (o.fuente || 15) + ' bold', vocalfont: 'Helvetica ' + (o.sy ? 11 : 12), partsfont: 'Helvetica 14 bold', annotationfont: 'Helvetica 12', repeatfont: 'Helvetica 12', wordsfont: 'Helvetica 12', stretchlast: 0.55 }
     })[0];
-    const svg = caja.querySelector('svg'); if (svg) { svg.style.display = 'block'; const w0 = +svg.getAttribute('width'), h0 = +svg.getAttribute('height'), e = Math.min(z, W / w0); svg.style.transform = 'none'; svg.setAttribute('viewBox', `0 0 ${w0} ${h0}`); svg.setAttribute('width', Math.round(w0 * e * 10) / 10); svg.setAttribute('height', Math.round(h0 * e * 10) / 10); caja.style.width = 'auto'; caja.style.height = 'auto'; if (!o.toca) svg.setAttribute('aria-hidden', 'true'); }
+    /* por dentro el dibujo mide wi x hi; en la página, z veces eso. abcjs apunta el tamaño ya agrandado si z pasa de 1, y sin encoger si no llega */
+    const svg = caja.querySelector('svg'); if (svg) { svg.style.display = 'block'; const u = Math.max(1, z), wi = +svg.getAttribute('width') / u, hi = +svg.getAttribute('height') / u, e = Math.min(z, W / wi), r = n => Math.round(n * 10) / 10; svg.style.transform = 'none'; svg.setAttribute('viewBox', `0 0 ${wi} ${hi}`); svg.setAttribute('width', r(wi * e)); svg.setAttribute('height', r(hi * e)); caja.style.width = 'auto'; caja.style.height = 'auto'; if (!o.toca) svg.setAttribute('aria-hidden', 'true'); }
     if (o.latino && o.acordes !== false) for (const c of caja.querySelectorAll('.abcjs-chord')) { const s = c.querySelector('tspan') || c; const x = s.textContent.trim(); if (Abc.parseChord(x)) s.textContent = P.nombre(x, true); }
     const R = Abc.parse(t); Abc.check(R); const els = new Array(R.ev.length), arr = R.ev.map((e, i) => [e.c0, e.c1, i]);
     function evento(a, b) { for (const [x, y, i] of arr) if (x < b && y > a) return i; return -1; }

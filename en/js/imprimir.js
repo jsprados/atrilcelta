@@ -3,21 +3,31 @@
   'use strict';
   const { $, esc, ic, hoja, aviso, dur } = UI, D = Datos, G = Guardar; const I = {}; let libs = null;
   const guion = u => new Promise((ok, mal) => { const s = document.createElement('script'); s.src = Primero.ver(u); s.onload = ok; s.onerror = () => mal(new Error(u)); document.head.append(s); });
-  const cargar = () => libs || (libs = (async () => { await guion('../lib/jspdf.umd.min.js'); await guion('../lib/svg2pdf.umd.min.js'); })().catch(e => { libs = null; throw e; }));
+  const cargar = () => libs || (libs = (async () => { await guion('../lib/jspdf.umd.min.js'); await guion('../lib/svg2pdf.umd.min.js'); if (root.Compartir) await guion('../lib/qrcode.min.js'); })().catch(e => { libs = null; throw e; }));
   /* las fuentes propias del PDF solo cubren el alfabeto latino occidental */
   const lat = s => String(s || '').replace(/♭/g, 'b').replace(/♯/g, '#').replace(/→/g, '>').replace(/×/g, 'x').replace(/[“”]/g, '"').replace(/[’‘]/g, "'").replace(/[\u2010\u2011]/g, '-').replace(/…/g, '...').replace(/[^\u0000-\u00ff]/g, c => { const n = c.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); return /^[\u0000-\u00ff]+$/.test(n) ? n : ''; });
   const MG = 14, AN = 182, ALTO = 283;
+  /* en la web propia, la dirección va al pie de cada página y un QR en la primera abre lo mismo que se imprime */
+  const WEB = root.Compartir ? location.host + location.pathname.replace(/(index\.html)?$/, '').replace(/\/$/, '') : '', dirT = async o => root.Compartir ? Compartir.deTune(o) : '', dirS = async (s, t) => root.Compartir ? Compartir.de(s, t) : '';
   class Hoja {
-    constructor(pie, p) { this.p = p || new root.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true }); this.y = MG + 4; this.pie = pie; this.C = new Map(); this.Y = new Map(); this.p.setTextColor(20); }
+    constructor(pie, p, url) { this.p = p || new root.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true }); this.y = MG + 4; this.pie = pie; this.C = new Map(); this.Y = new Map(); this.qs = this.qb = 0; if (url) this.qr(url); this.p.setTextColor(20); }
+    /* arriba a la derecha. Cuanto más largo el enlace, más grande; si no cabe en 36 mm, se queda solo la dirección del pie */
+    qr(u) {
+      if (u.length > 850) return; const p = this.p, c = root.qrcode(0, u.length > 90 ? 'L' : 'M'); c.addData(u, 'Byte'); c.make(); const n = c.getModuleCount(), m = n < 34 ? 0.6 : n < 60 ? 0.5 : 36 / n, s = n * m, x = MG + AN - s, y = 9; p.setFillColor(0);
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (c.isDark(i, j)) { const k = j; while (j + 1 < n && c.isDark(i, j + 1)) j++; p.rect(x + k * m, y + i * m, (j - k + 1) * m + 0.01, m + 0.01, 'F'); }
+      p.link(x, y, s, s, { url: u }); p.setFont('helvetica', 'normal'); p.setFontSize(6); p.setTextColor(90); p.text(lat('Open it online'), x + s / 2, y + s + m * 4 + 1, { align: 'center' }); this.qs = s; this.qb = y + s + m * 4 + 3;
+    }
+    /* lo que no es texto empieza por debajo del QR; los renglones de texto se quedan a su izquierda */
+    get junto() { return this.y < this.qb && this.p.getNumberOfPages() === 1; } libra() { if (this.junto) this.y = this.qb; }
     hueco(h) { if (this.y + h > ALTO) this.salta(); } salta() { this.Y.set(this.p.getNumberOfPages(), this.y); this.p.addPage(); this.y = MG + 4; }
     /* procedencia y licencia de lo que hay en esta página */
     usa(o) { const t = D.credito(o), n = this.p.getNumberOfPages(); if (t) (this.C.get(n) || this.C.set(n, new Set()).get(n)).add(t); }
-    txt(t, z, o) { o = o || {}; const p = this.p; p.setFont(o.f || 'helvetica', o.e || 'normal'); p.setFontSize(z); p.setTextColor(o.g || 20); const L = p.splitTextToSize(lat(t), o.w || AN), h = z * 0.3528 * 1.22; for (const l of L) { this.hueco(h); p.text(l, (o.x || MG), this.y + z * 0.3); this.y += h; } }
+    txt(t, z, o) { o = o || {}; const p = this.p; p.setFont(o.f || 'helvetica', o.e || 'normal'); p.setFontSize(z); p.setTextColor(o.g || 20); const L = p.splitTextToSize(lat(t), Math.min(o.w || AN, this.junto ? AN - this.qs - 5 : AN)), h = z * 0.3528 * 1.22; for (const l of L) { this.hueco(h); p.text(l, (o.x || MG), this.y + z * 0.3); this.y += h; } }
     titulo(t, sub, min) { this.hueco(min || 44); this.txt(t, 19, { f: 'times', e: 'bold' }); if (sub) this.txt(sub, 9.5, { g: 90 }); this.y += 2; }
     talla(s) { const v = (s.getAttribute('viewBox') || '').split(/\s+/).map(Number); return v.length === 4 ? [v[2], v[3], true] : [+s.getAttribute('width') || s.getBoundingClientRect().width, +s.getAttribute('height') || s.getBoundingClientRect().height, false]; }
-    async svg(s, k, x) { const [w, h, vb] = this.talla(s); if (w * k > AN) k = AN / w; this.hueco(h * k); if (!vb) s.setAttribute('viewBox', `0 0 ${w} ${h}`); await this.p.svg(s, { x: x || MG, y: this.y, width: w * k, height: h * k }); this.y += h * k; }
+    async svg(s, k, x) { this.libra(); const [w, h, vb] = this.talla(s); if (w * k > AN) k = AN / w; this.hueco(h * k); if (!vb) s.setAttribute('viewBox', `0 0 ${w} ${h}`); await this.p.svg(s, { x: x || MG, y: this.y, width: w * k, height: h * k }); this.y += h * k; }
     rejilla(P, latino) {
-      const p = this.p, n = 8, cw = (AN - 13) / n, h = 9.5; p.setTextColor(20);
+      this.libra(); const p = this.p, n = 8, cw = (AN - 13) / n, h = 9.5; p.setTextColor(20);
       for (const q of P) { let c = 0; while (c < q.c.length) { const f = q.c.slice(c, c + n); this.hueco(h + 1); const y = this.y; if (!c) { p.setFont('times', 'bold'); p.setFontSize(15); p.text(lat(q.l).slice(0, 7), MG, y + 6.4); if (q.x > 1) { p.setFont('helvetica', 'normal'); p.setFontSize(8); p.text('x' + q.x, MG, y + 9.4); } } p.setDrawColor(60); p.setLineWidth(0.5); p.line(MG + 13, y, MG + 13, y + h); f.forEach((b, i) => { const x = MG + 13 + i * cw; p.setLineWidth(i % 4 === 3 || i === f.length - 1 ? 0.5 : 0.2); p.line(x + cw, y, x + cw, y + h); const t = b.ch.map(a => a.t === '·' ? '.' : lat(Partitura.nombre(a.t, latino))); if (b.sigue !== undefined && b.sigue !== null && b.ch.length) t.unshift('.'); if (!t.length) t.push(b.sigue ? '.' : ''); if (b.v) { p.setFont('helvetica', 'normal'); p.setFontSize(7); p.text(b.v + '.', x + 0.8, y + 2.6); } p.setFont('helvetica', 'bold'); let z = 12; const s = t.join('  '); p.setFontSize(z); while (p.getTextWidth(s) > cw - 2 && z > 6) p.setFontSize(z -= 0.5); p.text(s, x + cw / 2, y + 6.3, { align: 'center' }); }); this.y += h + 1; c += n; } this.y += 1.5; }
     }
     /* letra por estrofas, con los acordes encima. Prueba a una columna, a dos y con letra algo menor hasta que cabe en la página; si no hay manera, sigue en la siguiente */
@@ -37,7 +47,7 @@
       return { plan, prueba, base, sg, sep, w2 };
     }
     letra(E, o) {
-      const p = this.p, { plan, prueba, base, sg, sep, w2 } = this.planLetra(E, o); let P = null, nueva = false;
+      this.libra(); const p = this.p, { plan, prueba, base, sg, sep, w2 } = this.planLetra(E, o); let P = null, nueva = false;
       P = prueba(this.y); if (!P && o.desde) { P = prueba(MG + 4); nueva = true; } if (nueva) this.salta(); if (!P) { const q = plan(base, this.y, true); P = q.largo < (w2 - sg) * 1.3 ? q : plan(base, this.y, false); }
       const { z, hl, dos, B, hueco } = P; let col = 0, y0 = this.y, bajo = y0; const otra = () => { bajo = Math.max(bajo, this.y); if (dos && !col) { col = 1; this.y = y0; } else { this.salta(); y0 = bajo = this.y; col = 0; } };
       B.forEach((b, i) => {
@@ -56,7 +66,7 @@
       const p = this.p, corta = S => { p.setFont('helvetica', 'normal'); p.setFontSize(6); return [...S].flatMap(t => p.splitTextToSize(lat(t), AN)); }, cabe = (i, R) => 287.4 - R.length * 2.4 > (this.Y.get(i) || 0); p.setPage(p.getNumberOfPages()); this.Y.set(p.getNumberOfPages(), this.y);
       /* al pie de cada página si cabe; si en alguna no cabe, además todas juntas al final */
       if ([...this.C].some(([i, S]) => !cabe(i, corta(S)))) { const T = [...new Set([...this.C.values()].flatMap(S => [...S]))]; this.y += 3; this.hueco(8 + T.length * 6); this.txt('Fuentes y licencias', 9, { e: 'bold' }); for (const t of T) this.txt(t, 7, { g: 90 }); this.Y.set(p.getNumberOfPages(), this.y); }
-      const n = p.getNumberOfPages(); for (let i = 1; i <= n; i++) { p.setPage(i); const R = corta(this.C.get(i) || []); if (cabe(i, R)) { p.setTextColor(110); R.forEach((t, j) => p.text(t, MG, 287.4 - (R.length - 1 - j) * 2.4)); } p.setPage(i); p.setFont('helvetica', 'normal'); p.setFontSize(8); p.setTextColor(110); p.text(lat(this.pie).slice(0, 110), MG, 291); p.text(i + ' / ' + n, MG + AN, 291, { align: 'right' }); } return { blob: p.output('blob'), n, nombre }; }
+      const n = p.getNumberOfPages(); for (let i = 1; i <= n; i++) { p.setPage(i); const R = corta(this.C.get(i) || []); if (cabe(i, R)) { p.setTextColor(110); R.forEach((t, j) => p.text(t, MG, 287.4 - (R.length - 1 - j) * 2.4)); } p.setPage(i); p.setFont('helvetica', 'normal'); p.setFontSize(8); p.setTextColor(110); const d = (WEB ? WEB + '  ·  ' : '') + i + ' / ' + n, w = p.getTextWidth(d); p.text(d, MG + AN, 291, { align: 'right' }); if (WEB) p.link(MG + AN - w, 288, w, 4, { url: Compartir.base() }); const T = p.splitTextToSize(lat(this.pie), AN - w - 6); p.text(T[0] + (T.length > 1 ? '...' : ''), MG, 291); } return { blob: p.output('blob'), n, nombre }; }
   }
   /* hoja de ensayo: ocupa lo mismo, pero no dibuja. Sirve para saber si un set cabe en una página */
   class Ensayo extends Hoja {
@@ -105,14 +115,14 @@
       }
     }); d.addEventListener('change', e => { if (e.target.id === 'iz') op.z = +e.target.value; if (e.target.id === 'isin') op.sin = e.target.checked; });
   }
-  const PIE = 'Atril, Celtic music · ' + new Date().toLocaleDateString('en-GB');
+  const PIE = (root.ATRIL ? ATRIL.nombre : 'Atril, Celtic music') + ' · ' + new Date().toLocaleDateString('en-GB');
   const TT = o => Canciones.letraDe(o) ? [['letra', 'Lyrics and chords', 'All the lyrics, with each chord above its syllable.'], ...(o.abc ? [['partitura', 'Score with lyrics', 'The melody with the first verse underneath and the others at the end.']] : []), ...(o.abc || o.g ? [['acordes', 'Chords only', 'The chord grid, part by part, for accompanying.']] : [])] : [['partitura', 'Score', 'The whole melody, with its chords if it has any.'], ['acordes', 'Chords only', 'The chord grid, part by part, for accompanying.']];
-  I.hojaTune = (o, tr) => ventana('Print', TT(o), async op => { const H = new Hoja(o.t + ' [' + D.cita(o) + '] · ' + PIE); let t = o.abc ? D.abcCorto(o) : null; if (t && tr) t = Abc.transpose(t, tr); await tune(H, o, t, op, { tr }); return H.fin(); }, op => UI.fichero(o.t + (op.tipo === 'acordes' ? ' chords' : op.tipo === 'letra' ? ' lyrics' : '')));
+  I.hojaTune = (o, tr) => ventana('Print', TT(o), async op => { const H = new Hoja(o.t + ' [' + D.cita(o) + '] · ' + PIE, null, await dirT(o)); let t = o.abc ? D.abcCorto(o) : null; if (t && tr) t = Abc.transpose(t, tr); await tune(H, o, t, op, { tr }); return H.fin(); }, op => UI.fichero(o.t + (op.tipo === 'acordes' ? ' chords' : op.tipo === 'letra' ? ' lyrics' : '')));
   const TS = [['partitura', 'Scores', 'Every tune in full.'], ['chuleta', 'Crib sheet', 'The first four bars of each tune, to remember how it starts.'], ['acordes', 'Chords', 'Chord grids, part by part, for accompanying.']];
-  I.hojaSet = s => ventana('Print the set', TS, async (op, av) => { const H = new Hoja(s.n + ' · ' + PIE); H.txt(s.n, 24, { f: 'times', e: 'bold' }); H.txt(Sets.tipo(s) + ' · ' + s.T.map(x => Partitura.nombre(Sets.tono(x) || '?', false)).join(' > ') + ' · ' + dur(Sets.dur(s)) + (s.cita ? ' · [' + s.cita + ']' : ''), 10, { g: 90 }); H.y += 4; if (s.nota) { H.txt(s.nota, 10); H.y += 3; } const L = s.T.filter(x => x.o); for (let i = 0; i < L.length; i++) { await av(i + 1, L.length); const x = L[i]; await tune(H, x.o, abcDe(x), op, { num: i + 1, x: 'x' + x.x, tr: x.tr }); } return H.fin(); }, op => UI.fichero(s.n + ' ' + { partitura: 'scores', chuleta: 'crib sheet', acordes: 'chords', lista: 'list', cuaderno: 'booklet' }[op.tipo]));
+  I.hojaSet = s => ventana('Print the set', TS, async (op, av) => { const H = new Hoja(s.n + ' · ' + PIE, null, await dirS(s, 'set')); H.txt(s.n, 24, { f: 'times', e: 'bold' }); H.txt(Sets.tipo(s) + ' · ' + s.T.map(x => Partitura.nombre(Sets.tono(x) || '?', false)).join(' > ') + ' · ' + dur(Sets.dur(s)) + (s.cita ? ' · [' + s.cita + ']' : ''), 10, { g: 90 }); H.y += 4; if (s.nota) { H.txt(s.nota, 10); H.y += 3; } const L = s.T.filter(x => x.o); for (let i = 0; i < L.length; i++) { await av(i + 1, L.length); const x = L[i]; await tune(H, x.o, abcDe(x), op, { num: i + 1, x: 'x' + x.x, tr: x.tr }); } return H.fin(); }, op => UI.fichero(s.n + ' ' + { partitura: 'scores', chuleta: 'crib sheet', acordes: 'chords', lista: 'list', cuaderno: 'booklet' }[op.tipo]));
   /* el orden de la sesión; devuelve dónde ha quedado cada número, para apuntar después su página */
   function lista(H, s, op, cuad) {
-    const p = H.p, sitio = []; let ac = 0;
+    H.libra(); const p = H.p, sitio = []; let ac = 0;
     s.I.forEach((q, i) => {
       const d = Sets.durP(q), T = q.set ? q.set.T.filter(x => x.o) : [], l2 = T.map(x => x.o.t + (Sets.tono(x) ? ' (' + Partitura.nombre(Sets.tono(x), false) + ')' : '')).join(', ');
       p.setFont('helvetica', 'normal'); p.setFontSize(10.5 * op.z); const L = p.splitTextToSize(lat(l2), AN - 38), h = (7 + L.length * 4.6) * op.z + 3; H.hueco(h); const y = H.y; sitio.push([p.getNumberOfPages(), y]);
@@ -135,7 +145,7 @@
     await monta(H, TALLAS[0]); return null;
   }
   I.hojaSesion = s => ventana('Print the session', [['lista', 'List', 'The running order with lengths, keys and who starts. Ideal for the floor or the stand.'], ['cuaderno', 'Booklet', 'Contents with page numbers and each set on its own sheet, with the scores.'], ...TS], async (op, av) => {
-    const H = new Hoja(s.n + ' · ' + PIE), cu = op.tipo === 'cuaderno'; H.txt(s.n, 26, { f: 'times', e: 'bold' }); H.txt([s.fecha ? UI.fecha(s.fecha) : '', s.lugar, UI.n(s.I.length, 'item', 'items'), dur(Sets.durSes(s)) + ' in total'].filter(Boolean).join(' · '), 10.5, { g: 90 }); H.y += 5;
+    const H = new Hoja(s.n + ' · ' + PIE, null, await dirS(s, 'ses')), cu = op.tipo === 'cuaderno'; H.txt(s.n, 26, { f: 'times', e: 'bold' }); H.txt([s.fecha ? UI.fecha(s.fecha) : '', s.lugar, UI.n(s.I.length, 'item', 'items'), dur(Sets.durSes(s)) + ' in total'].filter(Boolean).join(' · '), 10.5, { g: 90 }); H.y += 5;
     if (op.tipo === 'lista' || cu) { if (s.nota) { H.txt(s.nota, 10); H.y += 3; } const sitio = lista(H, s, cu ? Object.assign({}, op, { z: 1 }) : op, cu); if (!cu) return H.fin(); const pg = [];
       for (let i = 0; i < s.I.length; i++) { await av(i + 1, s.I.length); const q = s.I[i]; if (!q.set || !q.set.T.some(x => x.o)) continue; H.salta(); pg[i] = H.p.getNumberOfPages(); await hojaDe(H, q, i, op); }
       pg.forEach((n, i) => { H.p.setPage(sitio[i][0]); H.p.setFont('helvetica', 'bold'); H.p.setFontSize(11); H.p.setTextColor(20); H.p.text('p. ' + n, MG + AN, sitio[i][1] + 5, { align: 'right' }); }); return H.fin(); }

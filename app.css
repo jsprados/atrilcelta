@@ -229,4 +229,5 @@ body.det #lista,body:not(.det) #ficha,#cab,#nav,#rep,#aviso,#atril,.tabs,.vers,.
 #dig button{display:block!important}.hoja{max-width:none;padding:0}.papel{margin:0;overflow:visible}.papel svg,.inc svg{max-width:100%;height:auto}
 .item,.ejer,.rej,.ojo,figure,.papel svg{break-inside:avoid}h2,h3{break-after:avoid}.ojo{border:1px solid var(--linea)}
 .num.num,.hist h3,.letra .eti,.ins svg{color:var(--rojo)!important}
+[data-web] #ficha .hoja::after{content:"www.atrilcelta.es";display:block;margin-top:5mm;font-size:9pt;color:var(--tenue)}
 }

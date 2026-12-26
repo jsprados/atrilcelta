@@ -18,12 +18,7 @@
     }); return d;
   }
   /* en la web propia, además, un enlace con el set o la sesión dentro */
-  const enl = () => root.Compartir && Compartir.puede() ? [f('enl', 'Enlace para compartir', 'Quien lo abra ve lo mismo y puede guardarlo en lo suyo')] : [], daEnlace = async (s, tipo) => {
-    /* va lo justo: lo que ahora mismo se ve, sin fechas ni valores que ya son los de siempre */
-    const vez = x => Object.assign({ id: x.id }, x.x !== 3 ? { x: x.x } : {}, x.tr ? { tr: x.tr } : {}, x.bpm ? { bpm: x.bpm } : {}, x.min ? { min: x.min } : {}), foto = q => Object.assign({ n: q.n, t: q.T.filter(x => x.id).map(vez) }, q.bpm && q.doc ? { bpm: q.bpm } : {}), usa = new Set(), mira = q => { for (const x of q.T) if (G.tunes.has(x.id)) usa.add(x.id); };
-    let j = {}; if (tipo === 'set') { mira(s); j.sets = [Object.assign({ id: s.id }, foto(s), s.nota ? { nota: s.nota } : {})]; } else { for (const p of s.I) if (p.set) mira(p.set); j.sesiones = [Object.assign({ id: s.id, n: s.n, pausa: s.pausa }, s.fecha ? { fecha: s.fecha } : {}, s.lugar ? { lugar: s.lugar } : {}, s.nota ? { nota: s.nota } : {}, { i: s.I.map(p => Object.assign(p.set ? foto(p.set) : { txt: p.txt, min: p.min }, p.quien ? { quien: p.quien } : {})) })]; }
-    if (usa.size) j.tunes = [...usa].map(i => G.tunes.get(i)); const u = s.doc ? await Compartir.enlace(j) : location.origin + location.pathname + '#' + (tipo === 'set' ? 'set-' : 'ses-') + s.id;
-    if (u.length > 12000) { UI.aviso('El enlace sale demasiado largo. Pasa mejor el fichero de Atril.'); return false; } Compartir.manda(s.n, u); return false; };
+  const enl = () => root.Compartir && Compartir.puede() ? [f('enl', 'Enlace para compartir', 'Quien lo abra ve lo mismo y puede guardarlo en lo suyo')] : [], daEnlace = async (s, tipo) => { const u = await Compartir.de(s, tipo); if (u.length > Compartir.LARGO) { UI.aviso('El enlace sale demasiado largo. Pasa mejor el fichero de Atril.'); return false; } Compartir.manda(s.n, u); return false; };
   const F = { enl: ['enl', 'Enlace', 'enlace'], pdf: ['pdf', 'PDF', 'impresora'], html: ['html', 'Página para tableta', 'atril'], abc: ['abc', 'ABC', 'baja'], midi: ['midi', 'MIDI', 'nota'], mxl: ['mxl', 'MusicXML', 'baja'], csv: ['csv', 'Hoja de cálculo', 'rejilla'], txt: ['txt', 'Texto para un mensaje', 'copia'], ics: ['ics', 'Cita de calendario', 'reloj'], json: ['json', 'Fichero de Atril', 'libro'], cho: ['cho', 'ChordPro', 'letra'] };
   const f = (k, x) => fila(F[k][0], F[k][1], x, F[k][2]);
 

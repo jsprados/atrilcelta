@@ -13,7 +13,7 @@
 {"id":"pc12","b":"pc","pg":21,"set":6,"t":"Toormore Polka No. 2","r":"polka","m":"2/4","k":"D","q":0,"n":["El libro da el tono como D/A."]},
 {"id":"pc13","b":"pc","pg":22,"set":7,"t":"Knocknaboul Polka","r":"polka","m":"2/4","k":"G","f":"s1008","q":0},
 {"id":"pc14","b":"pc","pg":22,"set":7,"t":"Ballydesmond Polka No. 3","r":"polka","m":"2/4","k":"D","q":0},
-{"id":"pc15","b":"pc","pg":23,"set":8,"t":"Fergal O'Gara","r":"reel","m":"C|","k":"D","f":"ki091a","q":0},
+{"id":"pc15","b":"pc","pg":23,"set":8,"t":"Fergal O'Gara","r":"reel","m":"C|","k":"D","f":"cd023a","q":0},
 {"id":"pc16","b":"pc","pg":23,"set":8,"t":"Green Fields of Ros Beigh","alt":["The Kerry Reel"],"r":"reel","m":"C|","k":"Edor","f":"cd026a","q":0},
 {"id":"pc17","b":"pc","pg":24,"set":9,"t":"The Humours of Ennistymon","r":"jig","m":"6/8","k":"G","f":"cd078b","q":0},
 {"id":"pc18","b":"pc","pg":25,"set":9,"t":"Kilfenora Jig","r":"jig","m":"6/8","k":"G","f":"rb060a","q":0},

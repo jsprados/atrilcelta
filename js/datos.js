@@ -109,6 +109,8 @@
     if (!(o.b === 'co' && o.mel)) en(D.fam, D.familia(o)).push(o.id);
   }
   D.familia = o => o.f || o.id;
+  /* versión que ha pasado otra persona y que aún no se ha guardado como propia */
+  D.ajena = o => o.b === 'yo' && !!root.Guardar && Guardar.compart.tunes.has(o.id) && !Guardar.tunes.has(o.id);
   /* versiones propias: se añaden como una versión más de la familia de su original */
   D.ponMias = function (lista) {
     for (const o of D.tunes.filter(o => o.b === 'yo')) { D.id.delete(o.id); const f = D.fam.get(D.familia(o)); if (f) f.splice(f.indexOf(o.id), 1); }

@@ -1,6 +1,6 @@
 /* Pruebas en un navegador de verdad. Hace falta Playwright: npm i playwright && npx playwright install chromium
    node pruebas/navegador.js [carpeta de la web] [chromium|firefox|webkit]
-   Vigilan arreglos de la auditoría del 26 de diciembre de 2026. Si alguna falla, sale con error. */
+   Vigilan arreglos de la auditoría del 26 de diciembre de 2026 (N) y de uso (U). Si alguna falla, sale con error. */
 const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), pw = require('playwright');
 const W = path.resolve(process.argv[2] || path.join(__dirname, '..')), MOTOR = process.argv[3] || 'chromium', zz = ms => new Promise(r => setTimeout(r, ms));
 const M = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', woff2: 'font/woff2', mp3: 'audio/mpeg', webmanifest: 'application/manifest+json' };
@@ -15,7 +15,7 @@ const textoPDF = b => { let t = '', i = 0; const s = b.toString('latin1'); while
 
   /* N9: la pestaña dice en qué apartado se está */
   for (const [ruta, sec] of [['', { sets: 'Sets', sesiones: 'Sesiones', aprender: 'Aprender', canciones: 'Canciones', mas: 'Más' }], ['en/', { sets: 'Sets', sesiones: 'Sessions', aprender: 'Learn', canciones: 'Songs', mas: 'More' }]]) {
-    const p = await abre(ruta), e = [], n = await p.evaluate(() => ATRIL.nombre); if (await p.title() !== n) e.push('la portada dice ' + await p.title());
+    const p = await abre(ruta), e = [], n = await p.evaluate(() => ATRIL.nombre), port = n + (ruta ? ': scores, chords and sound for Irish music' : ': partituras, acordes y sonido de música irlandesa'); if (await p.title() !== port) e.push('la portada dice ' + await p.title()); /* la portada dice además qué es */
     for (const h in sec) { await va(p, h); const t = await p.title(); if (t !== sec[h] + ' · ' + n) e.push('#' + h + ' dice ' + t); }
     for (const h of ['set-cd-005', 'ses-lola', 'lec-whistle-1', 'enlaces', 'canales', 'nuevo', 't-cd084c']) { await va(p, h); const t = await p.title(), k = await p.evaluate(() => { const x = document.querySelector('#ficha h2'); return x ? x.textContent.trim() : ''; }); if (!k || t !== k + ' · ' + n) e.push('#' + h + ' dice ' + t); }
     di('N9', 'la pestaña lleva el nombre de cada apartado, set y lección (/' + ruta + ')', e); await p.close();
@@ -35,5 +35,34 @@ const textoPDF = b => { let t = '', i = 0; const s = b.toString('latin1'); while
   /* N16: un tune con dos títulos sale buscando por cualquiera de los dos */
   const e16 = []; for (const L of [['The Halfway House', 'Turnpike'], ["Harper's Fancy", "Harper's Frolic"], ['The Galway hornpipe', "Dan Lowry's Hornpipe"]]) { const f = []; for (const q of L) { await va(p, 'tunes'); await p.fill('#q', q); await zz(700); f.push(await p.evaluate(q => { const r = [...document.querySelectorAll('#tl li.t')].find(x => x.querySelector('.nom').textContent.toLowerCase() === q.toLowerCase()); return r ? Datos.familia(Datos.id.get(r.dataset.id)) : ''; }, q)); } if (!f[0] || f[0] !== f[1]) e16.push(L.join(' y ') + ': ' + f.join(', ')); }
   di('N16', 'un tune con dos títulos sale una vez, y se encuentra por los dos', e16);
+  /* U1: los botones de tamaño agrandan las notas de verdad y la partitura no se sale ni deja hueco */
+  const mide = pg => pg.evaluate(() => { const s = document.querySelector('#ficha .papel svg'), c = s.parentElement.getBoundingClientRect(), r = s.getBoundingClientRect(), L = [...s.querySelectorAll('.abcjs-staff')], k = L[0].getBoundingClientRect(); return { pent: k.height, ancho: k.width, svg: r.width, caja: c.width }; });
+  const eu = []; for (const [w, h, t] of [[1200, 900, 'escritorio'], [390, 844, 'móvil']]) {
+    const q = await b.newPage({ viewport: { width: w, height: h } }), M = {}; await q.goto(U + '#t-cd084c'); await q.waitForFunction(() => window.Datos && Datos.completo && document.querySelector('#ficha .papel svg .abcjs-staff'), null, { timeout: 60000 });
+    await zz(500); M[1] = await mide(q); for (let i = 0; i < 3; i++) { await q.evaluate(() => document.querySelector('#ficha [data-a=zoom][data-v="1"]').click()); await zz(350); } M[1.45] = await mide(q); /* tres veces «Más grande»: 145 % */
+    const r = M[1.45].pent / M[1].pent; if (r < 1.3) eu.push(t + ': al 145 % el pentagrama crece ' + r.toFixed(2)); if (M[1.45].ancho < M[1].ancho * .9) eu.push(t + ': al 145 % la partitura se queda en ' + Math.round(M[1.45].ancho) + ' de ' + Math.round(M[1].ancho) + ' px'); if (M[1.45].svg > M[1.45].caja + 2) eu.push(t + ': se sale'); await q.close();
+  }
+  di('U1', '«Más grande» agranda las notas y sigue llenando el ancho', eu);
+
+  /* U2: el PDF lleva la dirección, el enlace y un código QR con ese mismo enlace */
+  const e2 = [], abrePDF = b => { let t = '', i = 0; const s = b.toString('latin1'); while ((i = s.indexOf('stream', i)) >= 0) { if (s.slice(i - 3, i) === 'end') { i += 6; continue; } const a = s[i + 6] === '\r' ? i + 8 : i + 7, z = s.indexOf('endstream', a); let d = b.subarray(a, z); try { d = zlib.inflateSync(d); } catch (e) { /* sin comprimir */ } t += d.toString('latin1') + '\n'; i = z + 9; } return t; };
+  for (const h of ['t-cd084c', 'set-cd-005', 'ses-lola']) {
+    await p.evaluate(() => { window.__b.length = 0; }); await va(p, h); await p.evaluate(h => { if (h[0] === 't') Imprimir.hojaTune(App.o, 0); else if (h.startsWith('set-')) Imprimir.hojaSet(Sets.lee(h.slice(4))); else Imprimir.hojaSesion(Sets.leeSes(h.slice(4))); }, h); await zz(300);
+    await p.evaluate(() => { const l = document.querySelector('dialog[open] [data-k=lista]'); if (l) l.click(); const x = document.querySelector('dialog[open] #iya'); if (x) x.click(); }); const ok = await p.waitForFunction(() => window.__b.length > 0, null, { timeout: 60000 }).catch(() => null); if (!ok) { e2.push(h + ': no baja'); continue; }
+    const B = Buffer.from(await p.evaluate(() => window.__b[0][1]), 'base64'), crudo = B.toString('latin1'), t = abrePDF(B), dir = U + '#' + h; /* la dirección es la de donde está puesta la web: aquí, la de la prueba */
+    if (!t.includes(U.replace(/^https?:\/\/|\/$/g, ''))) e2.push(h + ': el pie no lleva la dirección'); if (!crudo.includes('(' + dir + ')')) e2.push(h + ': no lleva el enlace');
+    /* los cuadros dibujados, puestos otra vez en su rejilla, tienen que ser los del código de ese enlace */
+    const R = [...t.matchAll(/(-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) re\s*\n?f/g)].map(m => m.slice(1, 5).map(Number)); const C = await p.evaluate(u => { if (!window.qrcode) return null; const c = qrcode(0, u.length > 90 ? 'L' : 'M'); c.addData(u, 'Byte'); c.make(); const n = c.getModuleCount(); let s = 0; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (c.isDark(y, x)) s++; return { n, s }; }, dir);
+    if (!C) { e2.push(h + ': no hay código'); continue; } const al = R.map(r => Math.abs(r[3])).sort((a, b) => a - b)[0] || 0, cu = R.filter(r => Math.abs(Math.abs(r[3]) - al) < .02 || Math.abs(r[3]) < al * 1.2), area = cu.reduce((s, r) => s + Math.abs(r[2]) / (0.6 * 72 / 25.4), 0); if (Math.abs(area - C.s) > C.s * .03) e2.push(h + ': el código dibuja ' + area.toFixed(0) + ' cuadros y son ' + C.s);
+  }
+  di('U2', 'el PDF de un tune, de un set y de una sesión lleva la dirección, el enlace y su código QR', e2);
+
+  /* U3: cada tune se comparte con su dirección; una versión propia va entera, y quien la recibe ve que no es suya */
+  const e3 = [], q3 = await b.newContext({ viewport: { width: 1200, height: 900 } }), a3 = await q3.newPage(); await a3.addInitScript(() => { window.__c = []; Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); Object.defineProperty(navigator, 'clipboard', { value: { writeText: t => { window.__c.push(t); return Promise.resolve(); } }, configurable: true }); });
+  await a3.goto(U + '#t-cd084c'); await a3.waitForFunction(() => window.Datos && Datos.completo, null, { timeout: 60000 }); await zz(500); const pulsa = async () => { const hay = await a3.evaluate(() => { const x = document.querySelector('#ficha [data-a=pasa]'); if (x) x.click(); return !!x; }); await zz(500); return hay; };
+  if (!await pulsa()) e3.push('no hay botón'); else { const c = await a3.evaluate(() => window.__c); if (c.length !== 1 || !c[0].endsWith('/#t-cd084c')) e3.push('copia ' + c.join()); }
+  const mio = await a3.evaluate(async () => { if (!Compartir.deTune) return ''; const o = Datos.id.get('cd084c'); Guardar.pon('tunes', { id: 'mioprueba', base: 'cd084c', unica: 1, t: o.t, r: o.r, m: o.m, l: o.l || '1/8', k: o.k, v: 'Mi versión', abc: o.abc }); Datos.ponMias(Guardar.todosTunes()); return Compartir.deTune(Datos.id.get('mioprueba')); });
+  if (!/#abre-/.test(mio)) e3.push('la versión propia no va en el enlace'); else { const otro = await (await b.newContext({ viewport: { width: 1200, height: 900 } })).newPage(); await otro.goto(mio); await otro.waitForFunction(() => window.Datos && Datos.completo && document.querySelector('#ficha h2'), null, { timeout: 60000 }); await zz(900); const t = await otro.evaluate(() => document.querySelector('#ficha').innerText); if (!/The Kesh/.test(t)) e3.push('quien lo recibe no lo ve'); if (/Mi versión|Es tu versión/.test(t) || !/Versión recibida/.test(t)) e3.push('le dice que es suya'); if (await otro.evaluate(() => !!document.querySelector('#ficha [data-a=borratune]'))) e3.push('le ofrece borrarla'); }
+  di('U3', 'cada tune se comparte con su enlace, y una versión recibida dice que lo es', e3);
   await b.close(); S.close(); console.log(mal ? mal + ' pruebas fallan' : 'todas bien'); process.exit(mal ? 1 : 0);
 })();

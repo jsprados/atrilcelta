@@ -68,7 +68,7 @@ ${recursos(i)}
       case 'lista': return `<h3>Antes de seguir</h3><div class="chks">${b[1].map(t => `<label class="chk"><input type="checkbox"${h ? ' checked' : ''}> ${esc(t)}</label>`).join('')}</div>`;
     } return ''; }).join('\n');
     Z.innerHTML = `<div class="hoja lec"><p class="sub"><a href="#curso-${id}">${esc(i.n)}</a> · lección ${n} de ${i.lec.length}</p><h2>${esc(l.t)}</h2><p class="obj">${esc(l.o)}</p>${B}
-<h3>De dónde sale</h3><p class="nota">${l.fu ? esc(l.fu) + ' El resto es [Conocimiento general]' : 'Es [Conocimiento general]'}: no lo ha revisado todavía un profesor${id === 'base' ? '' : ' de este instrumento'}. Los ejercicios son [Propuesta].</p>
+<h3>De dónde sale</h3><p class="nota">${l.fu ? esc(l.fu) + ' El resto es [Conocimiento general]' : 'Es [Conocimiento general]'} y lo ha redactado un modelo de lenguaje, Claude: no lo ha revisado todavía un profesor${id === 'base' ? '' : ' de este instrumento'}. Los ejercicios son [Propuesta].</p>
 <div class="pega fila-b">${n > 1 ? `<a class="b" href="#lec-${id}-${n - 1}" aria-label="Lección anterior">${ic('izq')}</a>` : ''}<button type="button" class="b${h ? '' : ' p'}" data-a="lechecha" aria-pressed="${h}">${ic('hecho')}<span>${h ? 'Hecha' : '<span class="largo">Marcar como hecha</span><span class="corto">Hecha</span>'}</span></button>${n < i.lec.length ? `<a class="b${h ? ' p' : ''}" href="#lec-${id}-${n + 1}" style="margin-left:auto">Siguiente${ic('der')}</a>` : `<a class="b" href="#curso-${id}" style="margin-left:auto">Repertorio</a>`}</div></div>`;
     Z.scrollTop = 0; C.lec = [id, n]; G.prefs.dig = dig || G.prefs.dig;
     for (const e of EJ.values()) prepara(e, dig); for (const d of $$('.acd', Z)) formas(d); C.inst = dig;
