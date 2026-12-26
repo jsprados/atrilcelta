@@ -54,7 +54,7 @@
     });
     return `<?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
-<score-partwise version="4.0"><work><work-title>${esc(op.t)}</work-title></work><identification>${op.c ? `<creator type="composer">${esc(op.c)}</creator>` : ''}<encoding><software>Atril de música celta</software></encoding>${op.src ? `<source>${esc(op.src)}</source>` : ''}</identification><part-list><score-part id="P1"><part-name>${esc(op.voz || 'Melodía')}</part-name></score-part></part-list><part id="P1">
+<score-partwise version="4.0"><work><work-title>${esc(op.t)}</work-title></work><identification>${op.c ? `<creator type="composer">${esc(op.c)}</creator>` : ''}${op.cred ? `<rights>${esc(op.cred)}</rights>` : ''}<encoding><software>Atril de música celta</software></encoding>${op.src ? `<source>${esc(op.src)}</source>` : ''}</identification><part-list><score-part id="P1"><part-name>${esc(op.voz || 'Melodía')}</part-name></score-part></part-list><part id="P1">
 ${S.join('\n')}
 </part></score-partwise>
 `;

@@ -6,7 +6,7 @@
     ll: { c: 'LL', n: 'La Lola, slow session (PDF with 31 sets)', abc: 'ABC read from the engraving by a program' },
     s: { c: 'S', n: 'Irish Session Tunes, Session 1 to 10', abc: 'ABC exactly as in the book' },
     tt: { c: 'TT', n: 'Tune Time, Top 30 Session Tunes', abc: 'ABC exactly as in the book' },
-    cd: { c: 'CD', n: 'Craobh Dugan Seisiún Tunebook v4.2', abc: 'ABC read from the engraving by a program' },
+    cd: { c: 'CD', n: 'Craobh Dugan Seisiún Tunebook v4.2', abc: 'ABC read from the engraving by a program', z: 'Craobh Dugan Seisiún Tunebook 4.2, by Comhaltas in Utica (New York); may be copied, used and enjoyed; turned into ABC by Atril in 2026' },
     rb: { c: 'RB', n: 'The Red Book, 2nd edition', abc: 'ABC read from the engraving by a program' },
     nh: { c: 'NHT', n: 'New Hampshire Country Dance Tune Book 5.5', abc: 'ABC read from the engraving by a program' },
     /* lic: libros cuyo editor deja copiarlos sin venderlos. z: la nota que lleva el ABC exportado */
@@ -123,10 +123,18 @@
   D.versiones = function (o) { return (D.fam.get(D.familia(o)) || [o.id]).map(i => D.id.get(i)).filter(Boolean).sort((a, b) => ORDEN.indexOf(a.b) - ORDEN.indexOf(b.b) || (a.vol || 0) - (b.vol || 0) || (a.pg > b.pg ? 1 : -1)); };
   D.parecido = (a, b) => { const r = (D.rel.get(a.base || a.id) || []).find(x => x.id === (b.base || b.id)); return r ? r.s : null; };
 
+  /* de quién es la edición de una partitura y con qué condiciones: va al pie de todo lo que se descarga */
+  D.credito = function (o) {
+    if (!o || !o.abc || o.b === 'ca') return ''; if (o.b === 'yo') { const b = o.base && D.id.get(o.base), t = b ? D.credito(b) : ''; return t ? t + '; changed version' : ''; }
+    const F = FUENTES[o.b], de = F.c + ': '; if (F.z) return de + F.z; if (!F.dp) return de + F.n;
+    return de + F.n + ', public domain; ABC by ' + (o.z || 'voluntarios') + (o.b === 'on' ? ', O\'Neill\'s Project, GNU GPL 2 or later; adapted by Atril in 2026' : o.b === 'ws' ? ', GNU GPL; adapted by Atril in 2026' : '');
+  };
+  D.creditos = L => [...new Set(L.map(D.credito).filter(Boolean))];
+
   /* texto ABC completo */
   D.abc = function (o, x) {
     x = x || 1; const h = ['X:' + x, 'T:' + o.t]; for (const a of o.alt || []) h.push('T:' + a);
-    if (o.c) h.push('C:' + o.c); if (o.or) h.push('O:' + o.or.join(', ')); if (o.fu) h.push('S:' + o.fu.join('; ')); if (o.src) h.push('S:' + o.src.replace(/\n/g, ' ')); if (o.b !== 'yo') h.push('B:' + D.cita(o)); if (o.b === 'll') for (const a of o.n || []) h.push('N:' + a); if (o.r && o.r !== 'otro') h.push('R:' + o.r); if (o.b === 'on') h.push('Z:' + (o.z ? o.z + ', ' : '') + 'O\'Neill\'s Project, 1997-2000, GNU GPL 2 or later; adapted by Atril in 2026'); else if (o.z) h.push('Z:' + o.z); else if (FUENTES[o.b] && FUENTES[o.b].z) h.push('Z:' + FUENTES[o.b].z);
+    if (o.c) h.push('C:' + o.c); if (o.or) h.push('O:' + o.or.join(', ')); if (o.fu) h.push('S:' + o.fu.join('; ')); if (o.src) h.push('S:' + o.src.replace(/\n/g, ' ')); if (o.b !== 'yo') h.push('B:' + D.cita(o)); if (o.b === 'll') for (const a of o.n || []) h.push('N:' + a); if (o.r && o.r !== 'otro') h.push('R:' + o.r); if (o.b === 'on') h.push('Z:' + (o.z ? o.z + ', ' : '') + 'O\'Neill\'s Project, 1997-2000, GNU GPL 2 or later; adapted by Atril in 2026'); else if (o.z) h.push('Z:' + o.z + (o.b === 'ws' ? ', GNU GPL; adapted by Atril in 2026' : '')); else if (FUENTES[o.b] && FUENTES[o.b].z) h.push('Z:' + FUENTES[o.b].z);
     h.push('M:' + (o.m || '4/4'), 'L:' + (o.l || '1/8'), ...(o.tp ? ['Q:1/4=' + o.tp] : []), 'K:' + (o.k || 'C'));
     const t = h.join('\n') + '\n' + (o.abc || '') + '\n'; if (!o.sy) return t;
     /* con su letra: la primera estrofa bajo las notas y las demás al final */

@@ -8,8 +8,10 @@
   const lat = s => String(s || '').replace(/♭/g, 'b').replace(/♯/g, '#').replace(/→/g, '>').replace(/×/g, 'x').replace(/[“”]/g, '"').replace(/[’‘]/g, "'").replace(/[\u2010\u2011]/g, '-').replace(/…/g, '...').replace(/[^\u0000-\u00ff]/g, c => { const n = c.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); return /^[\u0000-\u00ff]+$/.test(n) ? n : ''; });
   const MG = 14, AN = 182, ALTO = 283;
   class Hoja {
-    constructor(pie, p) { this.p = p || new root.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true }); this.y = MG + 4; this.pie = pie; this.p.setTextColor(20); }
-    hueco(h) { if (this.y + h > ALTO) this.salta(); } salta() { this.p.addPage(); this.y = MG + 4; }
+    constructor(pie, p) { this.p = p || new root.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true }); this.y = MG + 4; this.pie = pie; this.C = new Map(); this.Y = new Map(); this.p.setTextColor(20); }
+    hueco(h) { if (this.y + h > ALTO) this.salta(); } salta() { this.Y.set(this.p.getNumberOfPages(), this.y); this.p.addPage(); this.y = MG + 4; }
+    /* procedencia y licencia de lo que hay en esta página */
+    usa(o) { const t = D.credito(o), n = this.p.getNumberOfPages(); if (t) (this.C.get(n) || this.C.set(n, new Set()).get(n)).add(t); }
     txt(t, z, o) { o = o || {}; const p = this.p; p.setFont(o.f || 'helvetica', o.e || 'normal'); p.setFontSize(z); p.setTextColor(o.g || 20); const L = p.splitTextToSize(lat(t), o.w || AN), h = z * 0.3528 * 1.22; for (const l of L) { this.hueco(h); p.text(l, (o.x || MG), this.y + z * 0.3); this.y += h; } }
     titulo(t, sub, min) { this.hueco(min || 44); this.txt(t, 19, { f: 'times', e: 'bold' }); if (sub) this.txt(sub, 9.5, { g: 90 }); this.y += 2; }
     talla(s) { const v = (s.getAttribute('viewBox') || '').split(/\s+/).map(Number); return v.length === 4 ? [v[2], v[3], true] : [+s.getAttribute('width') || s.getBoundingClientRect().width, +s.getAttribute('height') || s.getBoundingClientRect().height, false]; }
@@ -50,11 +52,15 @@
         } this.y += hueco;
       }); this.y = Math.max(bajo, this.y);
     }
-    fin(nombre) { const p = this.p, n = p.getNumberOfPages(); for (let i = 1; i <= n; i++) { p.setPage(i); p.setFont('helvetica', 'normal'); p.setFontSize(8); p.setTextColor(110); p.text(lat(this.pie).slice(0, 110), MG, 291); p.text(i + ' / ' + n, MG + AN, 291, { align: 'right' }); } return { blob: p.output('blob'), n, nombre }; }
+    fin(nombre) {
+      const p = this.p, corta = S => { p.setFont('helvetica', 'normal'); p.setFontSize(6); return [...S].flatMap(t => p.splitTextToSize(lat(t), AN)); }, cabe = (i, R) => 287.4 - R.length * 2.4 > (this.Y.get(i) || 0); p.setPage(p.getNumberOfPages()); this.Y.set(p.getNumberOfPages(), this.y);
+      /* al pie de cada página si cabe; si en alguna no cabe, además todas juntas al final */
+      if ([...this.C].some(([i, S]) => !cabe(i, corta(S)))) { const T = [...new Set([...this.C.values()].flatMap(S => [...S]))]; this.y += 3; this.hueco(8 + T.length * 6); this.txt('Fuentes y licencias', 9, { e: 'bold' }); for (const t of T) this.txt(t, 7, { g: 90 }); this.Y.set(p.getNumberOfPages(), this.y); }
+      const n = p.getNumberOfPages(); for (let i = 1; i <= n; i++) { p.setPage(i); const R = corta(this.C.get(i) || []); if (cabe(i, R)) { p.setTextColor(110); R.forEach((t, j) => p.text(t, MG, 287.4 - (R.length - 1 - j) * 2.4)); } p.setPage(i); p.setFont('helvetica', 'normal'); p.setFontSize(8); p.setTextColor(110); p.text(lat(this.pie).slice(0, 110), MG, 291); p.text(i + ' / ' + n, MG + AN, 291, { align: 'right' }); } return { blob: p.output('blob'), n, nombre }; }
   }
   /* hoja de ensayo: ocupa lo mismo, pero no dibuja. Sirve para saber si un set cabe en una página */
   class Ensayo extends Hoja {
-    constructor(H) { super('', H.p); this.y = H.y; } hueco() { } salta() { }
+    constructor(H) { super('', H.p); this.y = H.y; } hueco() { } salta() { } usa() { }
     txt(t, z, o) { o = o || {}; const p = this.p; p.setFont(o.f || 'helvetica', o.e || 'normal'); p.setFontSize(z); this.y += p.splitTextToSize(lat(t), o.w || AN).length * z * 0.3528 * 1.22; }
     async svg(s, k) { const [w, h] = this.talla(s); this.y += h * Math.min(k, AN / w); }
     rejilla(P) { for (const q of P) this.y += Math.ceil(q.c.length / 8) * 10.5 + 1.5; }
@@ -77,13 +83,13 @@
   const sub = (o, k, x) => [D.tipo(o.r), o.m, k ? D.tono(k) : '', o.tp ? 'negra = ' + o.tp : '', o.c, '[' + D.cita(o) + ']', x].filter(Boolean).join(' · ');
   async function tune(H, o, abc, op, x) {
     const tr = (x && x.tr) || 0, le = Canciones.letraDe(o), nada = !o.abc && !o.g, R = abc && Abc.parse(abc), k = R ? Abc.keyName(R.key) : o.k && tr ? Abc.keyName(Abc.newKey(Abc.parseKey(o.k), tr)) : o.k, ac = R && R.bars.some(b => b.chords.length);
-    H.titulo((x && x.num ? x.num + '. ' : '') + o.t, sub(o, o.k ? k : '', nada ? '' : x && x.x), op.tipo === 'chuleta' ? 40 : 48);
+    H.titulo((x && x.num ? x.num + '. ' : '') + o.t, sub(o, o.k ? k : '', nada ? '' : x && x.x), op.tipo === 'chuleta' ? 40 : 48); H.usa(o);
     /* lo que solo tiene letra sale con su letra, sea cual sea lo que se imprima */
     if (le && (op.tipo === 'letra' || nada)) H.letra(op.tipo === 'chuleta' ? [[le[0][0].slice(0, 5)]] : le, { z: op.z, tr, K: o.k, latino: op.latino, sin: op.sin });
     else if (op.tipo === 'acordes' || !o.abc) { if (o.g) H.rejilla(App.rejFicha(o.g), op.latino); else if (ac) H.rejilla(Acordes.partes(R), op.latino); else H.txt(nada ? 'Sin partitura en Atril. Está en [' + D.cita(o) + '].' : (o.n || []).join(' ') || 'Sin acordes en la fuente.', 10, { g: 60 }); }
     else await musica(H, abc, { z: op.z, zr: op.zr, sin: op.sin, latino: op.latino, rec: op.tipo === 'chuleta' ? 4 : 0, sy: op.tipo === 'chuleta' ? null : o.sy });
     if (op.tipo === 'partitura' && o.abc && le && le.length > 1) { H.y += 2; H.letra(le.slice(1), { z: (op.z || 1) * 0.92, sin: 1, desde: 1 }); }
-    if (op.tipo !== 'chuleta' && o.w && o.w.length) H.txt(o.w.map(([n, d, e]) => `Compás ${n}: suma ${d} corcheas de ${e}, como en ${o.b === 'll' ? 'el PDF' : 'el libro'}.`).join(' '), 8, { g: 110 }); H.y += 3;
+    if (op.tipo !== 'chuleta' && o.w && o.w.length) H.txt(o.w.map(([n, d, e]) => `Compás ${n}: suma ${d} corcheas de ${e}, como en ${o.b === 'll' ? 'el PDF' : 'el libro'}.`).join(' '), 8, { g: 110 }); H.usa(o); H.y += 3;
   }
   function ventana(tit, tipos, hacer, nombre) {
     const op = I.op || (I.op = { z: 1, sin: false }); if (!tipos.some(t => t[0] === op.tipo)) op.tipo = tipos[0][0]; let listo = null;

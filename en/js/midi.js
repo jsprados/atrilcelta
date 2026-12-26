@@ -12,7 +12,7 @@
   /* T: línea de tiempo de Sonido.compon; items: lo que se toca, en el mismo orden */
   M.haz = function (T, items, op) {
     op = op || {}; const C = [], N = [], A = [], D = []; const q = t => t * U;
-    C.push({ t: 0, o: 0, b: meta(3, txt(op.titulo || (items[0] && items[0].t) || 'Atril')) }); C.push({ t: 0, o: 0, b: meta(1, txt('Atril, Celtic music' + (op.nota ? '. ' + op.nota : ''))) });
+    C.push({ t: 0, o: 0, b: meta(3, txt(op.titulo || (items[0] && items[0].t) || 'Atril')) }); C.push({ t: 0, o: 0, b: meta(1, txt('Atril, Celtic music' + (op.nota ? '. ' + op.nota : ''))) }); for (const c of op.cred || []) C.push({ t: 0, o: 0, b: meta(2, txt(c)) });
     T.seg.forEach((s, i) => {
       const t = q(s.t), n = s.bpm * s.beat / 2, m = /^(\d+)\/(\d+)$/.exec(s.R.meter === 'C' ? '4/4' : s.R.meter === 'C|' ? '2/2' : s.R.meter) || [0, 4, 4], k = s.R.key || { sig: 0, mode: '' };
       C.push({ t, o: 1, b: meta(0x51, u32(Math.round(6e7 / n)).slice(1)) }, { t, o: 1, b: meta(0x58, [+m[1], Math.round(Math.log2(+m[2])), s.beat === 3 ? 36 : 24, 8]) }, { t, o: 1, b: meta(0x59, [(k.sig + 256) & 255, k.mode === 'm' ? 1 : 0]) }, { t, o: 2, b: meta(6, txt(items[i].t || 'Tune ' + (i + 1))) });
