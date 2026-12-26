@@ -67,7 +67,7 @@
 {"id":"nh046b","b":"nh","pg":46,"t":"Mason's Apron","r":"reel","m":"2/4","k":"A","ki":1,"f":"cd020b","q":0,"fi":1},
 {"id":"nh047a","b":"nh","pg":47,"t":"Merry Blacksmith","alt":["Paddy on the Railroad"],"r":"reel","m":"C|","k":"D","ki":1,"f":"cd016b","q":0,"fi":1},
 {"id":"nh047b","b":"nh","pg":47,"t":"Midsummer Moon","c":"Sarah Hydorn","r":"reel","m":"4/4","k":"Bm","ki":1,"q":0,"fi":1},
-{"id":"nh048a","b":"nh","pg":48,"t":"Miss Brown's Reel","r":"reel","m":"C|","k":"D","ki":1,"q":0,"fi":1},
+{"id":"nh048a","b":"nh","pg":48,"t":"Miss Brown's Reel","r":"reel","m":"C|","k":"D","ki":1,"f":"ks302a","q":0,"fi":1},
 {"id":"nh048b","b":"nh","pg":48,"t":"Miss Mason's Hornpipe","c":"Bob McQuillen","r":"reel","m":"C","k":"A","ki":1,"q":0,"fi":1},
 {"id":"nh049a","b":"nh","pg":49,"t":"Reel de Montreal","r":"reel","m":"C|","k":"G","ki":1,"q":0,"fi":1},
 {"id":"nh049b","b":"nh","pg":49,"t":"Reel des Oignons","r":"reel","m":"2/4","k":"G","ki":1,"q":0,"fi":1},

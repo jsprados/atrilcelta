@@ -41,5 +41,7 @@ prueba('N14', 'siete tunes de Kingston recuperan sus casillas y el compás de ci
 
 prueba('N15', 'cada adorno del curso lleva también su nombre en inglés, que es el que se oye en las sesiones', () => { const e = [], C = J('data/curso.json'); for (const [i, L] of [['whistle', ['cut', 'tap', 'strike', 'roll']], ['fiddle', ['cut', 'triplet', 'treble', 'roll']], ['accordion', ['cut', 'triplet', 'roll']], ['concertina', ['cut']]]) { const c = C.find(x => x.id === i), s = JSON.stringify(c || {}); if (!c) { e.push('falta ' + i); continue; } for (const w of L) if (!new RegExp('\\b' + w + 's?\\b', 'i').test(s)) e.push(i + ': ' + w); } return e; });
 
+prueba('N16', '86 parejas con distinto título y la misma música son un solo tune, y ninguna se queda sin sus dos títulos', () => { const e = [], n = {}; for (const o of T.values()) { const k = fam(o); (n[k] = n[k] || new Set()).add(o.t); } for (const [a, b] of JSON.parse(fs.readFileSync(__dirname + '/familias_otro_titulo.json', 'utf8'))) { const x = T.get(a), y = T.get(b); if (!x || !y) { e.push('falta ' + (x ? b : a)); continue; } if (fam(x) !== fam(y)) e.push(a + ' y ' + b); else if (!n[fam(x)].has(x.t) || !n[fam(x)].has(y.t)) e.push('sin título ' + a); } return e; });
+
 /* FIN */
 console.log(mal ? mal + ' pruebas fallan' : 'todas bien'); process.exit(mal ? 1 : 0);

@@ -32,5 +32,8 @@ const textoPDF = b => { let t = '', i = 0; const s = b.toString('latin1'); while
   di('N5', 'el ABC, el MIDI, el MusicXML y el PDF de cada libro llevan su procedencia y su licencia', e5);
   const e6 = []; for (const [h, r] of [['t-ph13024', /pone D mayor\. Por las notas y el final es B menor/], ['t-cd153a', /escribe «Bo Mhin Na Toitean»/], ['t-cd084c', /deja copiarlo, usarlo y disfrutarlo/]]) { await va(p, h); const t = await p.evaluate(() => document.querySelector('#ficha').innerText); if (!r.test(t)) e6.push(h + ' no lo dice'); }
   di('N6', 'la ficha dice qué tono y qué título trae el libro, y el permiso de Craobh Dugan', e6);
+  /* N16: un tune con dos títulos sale buscando por cualquiera de los dos */
+  const e16 = []; for (const L of [['The Halfway House', 'Turnpike'], ["Harper's Fancy", "Harper's Frolic"], ['The Galway hornpipe', "Dan Lowry's Hornpipe"]]) { const f = []; for (const q of L) { await va(p, 'tunes'); await p.fill('#q', q); await zz(700); f.push(await p.evaluate(q => { const r = [...document.querySelectorAll('#tl li.t')].find(x => x.querySelector('.nom').textContent.toLowerCase() === q.toLowerCase()); return r ? Datos.familia(Datos.id.get(r.dataset.id)) : ''; }, q)); } if (!f[0] || f[0] !== f[1]) e16.push(L.join(' y ') + ': ' + f.join(', ')); }
+  di('N16', 'un tune con dos títulos sale una vez, y se encuentra por los dos', e16);
   await b.close(); S.close(); console.log(mal ? mal + ' pruebas fallan' : 'todas bien'); process.exit(mal ? 1 : 0);
 })();
