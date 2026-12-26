@@ -32,5 +32,7 @@ prueba('N11', 'diez lecciones citan la página de Pete Cooper que las respalda, 
 
 prueba('N13', 'la portada, en los dos idiomas, dice a los buscadores cómo se llama el sitio, sin datos personales', () => { const e = []; for (const f of ['index.html', 'en/index.html']) { const m = /<script type="application\/ld\+json">([^<]*)<\/script>/.exec(fs.readFileSync(W + f, 'utf8')); if (!m) { e.push(f + ' no lo lleva'); continue; } const j = JSON.parse(m[1]); if (j['@type'] !== 'WebSite' || j.name !== 'Atril Celta' || j.url !== 'https://www.atrilcelta.es/') e.push(f + ': ' + m[1]); if (/@[a-z]+\.|author|Person/i.test(m[1].replace('"@context"', '').replace('"@type"', ''))) e.push(f + ' lleva datos de más'); } return e; });
 
+prueba('N4', 'doce partituras de autor reciente o dudoso se quedan en ficha, y nueve tunes libres dicen de quién son', () => { const e = [], c = { ks437a: /McLennan/, ks007a: /Milne/, ph18021: /James Hill/, nd22: /Hopkins/, ph08014: /Purcell/, ph25002: /Clay Work/, nd13: /Metz/, ph19005: /Solman/, ph01026: /Karlstr/ }; for (const i of ['ks180a', 'ks140a', 'ks175a', 'ks568b', 'ks173a', 'ph06026', 'ks233a', 'ki336a', 'ph23013', 'ks164a', 'ph22002', 'ks525b']) { const o = T.get(i); if (o && o.abc) e.push(i + ' ' + o.t + ' lleva notas'); if (o && !o.au) e.push(i + ' no avisa'); } for (const i in c) { const o = T.get(i); if (o && !c[i].test(o.c || '')) e.push(i + ' ' + o.t + ' sin autor'); } return e; });
+
 /* FIN */
 console.log(mal ? mal + ' pruebas fallan' : 'todas bien'); process.exit(mal ? 1 : 0);
