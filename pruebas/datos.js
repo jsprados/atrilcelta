@@ -30,5 +30,7 @@ prueba('N10', 'ninguna historia da un tune por tradicional sin un libro que lo d
 
 prueba('N11', 'diez lecciones citan la página de Pete Cooper que las respalda, y todas dicen de dónde salen', () => { const C = J('data/curso.json'), e = [], n = C.flatMap(i => i.lec).filter(l => /\[PC p\. [456]\]/.test(l.fu || '')).length; if (n !== 10) e.push(n + ' lecciones con página'); if (!/De dónde sale<|Where this comes from</.test(fs.readFileSync(W + 'js/aprender.js', 'utf8'))) e.push('la lección no lo enseña'); return e; });
 
+prueba('N13', 'la portada, en los dos idiomas, dice a los buscadores cómo se llama el sitio, sin datos personales', () => { const e = []; for (const f of ['index.html', 'en/index.html']) { const m = /<script type="application\/ld\+json">([^<]*)<\/script>/.exec(fs.readFileSync(W + f, 'utf8')); if (!m) { e.push(f + ' no lo lleva'); continue; } const j = JSON.parse(m[1]); if (j['@type'] !== 'WebSite' || j.name !== 'Atril Celta' || j.url !== 'https://www.atrilcelta.es/') e.push(f + ': ' + m[1]); if (/@[a-z]+\.|author|Person/i.test(m[1].replace('"@context"', '').replace('"@type"', ''))) e.push(f + ' lleva datos de más'); } return e; });
+
 /* FIN */
 console.log(mal ? mal + ' pruebas fallan' : 'todas bien'); process.exit(mal ? 1 : 0);
