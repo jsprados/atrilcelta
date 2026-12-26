@@ -138,7 +138,7 @@
 
   /* de quién es la edición de una partitura y con qué condiciones: va al pie de todo lo que se descarga */
   D.credito = function (o) {
-    if (o && o.b === 'ca') return o.le && o.mu ? [...new Set(o.mu.map(x => x[0]))].map(b => b + ': ' + LIB[b][0]).join('; ') + '; solo letra y melodía, de dominio público' + (D.acordesAqui(o) ? '; acordes de Atril [Propuesta]' : '; acordes simplificados') : '';
+    if (o && o.b === 'ca') return o.le && o.mu ? [...new Set(o.mu.map(x => x[0]))].map(b => b + ': ' + LIB[b][0]).join('; ') + (o.abc ? '; solo letra y melodía, de dominio público' : '; solo la letra, de dominio público') + (!D.conAc(o) ? '' : D.acordesAqui(o) ? '; acordes de Atril [Propuesta]' : '; acordes simplificados') : '';
     if (!o || !o.abc) return ''; if (o.b === 'yo') { const b = o.base && D.id.get(o.base), t = b ? D.credito(b) : ''; return t ? t + '; versión cambiada' : ''; }
     const F = FUENTES[o.b], de = F.c + ': '; if (F.z) return de + F.z; if (!F.dp) return de + F.n;
     return de + F.n + ', dominio público; ABC de ' + (o.z || 'voluntarios') + (o.b === 'on' ? ", O'Neill's Project, GNU GPL 2 o posterior; adaptado por Atril en 2026" : o.b === 'ws' ? ', GNU GPL; adaptado por Atril en 2026' : '');
@@ -146,8 +146,10 @@
   D.creditos = L => [...new Set(L.map(D.credito).filter(Boolean))];
   /* de dónde salen los acordes de una canción: del libro que los trae, o puestos aquí cuando solo trae la melodía */
   D.acordesAqui = o => o.mu.every(x => /^(SITM|MOF)$/.test(x[0]));
+  /* las letras de Walton's van sin música y sin acordes, como en el libro */
+  D.conAc = (o, le) => !!o.abc || (le || o.le || []).some(e => e.some(p => p.slice(1).some(l => /\[/.test(l))));
   D.deAcordes = function (o) {
-    if (!o || o.b !== 'ca' || !o.mu) return ''; if (D.acordesAqui(o)) return 'Acordes puestos aquí [Propuesta]: el libro trae la melodía sin cifrar.';
+    if (!o || o.b !== 'ca' || !o.mu || !D.conAc(o)) return ''; if (D.acordesAqui(o)) return 'Acordes puestos aquí [Propuesta]: el libro trae la melodía sin cifrar.';
     return 'Acordes a partir de ' + o.mu.filter(x => !/^(SITM|MOF)$/.test(x[0])).map(x => '[' + D.citaLib(x) + ']').join(', ') + ', simplificados.';
   };
 

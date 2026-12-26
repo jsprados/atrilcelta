@@ -2,7 +2,7 @@
    Letra y melodía completas solo van las de dominio público; de las demás hay ficha con el libro y la página. */
 (function (root) {
   'use strict';
-  const { $, $$, esc, ic, boton, icono, aviso } = UI, D = Datos, G = Guardar, S = Sonido, C = { q: '', con: true, tema: '', libro: '', n: 0 };
+  const { $, $$, esc, ic, boton, icono, aviso } = UI, D = Datos, G = Guardar, S = Sonido, C = { q: '', con: '1', tema: '', libro: '', n: 0 };
   const TEMAS = { amor: 'Amor', despedida: 'Despedida', 'emigración': 'Emigración', historia: 'Historia', taberna: 'Taberna', humor: 'Humor', tierra: 'Tierra', ciudad: 'Ciudad', mar: 'Mar', camino: 'Camino', infantil: 'Infantil', fe: 'Fe' };
   const todas = () => D.tunes.filter(o => o.b === 'ca'), pref = () => G.prefs;
   C.TEMAS = TEMAS;
@@ -44,11 +44,15 @@
   };
   const tonos = `<div class="grupo" role="group" aria-label="Transportar">${icono('tr', 'menos', 'Bajar medio tono', 'data-v="-1"')}<output id="otr"></output>${icono('tr', 'mas', 'Subir medio tono', 'data-v="1"')}</div>`;
   const nota = n => esc(Partitura.nombre(['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'][(n % 12 + 12) % 12], pref().latino)) + (Math.floor(n / 12) - 1);
+  /* tunes con la melodía de la canción, uno por familia */
+  const suenan = o => { const F = new Set(); return (o.mel || []).map(i => D.id.get(i)).filter(v => v && v.abc && !F.has(D.familia(v)) && F.add(D.familia(v))); };
+  /* otras canciones que se cantan con la misma melodía */
+  const otras = o => [...new Set([D.familia(o), ...(o.mel || []).filter(i => D.id.has(i)).map(i => D.familia(D.id.get(i)))].flatMap(f => [...(D.letra.get(f) || []), ...(D.fam.get(f) || [])]))].map(i => D.id.get(i)).filter(v => v && v.b === 'ca' && v.id !== o.id);
   C.tabLetra = function (c) {
-    const o = App.o, E = C.letraDe(o), hay = E.some(e => e.some(p => p.slice(1).some(l => /\[/.test(l)))), ac = hay && pref().sinac !== true, mia = !o.le;
+    const o = App.o, E = C.letraDe(o), hay = E.some(e => e.some(p => p.slice(1).some(l => /\[/.test(l)))), ac = hay && pref().sinac !== true, mia = !o.le, M = suenan(o);
     c.innerHTML = `<div class="barra fila-b">${hay ? tonos : ''}<div class="grupo" role="group" aria-label="Tamaño de la letra">${icono('zletra', 'chica', 'Letra más pequeña', 'data-v="-1"')}${icono('zletra', 'grande', 'Letra más grande', 'data-v="1"')}</div>${hay ? `<button type="button" class="b mini" data-a="acletra" aria-pressed="${ac}">Acordes</button>` : ''}${boton('copialetra', 'copia', '<span class="largo">Copiar</span>', { c: 'mini', d: 'aria-label="Copiar la letra" title="Copiar la letra"' })}${boton('descarga', 'baja', '<span class="largo">Descargar</span>', { c: 'mini', d: 'aria-label="Descargar o imprimir" title="Descargar o imprimir"' })}<button type="button" class="b mini" data-a="sube" aria-pressed="false" title="La letra sube sola mientras tocas">Desplazar</button></div>
 <div class="letra${ac ? ' con' : ''}" lang="${o.lg || 'en'}" style="font-size:${Math.round(18 * (pref().zl || 1) * 10) / 10}px">${C.html(E, ac, App.tr, 0, o.k)}</div>
-<p class="nota">${mia ? 'Letra que has pegado tú. Solo la ves tú.' : `Letra de dominio público. ${(L => L.length ? 'Acordes a partir de ' + L.map(x => '[' + esc(D.citaLib(x)) + ']').join(' y ') + ', simplificados, y repartidos por las demás estrofas' : 'Acordes puestos aquí')(o.mu.filter(x => !/^(SITM|MOF)$/.test(x[0])))} [Propuesta].`} ${!mia && !o.sy ? 'La partitura no se copia porque no está claro de quién es la melodía.' : ''}</p>${o.sy && o.rg ? `<p class="nota">La melodía va de <b>${nota(o.rg[0] + App.tr)}</b> a <b>${nota(o.rg[1] + App.tr)}</b>${App.tr ? ' en el tono que has puesto' : ''}. C4 es el do central: si te queda alta o baja, cambia el tono arriba.</p>` : ''}`;
+<p class="nota">${mia ? 'Letra que has pegado tú. Solo la ves tú.' : !hay ? `Letra de dominio público, copiada de [${esc(D.citaLib(o.mu[0]))}]. El libro la trae sin música y sin acordes.${M.length ? ' La melodía está en la biblioteca, con su partitura: ' + M.map(v => `<a href="#t-${v.id}">${esc(v.t)}</a>`).join(' y ') + '.' : ''}` : `Letra de dominio público. ${(L => L.length ? 'Acordes a partir de ' + L.map(x => '[' + esc(D.citaLib(x)) + ']').join(' y ') + ', simplificados, y repartidos por las demás estrofas' : 'Acordes puestos aquí')(o.mu.filter(x => !/^(SITM|MOF)$/.test(x[0])))} [Propuesta].`} ${!mia && hay && !o.sy ? 'La partitura no se copia porque no está claro de quién es la melodía.' : ''}</p>${o.sy && o.rg ? `<p class="nota">La melodía va de <b>${nota(o.rg[0] + App.tr)}</b> a <b>${nota(o.rg[1] + App.tr)}</b>${App.tr ? ' en el tono que has puesto' : ''}. C4 es el do central: si te queda alta o baja, cambia el tono arriba.</p>` : ''}`;
     const t = $('#otr'); if (t) t.textContent = App.tr ? (App.tr > 0 ? '+' : '−') + Math.abs(App.tr) : 'Tono'; paraSubir(); columnas();
   };
 
@@ -58,10 +62,11 @@
   /* ---------- ficha: contexto y libros ---------- */
   const enlaces = C.enlaces = o => `<div class="fila-b">${[['Letra y versiones', 'https://www.google.com/search?q=' + encodeURIComponent('"' + o.t + '" irish song lyrics')], ['YouTube', 'https://www.youtube.com/results?search_query=' + encodeURIComponent(o.t + ' irish song')]].map(([n, u]) => `<a class="b mini" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${ic('sale')}${n}</a>`).join('')}</div>`;
   C.tabFicha = function (c) {
-    const o = App.o, mel = (o.mel || []).map(i => D.id.get(i)).filter(Boolean), mia = C.mia(o), us = !o.le && o.us ? o.us.filter(x => Abc.parseChord(x)) : [];
+    const o = App.o, mel = (o.mel || []).map(i => D.id.get(i)).filter(v => v && v.b !== 'ca'), otr = otras(o), mia = C.mia(o), us = !o.abc && o.us ? o.us.filter(x => Abc.parseChord(x)) : [];
     c.innerHTML = `${o.no ? `<div class="hist"><p>${Historia.citas(o.no)}</p></div>` : ''}${!o.le ? `<p class="nota">Aquí va solo la ficha: no consta que la letra y la música sean de dominio público, y esta página la puede ver cualquiera.${mia ? '' : ' Si tienes el libro, puedes pegar tu letra más abajo.'}</p>` : ''}
-<h3>Dónde está</h3><ul class="l">${o.li.map(([b, p]) => `<li><div class="cu"><b>${esc(D.LIB[b][0])}</b><small>[${esc(D.citaLib([b, p]))}] · ${esc(D.LIB[b][1] || '')}</small></div></li>`).join('')}</ul>${o.mu ? `<p class="nota">La ${o.sy ? 'melodía de esta página está tomada de' : 'música está en'} ${o.mu.map(x => '[' + esc(D.citaLib(x)) + ']').join(' y ')}.</p>` : ''}
+<h3>Dónde está</h3><ul class="l">${o.li.map(([b, p]) => `<li><div class="cu"><b>${esc(D.LIB[b][0])}</b><small>[${esc(D.citaLib([b, p]))}] · ${esc(D.LIB[b][1] || '')}</small></div></li>`).join('')}</ul>${o.mu ? `<p class="nota">La ${o.sy ? 'melodía de esta página está tomada de' : D.conAc(o) ? 'música está en' : 'letra de esta página está tomada de'} ${o.mu.map(x => '[' + esc(D.citaLib(x)) + ']').join(' y ')}.</p>` : ''}
 ${mel.length ? `<h3>La misma melodía, sin letra</h3><ul class="l">${mel.map(v => `<li><a href="#t-${v.id}"><span class="nom">${esc(v.t)}</span><small>${esc(D.tipo(v.r))}${v.k ? ' · ' + App.tono(v.k) : ''} · ${esc(D.cita(v))}</small></a></li>`).join('')}</ul>` : ''}
+${otr.length ? `<h3>La misma melodía, con otra letra</h3><ul class="l">${otr.map(v => `<li><a href="#t-${v.id}"><span class="nom">${esc(v.t)}</span><small>${v.abc ? 'Con partitura' : v.le ? 'Solo letra' : 'Solo ficha'} · ${esc(D.corta(v))}</small></a></li>`).join('')}</ul>` : ''}
 ${us.length ? `<h3>Acordes que usa</h3><p class="nota">${us.map(x => '<b>' + esc(Partitura.nombre(x, pref().latino)) + '</b>').join(', ')} [IS p. ${esc((o.li.find(x => x[0] === 'IS') || [])[1])}].${o.k ? ' El tono, ' + App.tono(o.k) + ', se ha deducido de ellos.' : ''}</p><div class="dig" id="dig"></div>` : ''}
 ${o.le ? '' : `<h3>Mi letra</h3><p class="nota">Pega la letra con los acordes entre corchetes, [G]así, o en una línea encima de cada renglón. Deja una línea en blanco entre estrofas. ${G.modo === 'local' ? 'Se guarda solo en este navegador.' : 'Solo la ves tú.'}</p><label class="sr" for="miletra">Mi letra de ${esc(o.t)}</label><textarea id="miletra" class="abc" rows="${mia ? 12 : 5}" maxlength="8000" spellcheck="false">${esc(mia)}</textarea><div class="fila-b" style="margin-top:8px">${boton('guardaletra', 'hecho', 'Guardar mi letra', { c: 'p' })}</div>`}
 <h3>Seguir buscando</h3>${enlaces(o)}`;
@@ -71,18 +76,20 @@ ${o.le ? '' : `<h3>Mi letra</h3><p class="nota">Pega la letra con los acordes en
   /* ---------- lista ---------- */
   const busca = o => o._l || (o._l = o._x + ' ' + D.norm((o.le || []).flatMap(D.estrofa).join(' ')) + ' ' + (o.tm || []).map(t => D.norm(TEMAS[t] || t)).join(' ')), orden = (a, b) => a._o < b._o ? -1 : 1;
   const verso = o => { const l = o.le && o.le[0] && o.le[0][0] && D.sinAc(o.le[0][0][1] || ''); return l ? l.replace(/[,;:]$/, '') + '…' : ''; };
+  /* C.con: '1', las que llevan letra; 'p', las que además llevan partitura; '', todas */
+  const vale = o => !C.con || (C.con === 'p' ? !!o.abc : !!(o.le || C.mia(o)));
   function filtra() {
     const w = D.norm(C.q).split(' ').filter(Boolean);
-    return todas().filter(o => (!C.con || o.le || C.mia(o)) && (!C.tema || (o.tm || []).includes(C.tema)) && (!C.libro || o.li.some(x => x[0] === C.libro)) && w.every(x => busca(o).includes(x))).sort((a, b) => w.length ? (b._t.includes(D.norm(C.q)) - a._t.includes(D.norm(C.q))) || orden(a, b) : orden(a, b));
+    return todas().filter(o => vale(o) && (!C.tema || (o.tm || []).includes(C.tema)) && (!C.libro || o.li.some(x => x[0] === C.libro)) && w.every(x => busca(o).includes(x))).sort((a, b) => w.length ? (b._t.includes(D.norm(C.q)) - a._t.includes(D.norm(C.q))) || orden(a, b) : orden(a, b));
   }
-  const fila = o => { const f = D.familia(o), fav = G.marcas.fav[f], v = verso(o); return `<li class="t can" data-id="${o.id}"${App.o && App.o.id === o.id ? ' aria-current="true"' : ''}><a href="#t-${o.id}"><span class="nom">${esc(o.t)}</span>${v ? `<span class="verso" lang="${o.lg || 'en'}">${esc(v)}</span>` : ''}<span class="meta">${o.le ? C.con ? '' : '<b>Con letra</b> · ' : C.mia(o) ? '<b>Mi letra</b> · ' : ''}${(o.tm || []).map(t => esc(TEMAS[t] || t)).join(', ')}${o.y ? ' · ' + esc(o.y) : ''} · ${esc(D.corta(o))}</span></a><button type="button" class="ic" data-a="fav" data-f="${esc(f)}" aria-pressed="${!!fav}" aria-label="Favorita: ${esc(o.t)}">${ic('estrella', 'est')}</button></li>`; };
+  const fila = o => { const f = D.familia(o), fav = G.marcas.fav[f], v = verso(o); return `<li class="t can" data-id="${o.id}"${App.o && App.o.id === o.id ? ' aria-current="true"' : ''}><a href="#t-${o.id}"><span class="nom">${esc(o.t)}</span>${v ? `<span class="verso" lang="${o.lg || 'en'}">${esc(v)}</span>` : ''}<span class="meta">${o.abc ? C.con ? '' : '<b>Con partitura</b> · ' : o.le ? '<b>Solo letra</b> · ' : C.mia(o) ? '<b>Mi letra</b> · ' : ''}${(o.tm || []).map(t => esc(TEMAS[t] || t)).join(', ')}${o.y ? ' · ' + esc(o.y) : ''} · ${esc(D.corta(o))}</span></a><button type="button" class="ic" data-a="fav" data-f="${esc(f)}" aria-pressed="${!!fav}" aria-label="Favorita: ${esc(o.t)}">${ic('estrella', 'est')}</button></li>`; };
   function pinta() {
     const L = filtra(), u = $('#cl'); if (!u) return; u.innerHTML = L.map(fila).join(''); $('#ccu').textContent = UI.n(L.length, 'canción', 'canciones');
-    $('#cva').innerHTML = L.length ? '' : `<div class="vacio"><p>Ninguna canción con eso${C.con ? ' entre las que llevan letra' : ''}.</p>${C.con ? boton('cantodas', '', 'Buscar en todas las fichas') : ''}</div>`;
+    $('#cva').innerHTML = L.length ? '' : `<div class="vacio"><p>Ninguna canción con eso${C.con === 'p' ? ' entre las que llevan partitura' : C.con ? ' entre las que llevan letra' : ''}.</p>${C.con ? boton('cantodas', '', 'Buscar en todas las fichas') : ''}</div>`;
   }
   function chips() {
-    const T = todas(), n = t => T.filter(o => (!C.con || o.le || C.mia(o)) && (o.tm || []).includes(t)).length;
-    UI.casillas($('#cch'), [{ t: 'Con letra', n: T.filter(o => o.le || C.mia(o)).length, on: C.con, d: 'data-a="cancon" data-v="1"' }, { t: 'Todas', n: T.length, on: !C.con, d: 'data-a="cancon" data-v=""' }].concat(Object.keys(TEMAS).filter(t => n(t) || C.tema === t).map(t => ({ t: TEMAS[t], n: n(t), on: C.tema === t, d: `data-a="cantema" data-v="${t}"` }))), 'temas', 'Más temas');
+    const T = todas(), n = t => T.filter(o => vale(o) && (o.tm || []).includes(t)).length;
+    UI.casillas($('#cch'), [{ t: 'Con letra', n: T.filter(o => o.le || C.mia(o)).length, on: C.con === '1', d: 'data-a="cancon" data-v="1"' }, { t: 'Con partitura', n: T.filter(o => o.abc).length, on: C.con === 'p', d: 'data-a="cancon" data-v="p"' }, { t: 'Todas', n: T.length, on: !C.con, d: 'data-a="cancon" data-v=""' }].concat(Object.keys(TEMAS).filter(t => n(t) || C.tema === t).map(t => ({ t: TEMAS[t], n: n(t), on: C.tema === t, d: `data-a="cantema" data-v="${t}"` }))), 'temas', 'Más temas');
   }
   function lista() {
     const L = $('#lista'); L.classList.remove('sininc');
@@ -96,7 +103,7 @@ ${o.le ? '' : `<h3>Mi letra</h3><p class="nota">Pega la letra con los acordes en
   let rel = 0, y0 = 0; function paraSubir() { if (rel) { cancelAnimationFrame(rel); rel = 0; } for (const b of $$('[data-a=sube]')) b.setAttribute('aria-pressed', 'false'); }
   C.para = paraSubir;
   Object.assign(App.acciones, {
-    cancon: b => { C.con = !!b.dataset.v; chips(); pinta(); }, cantodas: () => { C.con = false; chips(); pinta(); },
+    cancon: b => { C.con = b.dataset.v; chips(); pinta(); }, cantodas: () => { C.con = ''; chips(); pinta(); },
     cantema: b => { C.tema = C.tema === b.dataset.v ? '' : b.dataset.v; chips(); pinta(); $('#lista').scrollTop = 0; },
     zletra: b => { G.prefs.zl = Math.max(0.7, Math.min(2.4, Math.round(((pref().zl || 1) + b.dataset.v * 0.1) * 100) / 100)); App.mudo = true; G.guardaPrefs(); App.mudo = false; const l = $('.letra'); if (l) l.style.fontSize = Math.round(18 * G.prefs.zl * 10) / 10 + 'px'; columnas(); },
     acletra: b => { G.prefs.sinac = pref().sinac !== true; App.mudo = true; G.guardaPrefs(); App.mudo = false; C.tabLetra($('#tabc')); void b; },
