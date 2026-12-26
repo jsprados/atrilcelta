@@ -326,19 +326,26 @@
 
   /* ---------- compás de cierre ----------
      El que va suelto detrás de la última repetición («Out», «End», un calderón) no es parte de la vuelta: solo se toca al acabar.
-     Se reconoce porque sin él la vuelta mide un múltiplo de cuatro compases y con él no. Da su sitio en R.bars, o -1 */
+     Puede llevar delante el trozo que completa el compás de la repetición. Se reconoce porque sin él la vuelta mide un múltiplo de cuatro compases y con él no.
+     Da el sitio en R.bars donde empieza el cierre, o -1 */
   function coda(R, seq) {
-    seq = seq || order(R); const B = R.bars, i = B.length - 1, b = B[i], full = meterLen(R.meter);
-    if (!full || seq.length < 9 || seq[seq.length - 1] !== i || b.volta || b.d < EPS || b.d > full + EPS || isStart(b.left) || isEnd(b.right) || !(isEnd(B[i - 1].right) || isDouble(B[i - 1].right))) return -1;
-    let u = i - 1; while (u >= 0 && !isEnd(B[u].right)) { if (isStart(B[u].left)) return -1; u--; } if (u < 0) return -1;
-    const n = seq.reduce((s, k) => s + B[k].d, 0) / full, sobra = x => Math.abs(x - Math.round(x / 4) * 4); const z = sobra(n - b.d / full); return z < 0.51 && sobra(n) > z + 0.12 ? i : -1;
+    seq = seq || order(R); const B = R.bars, z = B.length - 1, full = meterLen(R.meter); if (!full || seq.length < 9 || seq[seq.length - 1] !== z) return -1;
+    const n = seq.reduce((s, k) => s + B[k].d, 0) / full, sobra = x => Math.abs(x - Math.round(x / 4) * 4); let d = 0;
+    for (let i = z; i > z - 2 && i > 0; i--) {
+      const b = B[i], p = B[i - 1]; if (b.volta || b.d < EPS || isStart(b.left) || isEnd(b.right) || seq[seq.length - 1 - (z - i)] !== i) return -1;
+      d += b.d; if (d > full + EPS) return -1; if (!isEnd(p.right) && !isDouble(p.right)) continue;
+      let u = i - 1; while (u >= 0 && !isEnd(B[u].right)) { if (isStart(B[u].left)) return -1; u--; } if (u < 0) return -1;
+      const r = sobra(n - d / full); return r < 0.51 && sobra(n) > r + 0.12 ? i : -1;
+    }
+    return -1;
   }
+  const sinCierre = (R, q, c) => c < 0 ? q : q.slice(0, q.length - (R.bars.length - c)), durCierre = (R, c) => c < 0 ? 0 : R.bars.slice(c).reduce((s, b) => s + b.d, 0);
 
   /* ---------- línea de tiempo ---------- */
   /* opt: rounds, vueltas; sinCoda, para lo que sigue con otro tune */
   function timeline(R, opt) {
     opt = opt || {};
-    const todo = order(R), cd = coda(R, todo), corta = cd < 0 ? todo : todo.slice(0, -1), notes = [], chords = [], bars = []; let t = 0, tie = {}, cur = null;
+    const todo = order(R), cd = coda(R, todo), corta = sinCierre(R, todo, cd), notes = [], chords = [], bars = []; let t = 0, tie = {}, cur = null;
     const rounds = opt.rounds || 1; let first = true;
     for (let v = 0; v < rounds; v++) {
       const T0 = t, seq = v < rounds - 1 || opt.sinCoda ? corta : todo;
@@ -371,9 +378,9 @@
       if (v === 0 && opt.onRound) opt.onRound(t - T0);
       first = false;
     }
-    return { notes, chords, bars, len: t, seq: todo, coda: cd < 0 || opt.sinCoda ? 0 : R.bars[cd].d };
+    return { notes, chords, bars, len: t, seq: todo, coda: opt.sinCoda ? 0 : durCierre(R, cd) };
   }
-  const roundLen = R => { const q = order(R), c = coda(R, q); return (c < 0 ? q : q.slice(0, -1)).reduce((s, i) => s + R.bars[i].d, 0); };
+  const roundLen = R => { const q = order(R); return sinCierre(R, q, coda(R, q)).reduce((s, i) => s + R.bars[i].d, 0); };
 
   /* ---------- comprobación aritmética ---------- */
   function check(R) {
