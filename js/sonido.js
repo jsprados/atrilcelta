@@ -122,7 +122,9 @@
     const E = []; for (const b of B) { const it = items[b.x], off = b.d < b.full - 1e-6 && b.pick ? b.full - b.d : 0; for (const [z, q, v] of it.bod || bodhran(it.m || seg[b.x].R.meter, it.r)) { const y = z - off; if (y >= -1e-6 && y < b.d - 1e-6) E.push({ t: b.t + y, q, v, f: it.bod ? 1 : 0 }); } }
     return { N, C, K, B, A, E, seg, len: t };
   };
-  S.preparar = function (items) { S.cola = items; T = S.compon(items); S.len = T.len; S.vuelta = T.len - (T.seg.length ? T.seg[T.seg.length - 1].coda : 0); S.T = T; if (S.pos >= T.len) S.pos = 0; di('lista'); };
+  /* un bucle que entra a compás, del compás a al z de la línea de tiempo: si al último le falta tiempo se espera, y la anacrusa que no cabe en lo que falta no se repite */
+  S.tramo = (a, z) => { const x = S.T.B[a], y = S.T.B[z], f = y.full || y.d, r = y.d % f, q = r < 1e-4 || f - r < 1e-4 || (y.d > f && r < f / 2) ? 0 : f - r, p = x.d < x.full - 1e-4 ? x.d : 0; return p > q + 1e-4 ? [x.t + p, y.t + y.d + q] : [x.t, y.t + y.d + q - p]; };
+  S.preparar = function (items) { S.cola = items; T = S.compon(items); S.len = T.len; S.T = T; const c = T.len - (T.seg.length ? T.seg[T.seg.length - 1].coda : 0); S.vuelta = T.B.length ? S.tramo(0, T.B.filter(b => b.t < c - 1e-6).length - 1) : [0, c]; if (S.pos >= T.len) S.pos = 0; di('lista'); };
   /* [posición en corcheas, sonido, fuerza]: g grave con la mano suelta, a agudo con la mano apretada, r aro */
   function bodhran(m, tipo) {
     const L = Abc.meterLen(m) || 8, b = Abc.beatLen(m), o = [];

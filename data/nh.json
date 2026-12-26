@@ -135,7 +135,7 @@
 {"id":"nh078d","b":"nh","pg":78,"t":"Behind the Bush in the Garden","r":"jig","m":"6/8","k":"Am","ki":1,"q":0,"fi":1},
 {"id":"nh079c","b":"nh","pg":79,"t":"Bellman's Jig","c":"Karl Michel Bellman","r":"jig","m":"6/8","k":"G","ki":1,"q":0,"fi":1},
 {"id":"nh079d","b":"nh","pg":79,"t":"Bellman's Jig (as a reel)","c":"Karl Michel Bellman","r":"jig","m":"2/4","k":"G","ki":1,"f":"nh079c","q":0,"fi":1},
-{"id":"nh080c","b":"nh","pg":80,"t":"Blarney Pilgrim","r":"jig","m":"6/8","k":"G","ki":2,"f":"cd063b","q":0,"fi":1},
+{"id":"nh080c","b":"nh","pg":80,"t":"Blarney Pilgrim","r":"jig","m":"6/8","k":"Dmix","ki":3,"f":"cd063b","q":0,"fi":1},
 {"id":"nh080d","b":"nh","pg":80,"t":"Bonnie Dundee","r":"jig","m":"6/8","k":"G","ki":1,"f":"cd133a","q":0,"fi":1},
 {"id":"nh081c","b":"nh","pg":81,"t":"Brisk Young Lads","alt":["There Came A Young Man"],"r":"jig","m":"6/8","k":"Am","ki":1,"f":"nh081c","q":0,"fi":1},
 {"id":"nh081d","b":"nh","pg":81,"t":"The Buttons","c":"Doug Protsik","r":"jig","m":"6/8","k":"D","ki":1,"q":0,"fi":1},

@@ -357,6 +357,32 @@ la llevan los que tomó de la colección de Henrik Norbeck.
 Cambios hechos para Atril en 2026: un programa ha leído el grabado del PDF y lo ha pasado a ABC. Los textos y
 biografías del libro no se han copiado.
 
+Partituras sueltas, en data/sueltas.json, para tunes que no tenían ninguna o que no traían acordes. Cada ficha dice
+en el campo «b» de dónde viene, y sigue con las condiciones de ese sitio:
+
+  px  Paul Hardy's Xmas Tunebook 2019. Copyright Paul Hardy, 2009-2024, https://pghardy.net/tunebooks/ . Licencia
+      Creative Commons Attribution-NonCommercial-ShareAlike 3.0: https://creativecommons.org/licenses/by-nc-sa/3.0/
+  pp  Paul Hardy's Possible Tunebook 2026. Copyright Paul Hardy, 2004-2026, https://pghardy.net/tunebooks/ . Licencia
+      Creative Commons Attribution-NonCommercial-ShareAlike 4.0: https://creativecommons.org/licenses/by-nc-sa/4.0/
+  fc  The Fiddler's Companion. Copyright Andrew Kuntz, https://www.ibiblio.org/fiddlers/ . Todos los derechos reservados.
+      Su autor deja usar fragmentos si se respetan las normas de derechos de autor, se nombra la obra como fuente y se
+      conservan sus avisos y créditos. Aquí van solo las transcripciones de unos pocos tunes tradicionales, con su
+      enlace, su firma y la fuente que da la obra. No se han copiado sus textos.
+  jw  Session tunes, de John B. Walsh, guardados en https://www.ceolas.org/tunes/ . Su aviso, que él pide incluir en
+      cada copia, dice:
+
+        As far as I know, the remainder of the tunes are public domain. The copyright below does not cover the tunes
+        themselves, just the arrangements and the code in this file.
+
+        Tune 35 is from Bulmer and Sharpley' book; tune 15 from Ceol Rince na hEireann, tune 49 from Leo Rowsome's
+        tutor, tune 4 from O'Neill's. The remainder of this file is copyright by John B. Walsh, January, 1994. It may
+        be freely used, copied and distributed, as long as this notice is included with the copy. It may not be sold,
+        or used to make hard copies for sale, without express permission of the author.
+
+Cambios hechos para Atril en 2026: el ABC se ha pasado a un fichero JSON, sin campos de tempo ni notas; se han quitado
+los signos de fin de línea; se han añadido tipo, nivel y familia. Las polkas de Walsh, escritas a doble valor, llevan
+L:1/16. No se ha cambiado ninguna nota.
+
 Craobh Dugan Seisiún Tunebook, versión 4.2, en data/cd.json, reunido por Skip Mansur para la rama de Comhaltas en
 Utica (Nueva York). El libro da permiso para copiarlo, usarlo y disfrutarlo. Un programa ha leído el grabado
 del PDF y lo ha pasado a ABC.

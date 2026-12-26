@@ -65,6 +65,7 @@
     }
   };
   U.fichero = s => (s || 'tune').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 _-]+/g, '').trim().replace(/\s+/g, ' ').slice(0, 60) || 'tune';
+  U.mes = f => { const [a, m] = f.split('-').map(Number); return new Date(a, m - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); };
   U.fecha = f => { if (!f) return ''; const [a, m, d] = f.slice(0, 10).split('-').map(Number); return new Date(a, m - 1, d).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); };
   root.UI = U;
 })(self);

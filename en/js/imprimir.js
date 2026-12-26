@@ -82,8 +82,8 @@
     try {
       let t = abc.replace(/^(T|C|S|B|R):.*\n/gm, ''); if (o.sin) t = Abc.stripChords(t); t = o.rec ? Partitura.recorte(t, o.rec).replace(/\[P:[^\]]*\]/g, '') : Abc.reflow(t, { width: o.zr ? AN / 0.238 / o.zr : w, chords: !o.sin, sy: o.sy }); if (o.sy && !o.rec) t = Abc.words(t, o.sy);
       if (o.rec) { const z = Abc.splitHeader(t).bodyAt; t = t.slice(0, z) + t.slice(z).replace(/\n/g, ' ') + '\n'; }
-      ABCJS.renderAbc(c, t, { staffwidth: w - 3, scale: 1, oneSvgPerLine: true, paddingleft: 1, paddingright: 2, paddingtop: 0, paddingbottom: 0, foregroundColor: '#111', ...(o.sy ? { minPadding: 5 } : {}), format: { gchordfont: 'Helvetica 15 bold', vocalfont: 'Helvetica 11', partsfont: 'Helvetica 14 bold', repeatfont: 'Helvetica 12', annotationfont: 'Helvetica 12', stretchlast: o.rec ? true : 0.55 } });
-      if (o.latino && !o.sin) for (const q of c.querySelectorAll('.abcjs-chord tspan, text')) if (Abc.parseChord(q.textContent.trim()) && !q.children.length) q.textContent = lat(Partitura.nombre(q.textContent.trim(), true));
+      ABCJS.renderAbc(c, Partitura.entra(t), { staffwidth: w - 3, scale: 1, oneSvgPerLine: true, paddingleft: 1, paddingright: 2, paddingtop: 0, paddingbottom: 0, foregroundColor: '#111', ...(o.sy ? { minPadding: 5 } : {}), format: { gchordfont: 'Helvetica 15 bold', vocalfont: 'Helvetica 11', partsfont: 'Helvetica 14 bold', repeatfont: 'Helvetica 12', annotationfont: 'Helvetica 12', stretchlast: o.rec ? true : 0.55 } });
+      Partitura.sale(c); if (o.latino && !o.sin) for (const q of c.querySelectorAll('.abcjs-chord tspan, text')) if (Abc.parseChord(q.textContent.trim()) && !q.children.length) q.textContent = lat(Partitura.nombre(q.textContent.trim(), true));
       /* las fuentes del PDF no tienen sostenido, bemol ni comillas curvas: se escriben con letras que sí tienen */
       for (const q of c.querySelectorAll('text, tspan')) if (!q.children.length && /[^\u0000-\u00ff]/.test(q.textContent)) q.textContent = lat(q.textContent);
       for (const q of c.querySelectorAll('[font-family]')) q.setAttribute('font-family', q.getAttribute('font-family').replace(/["']/g, '').toLowerCase());

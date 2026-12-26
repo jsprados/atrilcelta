@@ -6,6 +6,7 @@
   /* nombre visible de un acorde: anglosajón, o latino como en la lista del concierto (SOL mayor, sol menor) */
   P.nombre = function (c, latino) {
     if (!c) return ''; let s = c.replace(/([A-G])b(?=[^a-z]|m|$)/g, '$1♭').replace(/#/g, '♯'); if (!latino) return s;
+    const dos = /^([A-G][^()/]*)\/([A-G][♭♯]?(?:m7?|7))$/.exec(s); if (dos) return P.nombre(dos[1], true) + '/' + P.nombre(dos[2], true);
     const m = /^(\(?)([A-G])([♭♯]?)(m(?!aj)|dim)?([^/]*)(?:\/([A-G])([♭♯]?))?(.*)$/.exec(s); if (!m) return s;
     return m[1] + LAT[m[2]][m[4] === 'm' ? 1 : 0] + m[3] + (m[4] === 'dim' ? 'º' : '') + m[5] + (m[6] ? '/' + LAT[m[6]][0] + m[7] : '') + m[8];
   };
@@ -16,6 +17,9 @@
     for (const l of L) { const fin = pos + l.length, w = []; let b = -1; while (k < R.ev.length && R.ev[k].n0 < fin) { const e = R.ev[k]; if (b >= 0 && e.bar !== b) w.push('|'); b = e.bar; if (!e.rest) w.push(LETRA(Math.max(...e.p)).replace('-', '')); k++; } out.push(l); if (w.length) out.push('w: ' + w.join(' ')); pos = fin + 1; }
     return head + out.join('\n') + '\n';
   }
+  /* «D/Am» es en el libro «D o Am». abcjs toma lo que sigue a la barra por un bajo y escribe «D/A»: se le da con otra barra, que ocupa lo mismo, y en el dibujo vuelve la de siempre */
+  P.entra = t => t.replace(/"([A-G][^"()/]*)\/([A-G][#b]?(?:m7?|7))"/g, '"$1\u2215$2"');
+  P.sale = caja => { for (const q of caja.querySelectorAll('text, tspan')) if (!q.children.length && q.textContent.includes('\u2215')) q.textContent = q.textContent.replace(/\u2215/g, '/'); };
   /* quita del texto lo que la página ya muestra fuera (títulos, tipo) */
   const soloMusica = t => t.replace(/^(T|C|S|B|R|O|A|H|N|Z|D|F|G|Q):.*\n/gm, '');
 
@@ -26,14 +30,14 @@
     if (o.sy) t = Abc.words(t, o.sy); if (o.letras) t = conLetras(t);
     el.textContent = '';
     const caja = document.createElement('div'); el.append(caja);
-    const V = ABCJS.renderAbc(caja, t, {
+    const V = ABCJS.renderAbc(caja, P.entra(t), {
       staffwidth: W - 3 * z, scale: z, add_classes: true, foregroundColor: 'currentColor', selectionColor: 'currentColor', paddingleft: 1, paddingright: 2, paddingtop: 2, paddingbottom: o.pie || 6, ...(o.sy ? { minPadding: 5 } : {}),
       clickListener: o.toca ? (e, n, c) => { const k = e && e.startChar >= 0 ? evento(e.startChar, e.endChar) : -1; if (k >= 0) o.toca(k, e.startChar); } : undefined, selectTypes: o.toca ? ['note', 'gracenotes'] : [],
       format: { gchordfont: 'Helvetica ' + (o.fuente || 15) + ' bold', vocalfont: 'Helvetica ' + (o.sy ? 11 : 12), partsfont: 'Helvetica 14 bold', annotationfont: 'Helvetica 12', repeatfont: 'Helvetica 12', wordsfont: 'Helvetica 12', stretchlast: 0.55 }
     })[0];
     /* por dentro el dibujo mide wi x hi; en la página, z veces eso. abcjs apunta el tamaño ya agrandado si z pasa de 1, y sin encoger si no llega */
     const svg = caja.querySelector('svg'); if (svg) { svg.style.display = 'block'; const u = Math.max(1, z), wi = +svg.getAttribute('width') / u, hi = +svg.getAttribute('height') / u, e = Math.min(z, W / wi), r = n => Math.round(n * 10) / 10; svg.style.transform = 'none'; svg.setAttribute('viewBox', `0 0 ${wi} ${hi}`); svg.setAttribute('width', r(wi * e)); svg.setAttribute('height', r(hi * e)); caja.style.width = 'auto'; caja.style.height = 'auto'; if (!o.toca) svg.setAttribute('aria-hidden', 'true'); }
-    if (o.latino && o.acordes !== false) for (const c of caja.querySelectorAll('.abcjs-chord')) { const s = c.querySelector('tspan') || c; const x = s.textContent.trim(); if (Abc.parseChord(x)) s.textContent = P.nombre(x, true); }
+    P.sale(caja); if (o.latino && o.acordes !== false) for (const c of caja.querySelectorAll('.abcjs-chord')) { const s = c.querySelector('tspan') || c; const x = s.textContent.trim(); if (Abc.parseChord(x)) s.textContent = P.nombre(x, true); }
     const R = Abc.parse(t); Abc.check(R); const els = new Array(R.ev.length), arr = R.ev.map((e, i) => [e.c0, e.c1, i]);
     function evento(a, b) { for (const [x, y, i] of arr) if (x < b && y > a) return i; return -1; }
     const lin = new Array(R.ev.length);

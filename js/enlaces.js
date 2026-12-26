@@ -2,6 +2,14 @@
 (function (root) {
   'use strict';
   const { $, esc, ic } = UI, D = Datos, E = { orden: 'cat', q: '' }; let X = null;
+  /* páginas de Vashon Celtic Tunes que llevan a un tune de aquí: {v: {familia: [página, tono]}} */
+  let F; const VA = 'https://www.vashonceltictunes.net/irish/';
+  E.fuera = () => F || (F = fetch(Primero.ver('data/fuera.json')).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { F = null; throw e; }));
+  /* acordes de otras webs: no se copian, se enlazan. El de TradChords busca el título; el de Vashon va a la página del mismo tune */
+  E.acordes = (o, lat) => { const f = D.familia(o); E.fuera().then(x => { const h = $('#fuera'), v = x.v[f]; if (!v || !h || h.dataset.f !== f) return; const e = (u, t) => `<a class="b mini" href="${esc(VA + u)}" target="_blank" rel="noopener noreferrer">${t}</a>`; h.insertAdjacentHTML('beforeend', e('htmchords/' + v[0] + '.htm', 'Vashon Celtic Tunes' + (v[1] ? ', en ' + App.tono(v[1]) : '')) + (D.versiones(o).some(q => q.abc) ? '' : e('vcpsm.htm?' + v[0] + '.jpg', 'Su partitura en Vashon')));
+      /* solo en la edición privada: Steve Austin ofrece su lista para hacerse un cuaderno propio, no para publicarla */
+      if (x.g && x.g[f]) h.insertAdjacentHTML('afterend', App.rejilla(App.rejFicha(x.g[f]), lat) + `<p class="nota">Acordes de Steve Austin, en Vashon Celtic Tunes${v[1] ? ', en ' + App.tono(v[1]) : ''}. No se publican: solo están en esta edición privada.</p>`); }).catch(() => { });
+    return `<h3>Acordes en otras webs</h3><div class="fila-b" id="fuera" data-f="${esc(f)}"><a class="b mini" href="https://tradchords.org/browse?search=${encodeURIComponent(Historia.titulo(o))}" target="_blank" rel="noopener noreferrer">TradChords</a></div><p class="nota">Se abren en su página. Cada una propone los suyos, y pueden ir en otro tono.</p>`; };
   E.cargar = () => X ? Promise.resolve(X) : fetch(Primero.ver('data/enlaces.json')).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => X = j);
   const casa = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
   const fila = (x, cual) => `<li><a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer"><span class="nom">${esc(x.n)}</span><span class="de">${esc(x.d)}</span><small>${cual === 'canales' ? esc(x.e.join(', ')) : esc(casa(x.u)) + ' · en ' + esc(x.e)}${E.orden === 'az' ? ' · ' + esc(x.c) : ''}${x.nv ? ' · dirección citada por otra fuente, sin abrir' : ''}</small></a><span class="sale">${ic('sale')}</span></li>`;
@@ -17,7 +25,7 @@
     Z.innerHTML = `<div class="hoja"><h2>${si ? 'Sitios de interés' : 'Canales de YouTube'}</h2><p class="alt">${si ? 'Webs para buscar tunes, aprender, manejar ABC y encontrar gente con quien tocar.' : 'Para aprender, para escuchar y para tirar del hilo.'} Se abren en otra pestaña.</p>
 <div class="fila-b" style="margin:14px 0 4px"><div class="chips w" role="group" aria-label="Qué ver"><a class="chip" href="#enlaces"${si ? ' aria-current="true"' : ''}>Sitios <small>${X.sitios.length}</small></a><a class="chip" href="#canales"${si ? '' : ' aria-current="true"'}>YouTube <small>${X.canales.length}</small></a></div><select id="eo" aria-label="Orden" style="width:auto"><option value="cat">Por categorías</option><option value="az"${E.orden === 'az' ? ' selected' : ''}>De la A a la Z</option></select></div>
 <label class="sr" for="eq">Buscar enlace</label><input type="search" id="eq" autocomplete="off" placeholder="Buscar: concertina, ABC, festival…" value="${esc(E.q)}"><div id="el"></div>
-<p class="nota">Descripciones propias. Direcciones comprobadas el ${esc(UI.fecha(X.fecha).replace(/^\S+ /, ''))}. Atril no tiene relación con estas páginas ni responde de lo que publiquen.</p></div>`;
+<p class="nota">Descripciones propias. Direcciones comprobadas en ${esc(UI.mes(X.fecha))}. Atril no tiene relación con estas páginas ni responde de lo que publiquen.</p></div>`;
     $('#eq').addEventListener('input', e => { E.q = e.target.value; pinta(cual); }); $('#eo').addEventListener('change', e => { E.orden = e.target.value; pinta(cual); }); pinta(cual);
   };
   root.Enlaces = E;

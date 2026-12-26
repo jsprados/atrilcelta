@@ -14,6 +14,12 @@
     ki: { c: 'KIS', n: 'Kingston Irish Slow Session Tune Book (Harp of Tara, 2013)', abc: 'ABC read from the engraving by a program', z: 'Kingston Irish Slow Session Tune Book, CCE Harp of Tara, 2013; CC BY-NC 3.0; turned into ABC by Atril in 2026' },
     nd: { c: 'NMD', n: 'Nottingham Music Database (Eric Foxley)', abc: 'ABC from the database', z: 'Nottingham Music Database, by Eric Foxley; ABC by James Allwright and Seymour Shlien, revised by Jukedeck; GNU GPL 3; adapted by Atril in 2026' },
     ph: { c: 'PHS', n: "Paul Hardy's Session Tunebook 2026", abc: 'the author\'s own ABC', z: 'Paul Hardy\'s Session Tunebook 2026 (pghardy.net); CC BY-NC-SA 4.0; adapted by Atril in 2026' },
+    /* partituras sueltas, para tunes que no tenían ninguna o que no traían acordes: cada una con el permiso de quien la publica y el enlace a su sitio */
+    px: { c: 'PHN', n: "Paul Hardy's Xmas Tunebook 2019", abc: 'the author\'s own ABC', z: 'Paul Hardy\'s Xmas Tunebook 2019 (pghardy.net); CC BY-NC-SA 3.0; adapted by Atril in 2026', su: 1 },
+    pp: { c: 'PHP', n: "Paul Hardy's Possible Tunebook 2026", abc: 'the author\'s own ABC', z: 'Paul Hardy\'s Possible Tunebook 2026 (pghardy.net); CC BY-NC-SA 4.0; adapted by Atril in 2026', su: 1 },
+    /* el aviso de Walsh va entero y en su idioma porque pide que acompañe a cada copia */
+    jw: { c: 'JBW', n: 'Session tunes by John B. Walsh (Vancouver, 1994)', abc: 'the author\'s own ABC', z: 'Copyright John B. Walsh, January 1994 (ceolas.org). It may be freely used, copied and distributed, as long as this notice is included with the copy. It may not be sold, or used to make hard copies for sale, without express permission of the author', su: 1 },
+    fc: { c: 'TFC', n: "The Fiddler's Companion (Andrew Kuntz)", abc: 'ABC quoted from the work, with its credits', z: 'The Fiddler\'s Companion, copyright Andrew Kuntz (ibiblio.org/fiddlers); excerpt quoted with its credits', su: 1 },
     /* libros de dominio público. dp: año para ordenar, fecha y nombre para la historia */
     on: { c: 'ONM', n: "O'Neill's Music of Ireland (Chicago, 1903)", abc: 'public domain, in ABC from the O\'Neill\'s Project', dp: [1903, '1903', 'O\'Neill\'s Music of Ireland, from Chicago'] },
     ry: { c: 'RMC', n: "Ryan's Mammoth Collection (Boston, 1883)", abc: 'public domain, in ABC by volunteers', dp: [1883, '1883', 'Ryan\'s Mammoth Collection, from Boston'] },
@@ -43,7 +49,7 @@
     300: ['Grey Larsen, 300 Gems of Irish Music for All Instruments'], MII: ['Mark Fitzgerald and John O\'Flynn (eds.), Music and Identity in Ireland and Beyond (2014)'], MCN: ['Richard Parfitt, Musical Culture and the Spirit of Irish Nationalism, 1848-1972'],
     GTS: ['Susan H. Motherway, The Globalization of Irish Traditional Song Performance (2013)'], OTA: ['Rosemary Day, On the Air: 100 Years of Irish Radio (2026)']
   };
-  const ORDEN = ['yo', 'll', 's', 'tt', 'cd', 'rb', 'nh', 'ks', 'ki', 'ph', 'nd', 'on', 'ry', 'od', 'ws', 'of', 'ke', 'ko', 'at', 'nm', 'ai', 'xm', 'co', 'nc', 'pc', 'ca'];
+  const ORDEN = ['yo', 'll', 's', 'tt', 'cd', 'rb', 'nh', 'ks', 'ki', 'ph', 'px', 'pp', 'jw', 'fc', 'nd', 'on', 'ry', 'od', 'ws', 'of', 'ke', 'ko', 'at', 'nm', 'ai', 'xm', 'co', 'nc', 'pc', 'ca'];
   const TIPOS = {
     reel: 'Reel', jig: 'Jig', 'slip jig': 'Slip jig', hornpipe: 'Hornpipe', polka: 'Polka', slide: 'Slide', waltz: 'Waltz', march: 'March',
     air: 'Air', mazurka: 'Mazurka', schottische: 'Schottische', 'two-step': 'Two-step', polska: 'Polska', barndance: 'Barndance', strathspey: 'Strathspey',
@@ -68,7 +74,7 @@
     ['../data/sets.json', 'sets'], ['../data/programas.json', 'programas'], ['../data/rejillas.json', 'rejillas'], ['../data/relaciones.json', 'rel'], ['../data/kss-datos.json', 'kss'], ['../data/orden.json', 'orden']];
 
   /* estos libros son la mayor parte de la biblioteca: llegan con la página ya abierta */
-  const FONDO = ['../data/kss.json', '../data/kingston.json', '../data/nottingham.json', '../data/hardy.json', '../data/oneill.json', '../data/ryan.json', '../data/antiguos.json', '../data/relaciones-antiguos.json'];
+  const FONDO = ['../data/kss.json', '../data/kingston.json', '../data/nottingham.json', '../data/hardy.json', '../data/sueltas.json', '../data/oneill.json', '../data/ryan.json', '../data/antiguos.json', '../data/relaciones-antiguos.json'];
 
   async function traer(url, sube) {
     const r = await fetch(root.Primero.ver(url)); if (!r.ok) throw new Error(url + ': ' + r.status);
@@ -136,7 +142,7 @@
   /* texto ABC completo */
   D.abc = function (o, x) {
     x = x || 1; const h = ['X:' + x, 'T:' + o.t]; for (const a of o.alt || []) h.push('T:' + a);
-    if (o.c) h.push('C:' + o.c); if (o.or) h.push('O:' + o.or.join(', ')); if (o.fu) h.push('S:' + o.fu.join('; ')); if (o.src) h.push('S:' + o.src.replace(/\n/g, ' ')); if (o.b !== 'yo') h.push('B:' + D.cita(o)); if (o.b === 'll') for (const a of o.n || []) h.push('N:' + a); if (o.r && o.r !== 'otro') h.push('R:' + o.r); if (o.b === 'on') h.push('Z:' + (o.z ? o.z + ', ' : '') + 'O\'Neill\'s Project, 1997-2000, GNU GPL 2 or later; adapted by Atril in 2026'); else if (o.z) h.push('Z:' + o.z + (o.b === 'ws' ? ', GNU GPL; adapted by Atril in 2026' : '')); else if (FUENTES[o.b] && FUENTES[o.b].z) h.push('Z:' + FUENTES[o.b].z);
+    if (o.c) h.push('C:' + o.c); if (o.or) h.push('O:' + o.or.join(', ')); if (o.fu) h.push('S:' + o.fu.join('; ')); if (o.src) h.push('S:' + o.src.replace(/\n/g, ' ')); if (o.b !== 'yo') h.push('B:' + D.cita(o)); if (o.b === 'll') for (const a of o.n || []) h.push('N:' + a); if (o.r && o.r !== 'otro') h.push('R:' + o.r); if (o.b === 'on') h.push('Z:' + (o.z ? o.z + ', ' : '') + 'O\'Neill\'s Project, 1997-2000, GNU GPL 2 or later; adapted by Atril in 2026'); else { if (o.z) h.push('Z:' + o.z + (o.b === 'ws' ? ', GNU GPL; adapted by Atril in 2026' : '')); if (FUENTES[o.b] && FUENTES[o.b].z) h.push('Z:' + FUENTES[o.b].z); if (o.u) h.push('F:' + o.u); }
     h.push('M:' + (o.m || '4/4'), 'L:' + (o.l || '1/8'), ...(o.tp ? ['Q:1/4=' + o.tp] : []), 'K:' + (o.k || 'C'));
     const t = h.join('\n') + '\n' + (o.abc || '') + '\n'; if (!o.sy) return t;
     /* con su letra: la primera estrofa bajo las notas y las demás al final */
@@ -149,7 +155,7 @@
   /* cabecera mínima: la que se dibuja y se reproduce */
   D.abcCorto = o => `X:1\nM:${o.m || '4/4'}\nL:${o.l || '1/8'}\nK:${o.k || 'C'}\n${o.abc || ''}\n`;
 
-  const PAG = o => o.pg ? (o.b === 'nd' ? ' ' : ' p. ') + o.pg : '';
+  const PAG = o => o.pg ? (o.b === 'nd' ? ' ' : o.b === 'jw' ? ' no. ' : ' p. ') + o.pg : '';
   D.clave = o => o.b === 's' ? 'S' + o.vol : FUENTES[o.b].c;
   D.cita = function (o) {
     if (o.b === 'yo') { const b = o.base && D.id.get(o.base); return b ? 'my own version of ' + D.corta(b) : 'my own tune'; } if (o.b === 'co') return 'Concert, no. ' + o.pg;
