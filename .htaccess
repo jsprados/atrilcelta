@@ -41,11 +41,11 @@ FileETag MTime Size
   <FilesMatch "\.(woff2|mp3|png|svg)$">
     Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
-  <FilesMatch "^(index\.html|sw\.js|manifest\.webmanifest|aviso\.html)$">
+  <FilesMatch "^(index\.html|sw\.js|manifest\.webmanifest|aviso\.html|legal\.html)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
-  # Cuando lleve unas semanas bien con HTTPS, quita la almohadilla de la línea siguiente:
-  # Header always set Strict-Transport-Security "max-age=31536000"
+  # El navegador que ya ha entrado no vuelve a probar por http. Un día para empezar: si va bien un mes, sube a una semana (604800) y después a un año (31536000)
+  Header always set Strict-Transport-Security "max-age=86400"
 </IfModule>
 
 # Nada que empiece por punto, ni ficheros ni carpetas (.git incluida)
