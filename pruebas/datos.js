@@ -25,5 +25,8 @@ prueba('N7', 'ningún título lleva el número del cuaderno, mayúsculas sueltas
 
 prueba('N8', 'los 54 pares con el mismo título y la misma música son un solo tune, y la lista no promete que todos sean distintos', () => { const e = []; for (const [a, b] of JSON.parse(fs.readFileSync(__dirname + '/familias.json', 'utf8'))) { const x = T.get(a), y = T.get(b); if (x && y && fam(x) !== fam(y)) e.push(a + ' y ' + b); } if (/tunes distintos'/.test(fs.readFileSync(W + 'js/app.js', 'utf8'))) e.push('sigue «tunes distintos»'); return e; });
 
+/* lo que se cuenta de cada tune */
+prueba('N10', 'ninguna historia da un tune por tradicional sin un libro que lo diga, y las tres que contradecían a los libros citan su fuente', () => { const H = J('data/historias.json').t, e = []; for (const f in H) if (/^(Reel|Jig|Slip jig|Polka|Hornpipe|Set dance)?\s*tradicional\b/i.test(H[f].h || '')) e.push(f + ': ' + H[f].h.slice(0, 40)); for (const f of ['cd015a', 'cd053c', 'cd035b']) if (!H[f] || !H[f].w || !H[f].d) e.push(f + ' sin fuente'); for (const f in H) if (!F.has(f)) e.push(f + ' no es de ningún tune'); return e; });
+
 /* FIN */
 console.log(mal ? mal + ' pruebas fallan' : 'todas bien'); process.exit(mal ? 1 : 0);
