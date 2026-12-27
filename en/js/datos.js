@@ -138,7 +138,7 @@
 
   /* de quién es la edición de una partitura y con qué condiciones: va al pie de todo lo que se descarga */
   D.credito = function (o) {
-    if (o && o.b === 'ca') return o.le && o.mu ? [...new Set(o.mu.map(x => x[0]))].map(b => b + ': ' + LIB[b][0]).join('; ') + (o.abc ? '; lyrics and melody only, public domain' : '; words only, public domain') + (!D.conAc(o) ? '' : D.acordesAqui(o) ? '; chords by Atril [Suggestion]' : '; chords simplified') : '';
+    if (o && o.b === 'ca') return o.le && o.mu ? [...new Set([...o.mu, ...(o.dl ? [o.dl] : [])].map(x => x[0]))].map(b => b + ': ' + LIB[b][0]).join('; ') + (o.abc ? '; lyrics and melody only, public domain' : '; words only, public domain') + (!D.conAc(o) ? '' : D.acordesAqui(o) ? '; chords by Atril [Suggestion]' : '; chords simplified') : '';
     if (!o || !o.abc) return ''; if (o.b === 'yo') { const b = o.base && D.id.get(o.base), t = b ? D.credito(b) : ''; return t ? t + '; changed version' : ''; }
     const F = FUENTES[o.b], de = F.c + ': '; if (F.z) return de + F.z; if (!F.dp) return de + F.n;
     return de + F.n + ', public domain; ABC by ' + (o.z || 'volunteers') + (o.b === 'on' ? ', O\'Neill\'s Project, GNU GPL 2 or later; adapted by Atril in 2026' : o.b === 'ws' ? ', GNU GPL; adapted by Atril in 2026' : '');
