@@ -33,7 +33,7 @@
   /* las marcas van por tune, no por versión: si dos fichas que estaban separadas ahora son el mismo tune, sus marcas pasan a la ficha común */
   const casa = v => {
     const D = root.Datos; if (!D || !D.listo) return v;
-    for (const k in v) for (const f of Object.keys(v[k])) { const o = D.id.get(f), g = o && D.familia(o); if (!o || g === f) continue; if (v[k][g] === undefined) v[k][g] = v[k][f]; else if (k === 'nota' && v[k][g] !== v[k][f]) v[k][g] += '\n' + v[k][f]; delete v[k][f]; }
+    for (const k in v) for (const f of Object.keys(v[k])) { const o = D.id.get(f), g = o && D.familia(o); if (!o || g === f) continue; if (v[k][g] === undefined) v[k][g] = v[k][f]; else if (k === 'note' && v[k][g] !== v[k][f]) v[k][g] += '\n' + v[k][f]; delete v[k][f]; }
     return v;
   };
   /* otra vez, cuando llega la segunda parte de la biblioteca */
@@ -145,7 +145,7 @@
   G.restaura = function (j) {
     if (!j || j.formato !== 'atril-1') throw new Error('The file is not a copy from this Atril.');
     const n = { fuera: 0 }; for (const c of COL) { n[c] = 0; for (const d of li(j[c])) { const x = G.sano(c, d); if (x) { G.pon(c, x); n[c]++; } else n.fuera++; } }
-    const m = j.marcas && typeof j.marcas === 'object' ? casa(Object.fromEntries(['fav', 'est', 'nota', 'letra'].map(k => [k, j.marcas[k] && typeof j.marcas[k] === 'object' ? copia(j.marcas[k]) : {}]))) : null; if (m) for (const k of ['fav', 'est', 'nota', 'letra']) for (const f of Object.keys(m[k])) if (ID(f)) G.marca(k, f, k === 'nota' ? tx(m[k][f], 4000) : k === 'letra' ? tx(m[k][f], 8000) : k === 'fav' ? 1 : typeof m[k][f] === 'number' ? nu(m[k][f], 0, 9, 0) : tx(m[k][f], 12));
+    const m = j.marcas && typeof j.marcas === 'object' ? casa(Object.fromEntries(['fav', 'est', 'note', 'letra'].map(k => [k, j.marcas[k] && typeof j.marcas[k] === 'object' ? copia(j.marcas[k]) : {}]))) : null; if (m) for (const k of ['fav', 'est', 'note', 'letra']) for (const f of Object.keys(m[k])) if (ID(f)) G.marca(k, f, k === 'note' ? tx(m[k][f], 4000) : k === 'letra' ? tx(m[k][f], 8000) : k === 'fav' ? 1 : typeof m[k][f] === 'number' ? nu(m[k][f], 0, 9, 0) : tx(m[k][f], 12));
     return n;
   };
   root.Guardar = G;

@@ -9,7 +9,7 @@
   /* ---------- lista de instrumentos ---------- */
   async function lista() {
     const L = $('#lista'); L.classList.remove('sininc'); if (!T) { L.innerHTML = '<div class="vacio"><p>Abriendo el curso…</p></div>'; try { await C.cargar(); } catch (e) { L.innerHTML = '<div class="vacio"><h2>No se ha podido abrir el curso</h2><p>Comprueba la conexión y vuelve a entrar.</p></div>'; return; } if (App.sec !== 'aprender') return; }
-    L.innerHTML = `<div class="cur"><p class="alt">Un curso progresivo por instrumento. Cada ejercicio suena, se ralentiza y enseña los dedos.</p><ul class="ins">${T.map(i => { const n = cuenta(i); return `<li><a href="#curso-${i.id}"${App.curI === i.id ? ' aria-current="true"' : ''}>${ic(ICO[i.id])}<span><b>${esc(i.n)}</b><small>${esc(i.sub)}</small></span><em>${n ? n + ' de ' + i.lec.length : i.lec.length + ' lecciones'}</em></a></li>`; }).join('')}</ul></div>`;
+    L.innerHTML = `<div class="cur"><p class="alt">Un curso progresivo por instrumento. Cada ejercicio suena, se ralentiza y enseña los dedos.</p><ul class="ins">${T.map(i => { const n = cuenta(i); return `<li><a href="#curso-${i.id}"${App.curI === i.id ? ' aria-current="true"' : ''}>${ic(ICO[i.id])}<span><b>${esc(i.n)}</b><small>${esc(i.sub)}</small></span><em>${n ? n + ' de ' + i.lec.length : i.lec.length + ' lecciones'}</em></a></li>`; }).join('')}</ul><h2 class="h3">Herramientas</h2><ul class="ins"><li><a href="#afinador">${ic('diapason')}<span><b>Afinador</b><small>Genérico, o cuerda a cuerda para cada instrumento</small></span></a></li><li><a href="#metronomo">${ic('metro')}<span><b>Metrónomo</b><small>Genérico, o con bodhrán según el tipo de tune</small></span></a></li></ul></div>`;
     if (App.ancho() && !App.det) defecto();
   }
   const limpia = () => { App.o = null; App.H = null; App.id = null; App.vistas = App.vistas.filter(v => v.fija); };
@@ -21,7 +21,7 @@
     const h = hechas(id), sig = i.lec.findIndex((l, n) => !h.includes(n)); Z.scrollTop = 0;
     Z.innerHTML = `<div class="hoja"><h2>${esc(i.n)}</h2><p class="sub">${esc(i.sub)}</p>${i.intro.map(t => `<p>${esc(t)}</p>`).join('')}
 <div class="avc" role="img" aria-label="${cuenta(i)} de ${i.lec.length} lecciones hechas"><i style="width:${cuenta(i) / i.lec.length * 100}%"></i></div>
-<div class="fila-b"><a class="b p" href="#lec-${id}-${(sig < 0 ? 0 : sig) + 1}">${ic('play')}${sig < 0 ? 'Repasar desde el principio' : h.length ? 'Seguir por la lección ' + (sig + 1) : 'Empezar'}</a></div>
+<div class="fila-b"><a class="b p" href="#lec-${id}-${(sig < 0 ? 0 : sig) + 1}">${ic('play')}${sig < 0 ? 'Repasar desde el principio' : h.length ? 'Seguir por la lección ' + (sig + 1) : 'Empezar'}</a>${Taller.AFIN[id] ? `<a class="b" href="#afinador-${id}">${ic('diapason')}Afinar</a>` : id === 'bodhran' ? `<a class="b" href="#metronomo-reel">${ic('metro')}Ritmos por tipo</a>` : ''}</div>
 ${i.lec.map((l, n) => (n % 2 === 0 && id !== 'base' ? `<h3>${NIV[n / 2]}</h3>` : n === 0 ? '<h3>Lecciones</h3>' : '') + `<a class="lecf" href="#lec-${id}-${n + 1}"><span class="num">${h.includes(n) ? ic('hecho') : n + 1}</span><span><b>${esc(l.t)}</b><small>${esc(l.o)}</small></span></a>`).join('')}
 ${id !== 'base' ? `<h3>Repertorio por niveles</h3><p class="nota">Tunes de la biblioteca${id === 'whistle' ? ' que caben en un whistle en D' : ''}, los más conocidos de cada nivel. El nivel es una estimación por saltos, velocidad y notas fuera de la escala.</p><div class="chips w" id="nivs">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="chip" data-a="nivelc" data-v="${n}" data-i="${id}" aria-pressed="${n === 1}">${Historia.NIVEL[n]}</button>`).join('')}</div><ul class="l" id="niv"></ul>` : ''}
 ${recursos(i)}
@@ -90,9 +90,9 @@ ${recursos(i)}
     const r = $('.rejx', c); if (r) { r.innerHTML = App.rejilla(Acordes.partes(Abc.parse(e.abc)), G.prefs.latino, true); e.rej = r; }
     if (e.p) celdas(e); pinV(e);
   }
-  const CIC = '-GgAar', SIM = { '-': '', G: '●', g: '●', A: '●', a: '●', r: '×', t: '3' }, NOMB = { '-': 'silencio', G: 'grave fuerte', g: 'grave suave', A: 'agudo fuerte', a: 'agudo suave', r: 'aro', t: 'tresillo' };
+  const CIC = '-GgAar', SIM = Ritmo.SIM, NOMB = Ritmo.NOMBRE;
   function celdas(e) { const c = $('.celdas', caja(e.q)), be = Abc.beatLen(e.m); c.innerHTML = e.p.map((x, j) => `<button type="button" class="k${x === '-' ? '0' : x} ${j % be === 0 ? 'pu' : ''}" data-a="bodc" data-q="${e.q}" data-v="${j}" aria-label="Corchea ${j + 1}: ${NOMB[x]}. Cambiar"><b>${'GgAa'.includes(x) ? '<i></i>' : SIM[x]}</b><small>${j % 2 ? '↑' : '↓'}</small></button>`).join(''); }
-  const golpes = p => p.flatMap((x, j) => x === '-' ? [] : x === 't' ? [[j, 'a', 0.7], [j + 2 / 3, 'a', 0.5], [j + 4 / 3, 'a', 0.62]] : [[j, x.toLowerCase(), x === 'G' ? 1 : x === 'A' ? 0.85 : x === 'r' ? 0.7 : 0.4]]);
+  const golpes = p => Ritmo.golpes(p.join(''));
   function cola(e) {
     if (e.p) { const o = e.tune && e.con !== false && mejor(e.tune); if (o && o.m && Abc.meterLen(o.m) === Abc.meterLen(e.m)) return [Object.assign(App.itemDe(o, 1, e.bpm), { id: 'lec-' + e.q, t: e.t + ' con ' + o.t, bod: golpes(e.p) })]; return [{ id: 'lec-' + e.q, t: e.t, abc: cab(e.m, 'D') + ('z' + Abc.meterLen(e.m) + '|').repeat(4), m: e.m, r: e.r, x: e.x, bpm: e.bpm, bod: golpes(e.p) }]; }
     return [{ id: 'lec-' + e.q, t: e.t, abc: e.abc, m: e.m, r: e.r, x: e.x, bpm: e.bpm, pat: e.pat }];

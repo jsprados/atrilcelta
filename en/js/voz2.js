@@ -5,11 +5,11 @@
   const Abc = root.Abc || require('./abc.js'), V = {}, EPS = 1e-4, LO = 55, HI = 88;
   V.MODOS = { bordon: 'Drone', modal: 'Open modal', duo: 'Duet in thirds', contra: 'Countermelody', octava: 'Octava limpia' };
   /* lo que mejor suele ir con cada tipo: [modo, ritmo] */
-  const AUTO = { air: ['contra', 'fuerte'], song: ['contra', 'fuerte'], waltz: ['contra', 'fuerte'], carol: ['duo', 'todo'], reel: ['modal', 'fuerte'], hornpipe: ['modal', 'fuerte'], strathspey: ['modal', 'fuerte'], barndance: ['modal', 'fuerte'], fling: ['modal', 'fuerte'], clog: ['modal', 'fuerte'], jig: ['duo', 'fuerte'], 'slip jig': ['duo', 'fuerte'], slide: ['duo', 'fuerte'], march: ['duo', 'todo'], polka: ['duo', 'todo'], mazurka: ['duo', 'fuerte'] };
-  const RIT = { bordon: 'fuerte', modal: 'fuerte', duo: 'todo', contra: 'fuerte', octava: 'todo' };
+  const AUTO = { air: ['contra', 'strong'], song: ['contra', 'strong'], waltz: ['contra', 'strong'], carol: ['duo', 'todo'], reel: ['modal', 'strong'], hornpipe: ['modal', 'strong'], strathspey: ['modal', 'strong'], barndance: ['modal', 'strong'], fling: ['modal', 'strong'], clog: ['modal', 'strong'], jig: ['duo', 'strong'], 'slip jig': ['duo', 'strong'], slide: ['duo', 'strong'], march: ['duo', 'todo'], polka: ['duo', 'todo'], mazurka: ['duo', 'strong'] };
+  const RIT = { bordon: 'strong', modal: 'strong', duo: 'todo', contra: 'strong', octava: 'todo' };
   V.auto = r => AUTO[r] ? AUTO[r][0] : 'modal';
   /* las preferencias (algunas en blanco) → lo que se usa de verdad con un tipo de tune */
-  V.conf = function (p, r) { p = p || {}; const aut = !p.m || !V.MODOS[p.m], m = aut ? V.auto(r) : p.m; return { m, aut, ri: p.ri || (aut ? (AUTO[r] || ['', 'fuerte'])[1] : RIT[m]), po: p.po === 'alto' ? 'alto' : 'bajo', pa: p.pa || 'siempre' }; };
+  V.conf = function (p, r) { p = p || {}; const aut = !p.m || !V.MODOS[p.m], m = aut ? V.auto(r) : p.m; return { m, aut, ri: p.ri || (aut ? (AUTO[r] || ['', 'strong'])[1] : RIT[m]), po: p.po === 'alto' ? 'alto' : 'bajo', pa: p.pa || 'siempre' }; };
 
   /* ---------- escala y acordes ---------- */
   const escala = key => { const sm = Abc.sigMap(key.sig), o = []; for (let k = 2; k < 9; k++) for (const l of 'CDEFGAB') o.push(12 * k + Abc.NAT[l] + (sm[l] || 0)); return o.sort((a, b) => a - b); };
@@ -61,7 +61,7 @@
     } else if (op.m === 'octava') {
       const D = R.ev.filter(e => !e.rest).map(e => e.d).sort((a, b) => a - b), fino = (D[D.length >> 1] || 1) < 0.75 ? 0.3 : 0.9;
       B.forEach((b, i) => {
-        if (op.ri === 'fuerte') { for (const [a, d] of rejilla(b, Abc.beatLen(b.meter) === 3 ? 'fuerte' : 'todo', 'octava')) { const e = suena(i, a); if (e && e.p !== null) out[i].push({ pos: a, d, p: [e.p] }); } }
+        if (op.ri === 'strong') { for (const [a, d] of rejilla(b, Abc.beatLen(b.meter) === 3 ? 'strong' : 'todo', 'octava')) { const e = suena(i, a); if (e && e.p !== null) out[i].push({ pos: a, d, p: [e.p] }); } }
         else for (let k = 0; k < ev[i].length;) {
           const e = ev[i][k]; let z = k; while (z < ev[i].length && ev[i][z].p !== null && ev[i][z].d < fino) z++;
           /* dos o más notas rápidas seguidas se quedan en la primera, con la duración de todas */
@@ -76,7 +76,7 @@
           const g = grado(E, p), c = acorde(i, x, d), L = O.map(k => E[g + k]).map((q, k) => ({ q, k })).filter(z => z.q >= LO && z.q <= HI && Math.abs(z.q - p) % 12 !== 6);
           if (!L.length) return p; let z = null; if (fuerte) z = L.find(y => entra(c, y.q)) || null; else if (ult !== null) z = L.find(y => y.k === ult) || null; z = z || L[0]; ult = z.k; return z.q;
         };
-        const G = op.ri === 'fuerte' ? rejilla(b, 'fuerte', 'duo').map(([a, d]) => { const e = suena(i, a); return e && { pos: a, d, p: e.p }; }).filter(Boolean) : ev[i];
+        const G = op.ri === 'strong' ? rejilla(b, 'strong', 'duo').map(([a, d]) => { const e = suena(i, a); return e && { pos: a, d, p: e.p }; }).filter(Boolean) : ev[i];
         for (const e of G) { if (e.p === null) { pAnt = null; continue; } const f = Math.abs(e.pos / be - Math.round(e.pos / be)) < EPS || e.d >= be; out[i].push({ pos: e.pos, d: e.d, p: [uno(e.p, e.pos, e.d, f)], tie: e.tie }); } void pAnt;
       });
       /* una ligadura de valor solo vale si la segunda nota es la misma */

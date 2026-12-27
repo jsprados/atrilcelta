@@ -4,7 +4,7 @@
   'use strict';
   const X = {}, NOM = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'B♭', 'B'], esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   X.nombre = p => NOM[((p % 12) + 12) % 12];
-  X.INST = { whistle: 'Whistle in D', fiddle: 'Fiddle', accordion: 'B/C accordion', concertina: 'Concertina C/G', mandolina: 'Mandolin or tenor banjo GDAE', bouzouki: 'Bouzouki GDAD', harp: 'Lever harp' };
+  X.INST = { whistle: 'D whistle', fiddle: 'Fiddle', accordion: 'B/C accordion', concertina: 'Concertina C/G', mandolina: 'Mandolin or tenor banjo GDAE', bouzouki: 'Bouzouki GDAD', harp: 'Irish lever harp' };
   /* x tapado, o abierto, h medio agujero; de arriba abajo */
   const W = { 62: 'xxxxxx', 63: 'xxxxxh', 64: 'xxxxxo', 65: 'xxxxho', 66: 'xxxxoo', 67: 'xxxooo', 68: 'xxhooo', 69: 'xxoooo', 70: 'xhoooo', 71: 'xooooo', 72: 'oxxooo', 73: 'oooooo', 74: 'oxxxxx', 75: 'xxxxxh', 76: 'xxxxxo', 77: 'xxxxho', 78: 'xxxxoo', 79: 'xxxooo', 80: 'xxhooo', 81: 'xxoooo', 82: 'xhoooo', 83: 'xooooo', 84: 'oxxxoo', 85: 'oooooo', 86: 'oxxxxx' };
   /* [empujar, tirar] de cada botón, de grave a agudo */

@@ -3,8 +3,8 @@
 (function (root) {
   'use strict';
   const META = {"harp":{"n":[41,45,49,53,57,61,65,69,73,77,81,85,89,93],"t0":0.3,"step":2.82,"len":2.7,"det":[0.1,-0.3,5.1,-3.3,-3.0,-1.2,0.9,-1.7,-0.7,-4.1,-4.3,5.5,5.6,5.6]},"fiddle":{"n":[55,58,61,64,67,70,73,76,79,82,85,88,91],"t0":0.3,"step":3.22,"len":3.1,"loop":[[1.20902,2.75],[1.26943,2.75],[1.19977,2.75],[1.19098,2.75],[1.23823,2.75],[1.18308,2.75],[1.25429,2.75],[1.16168,2.75],[1.26735,2.75],[1.22816,2.75],[1.2366,2.75],[1.24594,2.75],[1.25066,2.75]],"det":[8.9,6.0,7.5,1.2,-0.5,5.2,7.4,-0.6,-12.2,-14.5,7.5,-5.1,16.5]},"flute":{"n":[58,61,64,67,70,73,76,79,82,85,88,91],"t0":0.3,"step":3.22,"len":3.1,"loop":[[1.17066,2.75],[1.22435,2.75],[1.24866,2.75],[1.16177,2.75],[1.24531,2.75],[1.23778,2.75],[1.15025,2.75],[1.19642,2.75],[1.20776,2.75],[1.26961,2.75],[1.26898,2.75],[1.26961,2.75]],"det":[7.5,8.3,7.2,4.8,-1.5,5.0,3.7,-2.1,1.4,-2.1,-1.3,0.3]},"whistle":{"n":[61,64,67,70,73,76,79,82,85,88,91],"t0":0.3,"step":3.22,"len":3.1,"loop":[[1.26961,2.75],[1.20204,2.75],[1.15025,2.75],[1.23324,2.75],[1.16848,2.75],[1.16177,2.75],[1.26952,2.75],[1.26889,2.75],[1.26907,2.75],[1.15406,2.75],[1.23324,2.75]],"det":[12.4,11.8,11.6,10.2,26.3,14.1,9.7,4.8,0.5,1.8,4.2]},"accordion":{"n":[55,58,61,64,67,70,73,76,79,82,85,88,91],"t0":0.3,"step":3.22,"len":3.1,"loop":[[1.26816,2.75],[1.21002,2.75],[1.18689,2.75],[1.25347,2.75],[1.26771,2.75],[1.15125,2.75],[1.15134,2.75],[1.16993,2.75],[1.26943,2.75],[1.15433,2.75],[1.19705,2.75],[1.22943,2.75],[1.17057,2.75]],"det":[5.2,4.8,-0.1,-1.4,3.1,4.5,1.5,1.0,6.6,5.9,3.8,4.3,5.0]},"banjo":{"n":[50,53,56,59,62,65,68,71,74,77,80,83,86],"t0":0.3,"step":1.82,"len":1.7,"det":[-4.0,2.3,1.5,-0.0,-0.4,-2.3,-2.4,0.3,-1.3,-2.2,-2.9,-3.0,-3.2]},"guitar":{"n":[38,41,44,47,50,53,56,59,62,65,68,71,74,77],"t0":0.3,"step":2.82,"len":2.7,"det":[0.7,0.5,1.7,1.7,-0.1,-0.3,-2.6,-0.8,-0.9,-0.4,-1.0,0.6,0.3,-0.0]},"piano":{"n":[33,37,41,45,49,53,57,61,65,69,73,77,81,85],"t0":0.3,"step":2.82,"len":2.7,"det":[-1.5,-4.1,-7.2,-1.4,-1.1,-0.9,0.8,0.2,1.0,1.1,3.0,8.0,5.6,5.1]}};
-  const INST = { fiddle: 'Fiddle', whistle: 'Whistle (recorder)', flute: 'Flute', accordion: 'Accordion', banjo: 'Banjo', piano: 'Piano', guitar: 'Guitar', harp: 'Harp' };
-  const S = { sonando: false, cola: [], pos: 0, bucle: null, op: { inst: 'fiddle', acomp: 'guitar', vm: 1, va: 0.55, vb: 0, vc: 0, entrada: 1, swing: null, rolls: true, escala: 1, sube: 0, v2: null, vv: 0.8, iv: '', mm: false, m2: false, pm: 0, pv: 0 }, INST };
+  const INST = { fiddle: 'Fiddle', whistle: 'Whistle (recorder)', flute: 'Flute', accordion: 'Accordion', banjo: 'Banjo', piano: 'Piano', guitar: 'Guitar', harp: 'Irish harp' };
+  const S = { sonando: false, cola: [], pos: 0, bucle: null, op: { inst: 'fiddle', acomp: 'guitar', vm: 1, va: 0.55, vb: 0.8, vc: 0.6, mb: true, mc: true, ma: false, nb: 2, entrada: 1, swing: null, rolls: true, escala: 1, sube: 0, v2: null, vv: 0.8, iv: '', mm: false, m2: false, pm: 0, pv: 0 }, INST };
   const oy = new Set(); S.al = f => { oy.add(f); return () => oy.delete(f); };
   const di = (q, x) => { for (const f of [...oy]) f(q, x); };
   let ac = null, sal = null, comp = null, T = null, ancla = 0, posA = 0, previa = null, reloj = 0, iN = 0, iC = 0, iM = 0, iE = 0, iV = 0, vivas = [], raf = 0, cuenta = 0;
@@ -60,17 +60,26 @@
   }
   function clic(t, f) {
     const o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.value = f ? 1760 : 1175; o.connect(g); g.connect(sal);
-    const v = (cuenta && t < ancla ? 0.6 : S.op.vc) * (f ? 0.22 : 0.13); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.045); o.start(t); o.stop(t + 0.05); vivas.push({ src: o, g, fin: t + 0.05 });
+    const v = (cuenta && t < ancla ? 0.6 : S.op.mc ? 0 : S.op.vc) * (f ? 0.22 : 0.13); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.045); o.start(t); o.stop(t + 0.05); vivas.push({ src: o, g, fin: t + 0.05 });
   }
-  /* bodhrán sintetizado: un parche que baja de tono al soltarse, más el roce de la baqueta */
-  let ruido = null;
+  /* bodhrán calculado: los modos de un parche redondo que baja de tono al soltarse, más el roce de la baqueta. Tres versiones de cada golpe para que no suene a máquina */
+  const PIEL = { g: { f: 74, cae: 0.62, tau: 0.03, d: 0.3, r: 0.34, lp: 0.16, m: [[1, 1, 1], [1.59, 0.5, 0.55], [2.14, 0.3, 0.36], [2.65, 0.16, 0.24], [3.6, 0.08, 0.15]] }, a: { f: 156, cae: 0.3, tau: 0.018, d: 0.1, r: 0.5, lp: 0.42, m: [[1, 1, 1], [1.5, 0.6, 0.7], [2.2, 0.4, 0.5], [3.1, 0.2, 0.35]] }, r: { f: 790, cae: 0, tau: 0.01, d: 0.028, r: 0.45, lp: 0.8, m: [[1, 1, 1], [1.72, 0.7, 0.8], [2.61, 0.45, 0.6]] } }, piel = {};
+  function parche(q) {
+    if (piel[q]) return piel[q]; const P = PIEL[q], sr = ac.sampleRate, n = Math.ceil(sr * (P.d * 2.6 + 0.02)); let s = q.charCodeAt(0) * 131;
+    const az = () => (s = (s * 16807) % 2147483647) / 1073741824 - 1;
+    return piel[q] = [0, 1, 2].map(k => { const b = ac.createBuffer(1, n, sr), x = b.getChannelData(0), f = P.f * (1 + (k - 1) * 0.022), F = P.m.map(() => az() * 0.4); let y = 0, mx = 0;
+      for (let i = 0; i < n; i++) { const t = i / sr, c = f * (t + P.cae * P.tau * (1 - Math.exp(-t / P.tau))); let v = 0; P.m.forEach(([h, a, d], j) => { v += a * Math.exp(-t / (P.d * 0.42 * d)) * Math.sin(2 * Math.PI * h * c + F[j]); }); y += P.lp * (az() - y); v = Math.tanh(v * 0.9 + y * P.r * 6 * Math.exp(-t / (q === 'g' ? 0.008 : 0.006))) * Math.min(1, i / 24) * Math.min(1, (n - i) / 400); x[i] = v; mx = Math.max(mx, Math.abs(v)); }
+      for (let i = 0; i < n; i++) x[i] *= 0.92 / mx; return b; });
+  }
+  let turno = 0;
   function golpe(t, q, v) {
-    if (v <= 0) return; if (!ruido) { ruido = ac.createBuffer(1, 4096, ac.sampleRate); const x = ruido.getChannelData(0); let s = 7; for (let i = 0; i < 4096; i++) { s = (s * 16807) % 2147483647; x[i] = s / 1073741824 - 1; } }
-    const g = ac.createGain(), f0 = q === 'g' ? 128 : q === 'a' ? 205 : 420, f1 = q === 'g' ? 74 : q === 'a' ? 150 : 400, d = q === 'g' ? 0.3 : q === 'a' ? 0.13 : 0.05; g.connect(sal);
-    if (q !== 'r') { const o = ac.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + 0.07); o.connect(g); o.start(t); o.stop(t + d + 0.05); vivas.push({ src: o, g, fin: t + d + 0.05 }); }
-    const n = ac.createBufferSource(), h = ac.createGain(), fl = ac.createBiquadFilter(); n.buffer = ruido; fl.type = 'bandpass'; fl.frequency.value = q === 'g' ? 700 : q === 'a' ? 1500 : 2600; fl.Q.value = 0.8; n.connect(fl); fl.connect(h); h.connect(g); h.gain.value = q === 'r' ? 1 : 0.22; n.start(t); n.stop(t + 0.05); vivas.push({ src: n, g, fin: t + 0.05 });
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0008, t + d);
+    if (v <= 0) return; const b = parche(q)[turno++ % 3], src = ac.createBufferSource(), g = ac.createGain(), fl = ac.createBiquadFilter(); src.buffer = b;
+    /* flojo suena más apagado, como en el parche de verdad */
+    fl.type = 'lowpass'; fl.frequency.value = q === 'r' ? 9000 : 700 + 5200 * Math.min(1, v); src.connect(fl); fl.connect(g); g.connect(sal); g.gain.setValueAtTime(v * (q === 'g' ? 0.95 : q === 'a' ? 0.62 : 0.4), t); src.start(t); vivas.push({ src, g, fin: t + b.duration }); src.onended = () => g.disconnect();
   }
+  /* para el metrónomo: un sonido en un instante del reloj de audio */
+  S.enHora = (t, k, v) => { if (/^[gar]$/.test(k)) return golpe(t, k, v); const o = ac.createOscillator(), g = ac.createGain(), m = k[0] === 'm'; o.type = m ? 'sine' : 'square'; o.frequency.value = m ? (k[1] === '1' ? 1320 : k[1] === '2' ? 880 : 660) : k[1] === '1' ? 1760 : k[1] === '2' ? 1175 : 880; o.connect(g); g.connect(sal); const d = m ? 0.09 : 0.045; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * (m ? 0.6 : 0.24), t + 0.002); g.gain.exponentialRampToValueAtTime(0.0008, t + d); o.start(t); o.stop(t + d + 0.01); vivas.push({ src: o, g, fin: t + d }); };
+  S.calla = () => { if (ac) calla(); };
   S.golpe = async (q, v) => { audio(); golpe(ac.currentTime + 0.02, q, v || 0.8); };
   function calla() { for (const v of vivas) { try { v.g.gain.cancelScheduledValues(0); v.g.gain.setTargetAtTime(0, ac.currentTime, 0.012); v.src.stop(ac.currentTime + 0.06); } catch (e) { /* ya parado */ } } vivas = []; }
 
@@ -95,7 +104,7 @@
   /* ---------- línea de tiempo de toda la cola ---------- */
   /* op: { rolls, swing }; sin op, lo elegido en el panel */
   S.compon = function (items, op) {
-    op = op || S.op; const N = [], C = [], K = [], B = [], P = [], V2 = [], seg = []; let t = 0;
+    op = op || S.op; const N = [], C = [], K = [], B = [], P = [], V2 = [], E = [], seg = [], nb = op.nb || S.op.nb; let t = 0;
     items.forEach((it, x) => {
       const R = Abc.parse(it.abc), tl = Abc.timeline(R, { rounds: it.x || 1, sinCoda: x < items.length - 1 }), beat = Abc.beatLen(R.meter), sw = tipoSwing(it, op);
       const w = warp(tl.bars, R, sw, beat, /^2\/4/.test(it.m || R.meter) && /^(reel|hornpipe|clog|strathspey|fling)$/.test(it.r) ? 0.5 : 1); const t0 = t;
@@ -108,11 +117,13 @@
         N.push(q);
       }
       for (const c of tl.chords) { const z = Abc.parseChord(c.t0); if (z && !z.par) C.push({ t: t0 + w(c.t), c: Object.assign({}, z, { r: (z.r + (it.tr || 0) + 120) % 12, b: (z.b + (it.tr || 0) + 120) % 12 }), n: c.t0, x }); }
-      for (const b of tl.bars) {
+      let frase = 0; for (const b of tl.bars) {
         B.push({ t: t0 + b.t, d: b.d, bar: b.bar, v: b.round, x, no: R.bars[b.bar], full: b.full, pick: b.pick });
         const off = b.pick ? b.full - b.d : 0; for (let i = 0; i < b.full; i += b.beat) { const z = i - off; if (z >= -1e-6 && z < b.d - 1e-6) K.push({ t: t0 + b.t + z, f: i === 0 }); }
         const pt = it.pat || patron(it.m || R.meter, it.r); if (Math.abs(b.full - Abc.meterLen(it.m || R.meter)) < 1e-6) for (const [z, q, v] of pt) { const y = z - off; if (y >= -1e-6 && y < b.d - 1e-6) P.push({ t: t0 + w(b.t + y), q, v, x }); }
         else for (let i = 0; i < b.d; i += b.beat) P.push({ t: t0 + b.t + i, q: i ? 'r' : 'b', v: i ? 0.6 : 1, x });
+        /* bodhrán: el compás de la frase que toca, con el mismo balanceo que la melodía */
+        const rit = it.bod ? null : Ritmo.compas(R.bars[b.bar].meter || R.meter, it.r, nb, frase); for (const [z, q, v] of it.bod || Ritmo.golpes(rit.s, rit.k)) { const y = z - off; if (y >= -1e-6 && y < b.d - 1e-6) E.push({ t: t0 + w(b.t + y), q, v, f: it.bod ? 1 : 0 }); } if (!b.pick) frase++;
       }
       /* segunda voz: cada tune de la cola, con lo que le va a su tipo */
       if (op.v2 && op.v2.on && root.Voz2 && !it.pat) { const cf = Voz2.conf(op.v2, it.r); for (const n of Voz2.suena(tl, Voz2.haz(R, cf, cf.pa === 'b' ? Acordes.partes(R).map(q => q.c.map(c => c.i)) : null), cf)) { const a = w(n.t); V2.push({ t: t0 + a, d: w(n.t + n.d) - a, p: n.p + (it.tr || 0), x, v: Math.abs(n.t / beat - Math.round(n.t / beat)) < 1e-4 ? 0.95 : 0.78 }); } }
@@ -128,22 +139,16 @@
       else if (act && act.x === e.p.x) { A.push({ t: e.t, q: act.nuevo && e.p.q !== 'b' && e.p.q !== 'r' ? 'r' : act.nuevo && e.p.q === 'q' ? 'b' : e.p.q, v: act.nuevo ? Math.max(e.p.v, 0.75) : e.p.v, c: act.c, x: act.x }); act.nuevo = false; }
     }
     A.forEach((a, i) => { a.d = (A[i + 1] ? A[i + 1].t : t) - a.t; });
+    /* para el acompañamiento de notas largas: dónde se pulsa y cuánto dura cada acorde */
+    let cam = null; const nomC = c => c.r + '|' + c.b + '|' + c.iv.join(); for (const a of A) { if (cam && a.x === cam.x && nomC(a.c) === nomC(cam.c) && !(a.q === 'b' && a.t - cam.t >= 15.9)) continue; if (cam) cam.dc = a.t - cam.t; a.cam = 1; cam = a; } if (cam) cam.dc = t - cam.t;
     /* bodhrán: un golpe por sitio del patrón de cada tipo, con más peso en el pulso */
-    const E = []; for (const b of B) { const it = items[b.x], off = b.d < b.full - 1e-6 && b.pick ? b.full - b.d : 0; for (const [z, q, v] of it.bod || bodhran(it.m || seg[b.x].R.meter, it.r)) { const y = z - off; if (y >= -1e-6 && y < b.d - 1e-6) E.push({ t: b.t + y, q, v, f: it.bod ? 1 : 0 }); } }
+    E.sort((a, b) => a.t - b.t);
     return { N, C, K, B, A, E, V: V2, seg, len: t };
   };
   /* un bucle que entra a compás, del compás a al z de la línea de tiempo: si al último le falta tiempo se espera, y la anacrusa que no cabe en lo que falta no se repite */
   S.tramo = (a, z) => { const x = S.T.B[a], y = S.T.B[z], f = y.full || y.d, r = y.d % f, q = r < 1e-4 || f - r < 1e-4 || (y.d > f && r < f / 2) ? 0 : f - r, p = x.d < x.full - 1e-4 ? x.d : 0; return p > q + 1e-4 ? [x.t + p, y.t + y.d + q] : [x.t, y.t + y.d + q - p]; };
   S.preparar = function (items) { S.cola = items; T = S.compon(items); S.len = T.len; S.T = T; const c = T.len - (T.seg.length ? T.seg[T.seg.length - 1].coda : 0); S.vuelta = T.B.length ? S.tramo(0, T.B.filter(b => b.t < c - 1e-6).length - 1) : [0, c]; if (S.pos >= T.len) S.pos = 0; di('lista'); };
-  /* [posición en corcheas, sonido, fuerza]: g grave con la mano suelta, a agudo con la mano apretada, r aro */
-  function bodhran(m, tipo) {
-    const L = Abc.meterLen(m) || 8, b = Abc.beatLen(m), o = [];
-    if (tipo === 'air' || tipo === 'song') return o;
-    if (b === 3) { for (let i = 0; i < L; i += 3) o.push([i, 'g', i % 6 ? 0.78 : 1], [i + 1, 'a', 0.34], [i + 2, 'a', 0.5]); return o; }
-    if (L === 6) return [[0, 'g', 0.9], [2, 'a', 0.45], [4, 'a', 0.5]];
-    for (let i = 0; i < L; i++) o.push([i, i % 4 === 0 ? 'g' : 'a', i % 4 === 0 ? (i ? 0.82 : 1) : i % 4 === 2 ? 0.62 : 0.34]); return o;
-  }
-  S.patronBodhran = bodhran;
+  S.balanceo = r => tipoSwing({ r }, {});
   const tipoSwing = (it, op) => op.swing !== null && op.swing !== undefined ? op.swing : it.r === 'hornpipe' || it.r === 'barndance' || it.r === 'fling' || it.r === 'schottische' || it.r === 'clog' ? 0.6 : it.r === 'reel' || it.r === 'polka' ? 0.52 : 0.5;
   /* balanceo: retrasa la segunda corchea de cada pareja; no toca tresillos ni puntillos escritos. u: 0.5 si el reel o el hornpipe está escrito en semicorcheas */
   function warp(bars, R, sw, beat, u) {
@@ -219,13 +224,13 @@
       nota(q, e.p + (n.oct || 0), Math.max(t, now), suelta ? Math.min(d * 1.05, 2.6) : Math.max(0.03, d * 0.96 - 0.01), 0.5 * e.v * n.vv, suelta ? 0.2 : 0.05, via('v2'));
     }
     for (; iC < T.A.length && T.A[iC].t < fin - 1e-6; iC++) {
-      const a = T.A[iC], t = aTiempo(a.t); if (t > h) break; if (t < now - 0.05 || !n.acomp || !n.va) continue;
+      const a = T.A[iC], t = aTiempo(a.t); if (t > h) break; if (t < now - 0.05 || !n.acomp || !n.va || n.ma) continue; if (n.acomp === 'accordion') { if (a.cam) { const V = voces(a.c), z = Math.max(t, now), d = aTiempo(Math.min(a.t + a.dc, fin)) - t; [V.bajo + 12, ...V.v.map(p => p < 55 ? p + 12 : p)].forEach((p, i) => nota('accordion', p, z, d * 0.97, (i ? 0.2 : 0.26) * n.va, 0.09)); } continue; }
       const d = aTiempo(Math.min(a.t + a.d, fin)) - t, V = voces(a.c), G = n.acomp, z = Math.max(t, now), v = a.v * n.va;
       if (a.q === 'b' || a.q === 'q') { nota(G, a.q === 'b' ? V.bajo : V.quinta, z, Math.min(d * 1.7, 1.6), 0.62 * v, 0.14); if (G === 'guitar') V.v.slice(0, 3).forEach((p, i) => nota(G, p, z + 0.012 + i * 0.007, d * 0.9, 0.2 * v, 0.1)); }
       else { const L = a.q === 's' ? V.v.slice().reverse() : V.v; L.forEach((p, i) => nota(G, p, z + i * (G === 'guitar' ? 0.009 : 0.001), Math.min(d * 0.92, 1.4), (G === 'guitar' ? 0.36 : 0.3) * v, 0.09)); }
     }
-    for (; iM < T.K.length && T.K[iM].t < fin - 1e-6; iM++) { const k = T.K[iM], t = aTiempo(k.t); if (t > h) break; if (n.vc > 0 && t > now - 0.02) clic(Math.max(t, now), k.f); }
-    for (; iE < T.E.length && T.E[iE].t < fin - 1e-6; iE++) { const k = T.E[iE], t = aTiempo(k.t); if (t > h) break; const vb = k.f || n.vb; if (vb > 0 && t > now - 0.03) golpe(Math.max(t, now), k.q, k.v * vb); }
+    for (; iM < T.K.length && T.K[iM].t < fin - 1e-6; iM++) { const k = T.K[iM], t = aTiempo(k.t); if (t > h) break; if (!n.mc && n.vc > 0 && t > now - 0.02) clic(Math.max(t, now), k.f); }
+    for (; iE < T.E.length && T.E[iE].t < fin - 1e-6; iE++) { const k = T.E[iE], t = aTiempo(k.t); if (t > h) break; const vb = k.f || (n.mb ? 0 : n.vb); if (vb > 0 && t > now - 0.03) golpe(Math.max(t, now), k.q, k.v * vb); }
     const tf = aTiempo(fin);
     if (tf < h) {
       if (S.bucle) { if (n.sube) { S.op.escala = Math.min(S.op.escala * (1 + n.sube / 100), 1.6); di('tempo'); } const u = { posA, ancla }; situa(S.bucle[0], tf); previa = u; }

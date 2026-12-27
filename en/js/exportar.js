@@ -19,7 +19,7 @@
   }
   /* en la web propia, además, un enlace con el set o la sesión dentro */
   const enl = () => root.Compartir && Compartir.puede() ? [f('enl', 'Link to share', 'Whoever opens it sees the same thing and can save it with their own')] : [], daEnlace = async (s, tipo) => { const u = await Compartir.de(s, tipo); if (u.length > Compartir.LARGO) { UI.aviso('The link is too long. Share the Atril file instead.'); return false; } Compartir.manda(s.n, u); return false; };
-  const F = { enl: ['enl', 'Link', 'enlace'], pdf: ['pdf', 'PDF', 'impresora'], html: ['html', 'Page for a tablet', 'atril'], abc: ['abc', 'ABC', 'baja'], midi: ['midi', 'MIDI', 'nota'], mxl: ['mxl', 'MusicXML', 'baja'], csv: ['csv', 'Spreadsheet', 'rejilla'], txt: ['txt', 'Text for a message', 'copia'], ics: ['ics', 'Calendar event', 'reloj'], json: ['json', 'Atril file', 'libro'], cho: ['cho', 'ChordPro', 'letra'] };
+  const F = { enl: ['enl', 'Link', 'enlace'], pdf: ['pdf', 'PDF', 'impresora'], html: ['html', 'Page for a tablet', 'atril'], abc: ['abc', 'ABC', 'baja'], midi: ['midi', 'MIDI', 'note'], mxl: ['mxl', 'MusicXML', 'baja'], csv: ['csv', 'Spreadsheet', 'rejilla'], txt: ['txt', 'Text for a message', 'copia'], ics: ['ics', 'Calendar event', 'reloj'], json: ['json', 'Atril file', 'libro'], cho: ['cho', 'ChordPro', 'letra'] };
   F.abc2 = ['abc2', 'ABC for two voices', 'baja'];
   const f = (k, x) => fila(F[k][0], F[k][1], x, F[k][2]);
 
