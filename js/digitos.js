@@ -4,7 +4,7 @@
   'use strict';
   const X = {}, NOM = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'B♭', 'B'], esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   X.nombre = p => NOM[((p % 12) + 12) % 12];
-  X.INST = { whistle: 'Whistle en D', fiddle: 'Violín', accordion: 'Acordeón B/C', concertina: 'Concertina C/G', mandolina: 'Mandolina o banjo tenor GDAE', bouzouki: 'Bouzouki GDAD' };
+  X.INST = { whistle: 'Whistle en D', fiddle: 'Violín', accordion: 'Acordeón B/C', concertina: 'Concertina C/G', mandolina: 'Mandolina o banjo tenor GDAE', bouzouki: 'Bouzouki GDAD', harp: 'Arpa de palancas' };
   /* x tapado, o abierto, h medio agujero; de arriba abajo */
   const W = { 62: 'xxxxxx', 63: 'xxxxxh', 64: 'xxxxxo', 65: 'xxxxho', 66: 'xxxxoo', 67: 'xxxooo', 68: 'xxhooo', 69: 'xxoooo', 70: 'xhoooo', 71: 'xooooo', 72: 'oxxooo', 73: 'oooooo', 74: 'oxxxxx', 75: 'xxxxxh', 76: 'xxxxxo', 77: 'xxxxho', 78: 'xxxxoo', 79: 'xxxooo', 80: 'xxhooo', 81: 'xxoooo', 82: 'xhoooo', 83: 'xooooo', 84: 'oxxxoo', 85: 'oooooo', 86: 'oxxxxx' };
   /* [empujar, tirar] de cada botón, de grave a agudo */
@@ -27,26 +27,37 @@
   const CUER = { fiddle: [[55, 'G'], [62, 'D'], [69, 'A'], [76, 'E']], mandolina: [[55, 'G'], [62, 'D'], [69, 'A'], [76, 'E']], bouzouki: [[55, 'G'], [62, 'D'], [69, 'A'], [74, 'D']], estandar: [[40, 'E'], [45, 'A'], [50, 'D'], [55, 'G'], [59, 'B'], [64, 'E']], dropd: [[38, 'D'], [45, 'A'], [50, 'D'], [55, 'G'], [59, 'B'], [64, 'E']], dadgad: [[38, 'D'], [45, 'A'], [50, 'D'], [55, 'G'], [57, 'A'], [62, 'D']] };
   X.CUER = CUER; const DEDO = [0, 1, 1, 2, 2, 3, 3, 4, 4];
   X.cuerda = function (inst, p) { const C = CUER[inst]; let i = C.length - 1; while (i > 0 && C[i][0] > p) i--; return C[i][0] <= p && p - C[i][0] <= 12 ? { c: i, s: p - C[i][0], n: C[i][1] } : null; };
+  /* arpa de palancas de 34 cuerdas, C2 a A6, afinada en C: cada cuerda da su nota natural y, con la palanca subida, medio tono más. C rojas, F azules */
+  const NAT = [0, 2, 4, 5, 7, 9, 11], ARPA = []; for (let p = 36; p <= 93; p++) if (NAT.includes(p % 12)) ARPA.push(p);
+  X.arpa = p => { if (ARPA.includes(p)) return { b: p, pal: false }; return ARPA.includes(p - 1) ? { b: p - 1, pal: true } : null; };
   /* en palabras */
   X.texto = function (inst, p) {
     if (inst === 'whistle') { const w = W[p]; if (!w) return 'fuera del whistle en D'; return w.replace(/h/g, '½') + (p >= 74 ? ', más aire' : ''); }
+    if (inst === 'harp') { const a = X.arpa(p); if (!a) return 'fuera del arpa'; const q = 'cuerda de ' + X.nombre(a.b), col = a.b % 12 === 0 ? ', roja' : a.b % 12 === 5 ? ', azul' : ''; return q + col + (a.pal ? ', palanca subida' : ''); }
     if (inst === 'fiddle') { const q = X.cuerda(inst, p); if (!q || q.s > 8) return q ? 'cuerda de ' + q.n + ', cambia de posición' : 'fuera del violín'; return 'cuerda de ' + q.n + ', ' + (q.s ? 'dedo ' + DEDO[q.s] + (q.s === 1 || q.s === 3 ? ' bajo' : q.s === 6 ? ' alto' : '') : 'al aire'); }
     if (inst === 'accordion' || inst === 'concertina') { const o = X.opciones(inst, p)[0]; if (!o) return 'no está en este instrumento'; return (inst === 'accordion' ? 'fila de ' + o.b.f + ', botón ' + o.b.i : 'mano ' + o.b.m + ', fila ' + o.b.f + ', botón ' + o.b.i) + ', ' + (o.d === 'e' ? 'empujar' : 'tirar'); }
     const q = X.cuerda(inst, p); return q ? 'cuerda de ' + q.n + ', ' + (q.s ? 'traste ' + q.s : 'al aire') : 'fuera del mástil';
   };
-  X.tiene = (inst, p) => inst === 'whistle' ? !!W[p] : inst === 'accordion' || inst === 'concertina' ? !!X.opciones(inst, p).length : (q => !!q && (inst !== 'fiddle' || q.s <= 8))(X.cuerda(inst, p));
+  X.tiene = (inst, p) => inst === 'whistle' ? !!W[p] : inst === 'harp' ? !!X.arpa(p) : inst === 'accordion' || inst === 'concertina' ? !!X.opciones(inst, p).length : (q => !!q && (inst !== 'fiddle' || q.s <= 8))(X.cuerda(inst, p));
 
   const ag = (x, y, r, c) => c === 'x' ? `<circle cx="${x}" cy="${y}" r="${r}" fill="currentColor"/>` : c === 'h' ? `<circle cx="${x}" cy="${y}" r="${r}" class="hu"/><path d="M${x} ${y - r}a${r} ${r} 0 0 0 0 ${2 * r}z" fill="currentColor"/>` : `<circle cx="${x}" cy="${y}" r="${r}" class="hu"/>`;
+  /* cuerdas del arpa: a la izquierda las graves; el punto de arriba es la palanca */
+  function arpa(L, op) {
+    const a = op.p ? X.arpa(op.p) : null, m = op.mini, dx = m ? 13 : 352 / L.length, W2 = m ? 14 + (L.length - 1) * dx : 372, al = m ? 122 : 168, x = i => m ? 7 + i * dx : 10 + (i + 0.5) * dx, y0 = i => 16 + (m ? 0 : i * 1.1), y1 = i => al - 22 - (m ? 0 : i * 2.2);
+    return `<svg viewBox="0 0 ${W2} ${al}" class="dg ar${m ? '' : ' pl'}" ${m ? 'aria-hidden="true"' : `role="img" aria-label="${op.p ? esc(X.texto('harp', op.p)) : 'Cuerdas del arpa'}"`}>${L.map((p, i) => { const on = a && a.b === p, c = p % 12 === 0 ? 'cC' : p % 12 === 5 ? 'cF' : ''; return `<g class="${c}${on ? ' son' : ''}"><path d="M${x(i)} ${y0(i)}V${y1(i)}" class="cda"/>${on && a.pal ? `<path d="M${x(i) - 4.500} ${y0(i) + 3}h9" class="pal"/>` : ''}${on ? `<circle cx="${x(i)}" cy="${(y0(i) + y1(i)) / 2}" r="${m ? 5.500 : 7}" class="pun"/>` : ''}${m && !on ? '' : `<text x="${x(i)}" y="${y1(i) + 14}" class="nb">${X.nombre(p)}</text>`}${m ? '' : `<path d="M${x(i) - dx / 2} 0h${dx}v${al}h${-dx}z" class="zo" data-p="${p}"/>`}</g>`; }).join('')}</svg>`;
+  }
   /* figura pequeña de una nota */
   X.mini = function (inst, p) {
     if (inst === 'whistle') { const w = W[p] || 'oooooo'; return `<svg viewBox="0 0 44 150" class="dg" aria-hidden="true"><path d="M16 4h12v142H16z" class="cu"/>${[...w].map((c, i) => ag(22, 22 + i * 20 + (i > 2 ? 8 : 0), 7.500, c)).join('')}${p >= 74 && p !== 73 ? '<text x="38" y="146" class="mas2">+</text>' : ''}</svg>`; }
     if (inst === 'accordion' || inst === 'concertina') return X.mapa(inst, { p, mini: 1 });
+    if (inst === 'harp') { const a = X.arpa(p); if (!a) return ''; const i = Math.max(0, Math.min(ARPA.length - 7, ARPA.indexOf(a.b) - 3)); return arpa(ARPA.slice(i, i + 7), { p, mini: 1 }); }
     const C = CUER[inst], q = X.cuerda(inst, p), n = 5, tr = inst === 'fiddle' ? 8 : 7, W2 = 20 + (C.length - 1) * 14, y = s => 18 + s * 15; if (!q) return '';
     return `<svg viewBox="0 0 ${W2} ${y(tr) + 8}" class="dg" aria-hidden="true"><path d="M8 18h${W2 - 16}" class="ce"/>${C.map((c, i) => `<path d="M${10 + i * 14} 18V${y(tr)}" class="cd"/>`).join('')}${inst === 'fiddle' ? '' : [...Array(tr)].map((_, i) => `<path d="M8 ${y(i + 1)}h${W2 - 16}" class="tr"/>`).join('')}${q.s ? `<circle cx="${10 + q.c * 14}" cy="${y(q.s) - (inst === 'fiddle' ? 0 : 7.500)}" r="7" fill="currentColor"/><text x="${10 + q.c * 14}" y="${y(q.s) - (inst === 'fiddle' ? 0 : 7.500) + 4}" class="nd">${inst === 'fiddle' ? DEDO[q.s] || '' : q.s}</text>` : `<circle cx="${10 + q.c * 14}" cy="9" r="5" class="hu"/>`}</svg>`; void n;
   };
   /* plano del instrumento; con op.p marca esa nota. Cada parte que suena lleva data-p */
   X.mapa = function (inst, op) {
     op = op || {}; const m = op.mini;
+    if (inst === 'harp') { const a = op.p && X.arpa(op.p), i = a && a.b < 48 ? 0 : a && a.b > 86 ? ARPA.length - 23 : ARPA.indexOf(48); return arpa(ARPA.slice(i, i + 23), op); }
     if (inst === 'accordion' || inst === 'concertina') {
       const L = inst === 'accordion' ? ACO : CON, O = op.p ? X.opciones(inst, op.p) : [], es = (b, d) => O.length && O[0].b === b && O[0].d === d, otra = (b, d) => O.slice(1).some(o => o.b === b && o.d === d), r = 15, an = inst === 'accordion' ? 372 : 380, al = inst === 'accordion' ? 112 : 150;
       const bot = b => { const e = es(b, 'e'), t = es(b, 't'); return `<g class="bt${e ? ' em' : t ? ' ti' : otra(b, 'e') || otra(b, 't') ? ' ot' : ''}"><circle cx="${b.x}" cy="${b.y}" r="${r}" class="hu"/>${m ? '' : `<path d="M${b.x - r} ${b.y}h${2 * r}" class="me"/><text x="${b.x}" y="${b.y - 2.500}" class="nb">${X.nombre(b.e)}</text><text x="${b.x}" y="${b.y + 11}" class="nb">${X.nombre(b.t)}</text><path d="M${b.x - r} ${b.y}a${r} ${r} 0 0 1 ${2 * r} 0z" class="zo" data-p="${b.e}"><title>${X.nombre(b.e)}, empujar</title></path><path d="M${b.x - r} ${b.y}a${r} ${r} 0 0 0 ${2 * r} 0z" class="zo" data-p="${b.t}"><title>${X.nombre(b.t)}, tirar</title></path>`}</g>`; };

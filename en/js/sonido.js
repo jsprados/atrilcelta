@@ -2,12 +2,12 @@
    La posición se lleva en corcheas; el tempo se puede cambiar mientras suena. */
 (function (root) {
   'use strict';
-  const META = {"fiddle":{"n":[55,58,61,64,67,70,73,76,79,82,85,88,91],"t0":0.3,"step":3.22,"len":3.1,"loop":[[1.20902,2.75],[1.26943,2.75],[1.19977,2.75],[1.19098,2.75],[1.23823,2.75],[1.18308,2.75],[1.25429,2.75],[1.16168,2.75],[1.26735,2.75],[1.22816,2.75],[1.2366,2.75],[1.24594,2.75],[1.25066,2.75]],"det":[8.9,6.0,7.5,1.2,-0.5,5.2,7.4,-0.6,-12.2,-14.5,7.5,-5.1,16.5]},"flute":{"n":[58,61,64,67,70,73,76,79,82,85,88,91],"t0":0.3,"step":3.22,"len":3.1,"loop":[[1.17066,2.75],[1.22435,2.75],[1.24866,2.75],[1.16177,2.75],[1.24531,2.75],[1.23778,2.75],[1.15025,2.75],[1.19642,2.75],[1.20776,2.75],[1.26961,2.75],[1.26898,2.75],[1.26961,2.75]],"det":[7.5,8.3,7.2,4.8,-1.5,5.0,3.7,-2.1,1.4,-2.1,-1.3,0.3]},"whistle":{"n":[61,64,67,70,73,76,79,82,85,88,91],"t0":0.3,"step":3.22,"len":3.1,"loop":[[1.26961,2.75],[1.20204,2.75],[1.15025,2.75],[1.23324,2.75],[1.16848,2.75],[1.16177,2.75],[1.26952,2.75],[1.26889,2.75],[1.26907,2.75],[1.15406,2.75],[1.23324,2.75]],"det":[12.4,11.8,11.6,10.2,26.3,14.1,9.7,4.8,0.5,1.8,4.2]},"accordion":{"n":[55,58,61,64,67,70,73,76,79,82,85,88,91],"t0":0.3,"step":3.22,"len":3.1,"loop":[[1.26816,2.75],[1.21002,2.75],[1.18689,2.75],[1.25347,2.75],[1.26771,2.75],[1.15125,2.75],[1.15134,2.75],[1.16993,2.75],[1.26943,2.75],[1.15433,2.75],[1.19705,2.75],[1.22943,2.75],[1.17057,2.75]],"det":[5.2,4.8,-0.1,-1.4,3.1,4.5,1.5,1.0,6.6,5.9,3.8,4.3,5.0]},"banjo":{"n":[50,53,56,59,62,65,68,71,74,77,80,83,86],"t0":0.3,"step":1.82,"len":1.7,"det":[-4.0,2.3,1.5,-0.0,-0.4,-2.3,-2.4,0.3,-1.3,-2.2,-2.9,-3.0,-3.2]},"guitar":{"n":[38,41,44,47,50,53,56,59,62,65,68,71,74,77],"t0":0.3,"step":2.82,"len":2.7,"det":[0.7,0.5,1.7,1.7,-0.1,-0.3,-2.6,-0.8,-0.9,-0.4,-1.0,0.6,0.3,-0.0]},"piano":{"n":[33,37,41,45,49,53,57,61,65,69,73,77,81,85],"t0":0.3,"step":2.82,"len":2.7,"det":[-1.5,-4.1,-7.2,-1.4,-1.1,-0.9,0.8,0.2,1.0,1.1,3.0,8.0,5.6,5.1]}};
-  const INST = { fiddle: 'Fiddle', whistle: 'Whistle (recorder)', flute: 'Flute', accordion: 'Accordion', banjo: 'Banjo', piano: 'Piano', guitar: 'Guitar' };
-  const S = { sonando: false, cola: [], pos: 0, bucle: null, op: { inst: 'fiddle', acomp: 'guitar', vm: 1, va: 0.55, vb: 0, vc: 0, entrada: 1, swing: null, rolls: true, escala: 1, sube: 0 }, INST };
+  const META = {"harp":{"n":[41,45,49,53,57,61,65,69,73,77,81,85,89,93],"t0":0.3,"step":2.82,"len":2.7,"det":[0.1,-0.3,5.1,-3.3,-3.0,-1.2,0.9,-1.7,-0.7,-4.1,-4.3,5.5,5.6,5.6]},"fiddle":{"n":[55,58,61,64,67,70,73,76,79,82,85,88,91],"t0":0.3,"step":3.22,"len":3.1,"loop":[[1.20902,2.75],[1.26943,2.75],[1.19977,2.75],[1.19098,2.75],[1.23823,2.75],[1.18308,2.75],[1.25429,2.75],[1.16168,2.75],[1.26735,2.75],[1.22816,2.75],[1.2366,2.75],[1.24594,2.75],[1.25066,2.75]],"det":[8.9,6.0,7.5,1.2,-0.5,5.2,7.4,-0.6,-12.2,-14.5,7.5,-5.1,16.5]},"flute":{"n":[58,61,64,67,70,73,76,79,82,85,88,91],"t0":0.3,"step":3.22,"len":3.1,"loop":[[1.17066,2.75],[1.22435,2.75],[1.24866,2.75],[1.16177,2.75],[1.24531,2.75],[1.23778,2.75],[1.15025,2.75],[1.19642,2.75],[1.20776,2.75],[1.26961,2.75],[1.26898,2.75],[1.26961,2.75]],"det":[7.5,8.3,7.2,4.8,-1.5,5.0,3.7,-2.1,1.4,-2.1,-1.3,0.3]},"whistle":{"n":[61,64,67,70,73,76,79,82,85,88,91],"t0":0.3,"step":3.22,"len":3.1,"loop":[[1.26961,2.75],[1.20204,2.75],[1.15025,2.75],[1.23324,2.75],[1.16848,2.75],[1.16177,2.75],[1.26952,2.75],[1.26889,2.75],[1.26907,2.75],[1.15406,2.75],[1.23324,2.75]],"det":[12.4,11.8,11.6,10.2,26.3,14.1,9.7,4.8,0.5,1.8,4.2]},"accordion":{"n":[55,58,61,64,67,70,73,76,79,82,85,88,91],"t0":0.3,"step":3.22,"len":3.1,"loop":[[1.26816,2.75],[1.21002,2.75],[1.18689,2.75],[1.25347,2.75],[1.26771,2.75],[1.15125,2.75],[1.15134,2.75],[1.16993,2.75],[1.26943,2.75],[1.15433,2.75],[1.19705,2.75],[1.22943,2.75],[1.17057,2.75]],"det":[5.2,4.8,-0.1,-1.4,3.1,4.5,1.5,1.0,6.6,5.9,3.8,4.3,5.0]},"banjo":{"n":[50,53,56,59,62,65,68,71,74,77,80,83,86],"t0":0.3,"step":1.82,"len":1.7,"det":[-4.0,2.3,1.5,-0.0,-0.4,-2.3,-2.4,0.3,-1.3,-2.2,-2.9,-3.0,-3.2]},"guitar":{"n":[38,41,44,47,50,53,56,59,62,65,68,71,74,77],"t0":0.3,"step":2.82,"len":2.7,"det":[0.7,0.5,1.7,1.7,-0.1,-0.3,-2.6,-0.8,-0.9,-0.4,-1.0,0.6,0.3,-0.0]},"piano":{"n":[33,37,41,45,49,53,57,61,65,69,73,77,81,85],"t0":0.3,"step":2.82,"len":2.7,"det":[-1.5,-4.1,-7.2,-1.4,-1.1,-0.9,0.8,0.2,1.0,1.1,3.0,8.0,5.6,5.1]}};
+  const INST = { fiddle: 'Fiddle', whistle: 'Whistle (recorder)', flute: 'Flute', accordion: 'Accordion', banjo: 'Banjo', piano: 'Piano', guitar: 'Guitar', harp: 'Harp' };
+  const S = { sonando: false, cola: [], pos: 0, bucle: null, op: { inst: 'fiddle', acomp: 'guitar', vm: 1, va: 0.55, vb: 0, vc: 0, entrada: 1, swing: null, rolls: true, escala: 1, sube: 0, v2: null, vv: 0.8, iv: '', mm: false, m2: false, pm: 0, pv: 0 }, INST };
   const oy = new Set(); S.al = f => { oy.add(f); return () => oy.delete(f); };
   const di = (q, x) => { for (const f of [...oy]) f(q, x); };
-  let ac = null, sal = null, comp = null, T = null, ancla = 0, posA = 0, previa = null, reloj = 0, iN = 0, iC = 0, iM = 0, iE = 0, vivas = [], raf = 0, cuenta = 0;
+  let ac = null, sal = null, comp = null, T = null, ancla = 0, posA = 0, previa = null, reloj = 0, iN = 0, iC = 0, iM = 0, iE = 0, iV = 0, vivas = [], raf = 0, cuenta = 0;
   const buf = {}, carga = {};
 
   function audio() {
@@ -34,9 +34,17 @@
       return buf[n];
     })());
   };
-  function nota(n, p, t, d, v, cola) {
+  /* melodía y segunda voz pasan cada una por su canal: silencio y lado cambian al momento, sin cortar lo que suena */
+  const canal = {};
+  function via(k) {
+    if (!canal[k]) { const g = ac.createGain(), p = ac.createStereoPanner ? ac.createStereoPanner() : null; if (p) { g.connect(p); p.connect(sal); } else g.connect(sal); canal[k] = { g, p }; mezcla(); }
+    return canal[k].g;
+  }
+  function mezcla() { if (!ac) return; for (const [k, mudo, lado] of [['mel', S.op.mm, S.op.pm], ['v2', S.op.m2, S.op.pv]]) { const c = canal[k]; if (!c) continue; c.g.gain.setTargetAtTime(mudo ? 0 : 1, ac.currentTime, 0.015); if (c.p) c.p.pan.setTargetAtTime(Math.max(-1, Math.min(1, lado || 0)), ac.currentTime, 0.02); } }
+  S.mezcla = mezcla;
+  function nota(n, p, t, d, v, cola, por) {
     const B = buf[n]; if (!B || v <= 0) return;
-    const g = ac.createGain(); g.connect(sal); const fin = t + d, rel = cola || 0.05; let src;
+    const g = ac.createGain(); g.connect(por || sal); const fin = t + d, rel = cola || 0.05; let src;
     if (B.sint) {
       src = ac.createOscillator(); src.type = 'triangle'; src.frequency.value = 440 * 2 ** ((p - 69) / 12); src.connect(g); src.start(t); v *= 0.35;
     } else {
@@ -87,7 +95,7 @@
   /* ---------- línea de tiempo de toda la cola ---------- */
   /* op: { rolls, swing }; sin op, lo elegido en el panel */
   S.compon = function (items, op) {
-    op = op || S.op; const N = [], C = [], K = [], B = [], P = [], seg = []; let t = 0;
+    op = op || S.op; const N = [], C = [], K = [], B = [], P = [], V2 = [], seg = []; let t = 0;
     items.forEach((it, x) => {
       const R = Abc.parse(it.abc), tl = Abc.timeline(R, { rounds: it.x || 1, sinCoda: x < items.length - 1 }), beat = Abc.beatLen(R.meter), sw = tipoSwing(it, op);
       const w = warp(tl.bars, R, sw, beat, /^2\/4/.test(it.m || R.meter) && /^(reel|hornpipe|clog|strathspey|fling)$/.test(it.r) ? 0.5 : 1); const t0 = t;
@@ -106,9 +114,11 @@
         const pt = it.pat || patron(it.m || R.meter, it.r); if (Math.abs(b.full - Abc.meterLen(it.m || R.meter)) < 1e-6) for (const [z, q, v] of pt) { const y = z - off; if (y >= -1e-6 && y < b.d - 1e-6) P.push({ t: t0 + w(b.t + y), q, v, x }); }
         else for (let i = 0; i < b.d; i += b.beat) P.push({ t: t0 + b.t + i, q: i ? 'r' : 'b', v: i ? 0.6 : 1, x });
       }
+      /* segunda voz: cada tune de la cola, con lo que le va a su tipo */
+      if (op.v2 && op.v2.on && root.Voz2 && !it.pat) { const cf = Voz2.conf(op.v2, it.r); for (const n of Voz2.suena(tl, Voz2.haz(R, cf, cf.pa === 'b' ? Acordes.partes(R).map(q => q.c.map(c => c.i)) : null), cf)) { const a = w(n.t); V2.push({ t: t0 + a, d: w(n.t + n.d) - a, p: n.p + (it.tr || 0), x, v: Math.abs(n.t / beat - Math.round(n.t / beat)) < 1e-4 ? 0.95 : 0.78 }); } }
       t += tl.len; seg.push({ t: t0, fin: t, beat, bpm: it.bpm, R, len: (tl.len - tl.coda) / (it.x || 1), coda: tl.coda });
     });
-    N.sort((a, b) => a.t - b.t);
+    N.sort((a, b) => a.t - b.t); V2.sort((a, b) => a.t - b.t);
     /* golpes de acompañamiento con el acorde vigente; los cambios que caen fuera del patrón suenan en su sitio */
     const A = []; let ci = -1, act = null;
     const ev = [...P.map(p => ({ t: p.t, p })), ...C.map(c => ({ t: c.t, c }))].sort((a, b) => a.t - b.t || (a.c ? -1 : 1));
@@ -120,7 +130,7 @@
     A.forEach((a, i) => { a.d = (A[i + 1] ? A[i + 1].t : t) - a.t; });
     /* bodhrán: un golpe por sitio del patrón de cada tipo, con más peso en el pulso */
     const E = []; for (const b of B) { const it = items[b.x], off = b.d < b.full - 1e-6 && b.pick ? b.full - b.d : 0; for (const [z, q, v] of it.bod || bodhran(it.m || seg[b.x].R.meter, it.r)) { const y = z - off; if (y >= -1e-6 && y < b.d - 1e-6) E.push({ t: b.t + y, q, v, f: it.bod ? 1 : 0 }); } }
-    return { N, C, K, B, A, E, seg, len: t };
+    return { N, C, K, B, A, E, V: V2, seg, len: t };
   };
   /* un bucle que entra a compás, del compás a al z de la línea de tiempo: si al último le falta tiempo se espera, y la anacrusa que no cabe en lo que falta no se repite */
   S.tramo = (a, z) => { const x = S.T.B[a], y = S.T.B[z], f = y.full || y.d, r = y.d % f, q = r < 1e-4 || f - r < 1e-4 || (y.d > f && r < f / 2) ? 0 : f - r, p = x.d < x.full - 1e-4 ? x.d : 0; return p > q + 1e-4 ? [x.t + p, y.t + y.d + q] : [x.t, y.t + y.d + q - p]; };
@@ -174,10 +184,10 @@
     for (; ;) { const s = T.seg[i], k = 60 / (s.bpm * S.op.escala * s.beat), f = (s.fin - p) * k; if (r <= f || i === T.seg.length - 1) return Math.min(p + r / k, S.bucle ? S.bucle[1] : T.len); r -= f; p = s.fin; i++; }
   };
   const busca = (L, p) => { let a = 0, b = L.length; while (a < b) { const m = (a + b) >> 1; if (L[m].t < p - 1e-6) a = m + 1; else b = m; } return a; };
-  function situa(p, t) { posA = p; ancla = t; iN = busca(T.N, p); iC = busca(T.A, p); iM = busca(T.K, p); iE = busca(T.E, p); }
+  function situa(p, t) { posA = p; ancla = t; iN = busca(T.N, p); iC = busca(T.A, p); iM = busca(T.K, p); iE = busca(T.E, p); iV = busca(T.V, p); }
   S.play = async function (p) {
     if (!T || !T.seg.length || S.cargando) return; audio(); S.cargando = true; di('estado');
-    await Promise.all([S.instrumento(S.op.inst), S.op.acomp && T.A.length ? S.instrumento(S.op.acomp) : null]); S.cargando = false;
+    await Promise.all([S.instrumento(S.op.inst), T.V.length ? S.instrumento(S.op.iv || S.op.inst) : null, S.op.acomp && T.A.length ? S.instrumento(S.op.acomp) : null]); S.cargando = false;
     if (p !== undefined) S.pos = p; if (S.bucle && (S.pos < S.bucle[0] - 1e-6 || S.pos >= S.bucle[1] - 1e-6)) S.pos = S.bucle[0]; if (S.pos >= T.len - 1e-6) S.pos = 0;
     let t = ac.currentTime + 0.12; cuenta = 0;
     if (S.op.entrada) {
@@ -193,15 +203,20 @@
   /* cambia el tempo sin cortar: vuelve a anclar la posición actual */
   S.tempo = function (e) { const p = S.sonando ? S.ahora() : 0, antes = S.sonando && ac.currentTime < ancla; if (S.sonando && !antes) { S.op.escala = e; previa = null; posA = p; ancla = ac.currentTime - 0.01; } else S.op.escala = e; di('tempo'); };
   const horizonte = () => ac.currentTime + (document.hidden ? 3 : 0.16); /* en segundo plano el reloj del navegador va a saltos de un segundo */
-  S.ponBucle = function (b) { S.bucle = b; if (b && S.sonando) { const p = S.ahora(); if (p < b[0] || p > b[1]) S.ir(b[0]); else { iN = busca(T.N, p + 0.01); } } else if (b) { S.pos = b[0]; di('pos', S.pos); } di('estado'); };
+  S.ponBucle = function (b) { S.bucle = b; if (b && S.sonando) { const p = S.ahora(); if (p < b[0] || p > b[1]) S.ir(b[0]); else { iN = busca(T.N, p + 0.01); iV = busca(T.V, p + 0.01); } } else if (b) { S.pos = b[0]; di('pos', S.pos); } di('estado'); };
 
+  const PULSA = new Set(['banjo', 'piano', 'guitar', 'harp']);
   function tic() {
     if (!S.sonando) return; const h = horizonte(), fin = S.bucle ? S.bucle[1] : T.len, now = ac.currentTime;
     const n = S.op;
     for (; iN < T.N.length && T.N[iN].t < fin - 1e-6; iN++) {
       const e = T.N[iN], t = aTiempo(e.t); if (t > h) break; if (t < now - 0.05) continue;
-      const d = aTiempo(Math.min(e.t + e.d, fin)) - t, suelta = n.inst === 'banjo' || n.inst === 'piano' || n.inst === 'guitar';
-      nota(n.inst, e.p + (n.oct || 0), Math.max(t, now), suelta ? Math.min(d * 1.02, 2.2) : Math.max(0.03, d * 0.93 - 0.012), 0.62 * e.v * n.vm * (e.top === false ? 0.75 : 1), suelta ? 0.12 : 0.035);
+      const d = aTiempo(Math.min(e.t + e.d, fin)) - t, suelta = PULSA.has(n.inst);
+      nota(n.inst, e.p + (n.oct || 0), Math.max(t, now), suelta ? Math.min(d * 1.02, 2.2) : Math.max(0.03, d * 0.93 - 0.012), 0.62 * e.v * n.vm * (e.top === false ? 0.75 : 1), suelta ? 0.12 : 0.035, via('mel'));
+    }
+    for (; iV < T.V.length && T.V[iV].t < fin - 1e-6; iV++) {
+      const e = T.V[iV], t = aTiempo(e.t); if (t > h) break; if (t < now - 0.05) continue; const q = n.iv && buf[n.iv] ? n.iv : n.inst, d = aTiempo(Math.min(e.t + e.d, fin)) - t, suelta = PULSA.has(q);
+      nota(q, e.p + (n.oct || 0), Math.max(t, now), suelta ? Math.min(d * 1.05, 2.6) : Math.max(0.03, d * 0.96 - 0.01), 0.5 * e.v * n.vv, suelta ? 0.2 : 0.05, via('v2'));
     }
     for (; iC < T.A.length && T.A[iC].t < fin - 1e-6; iC++) {
       const a = T.A[iC], t = aTiempo(a.t); if (t > h) break; if (t < now - 0.05 || !n.acomp || !n.va) continue;

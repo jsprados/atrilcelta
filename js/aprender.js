@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   const { $, $$, esc, ic, boton, icono, aviso } = UI, D = Datos, G = Guardar, S = Sonido, P = Partitura, X = Digitos, A = App.acciones, C = {}; let T = null, pend = null, act = null; /* act: ejercicio que suena */
-  const NIV = ['Primeros pasos', 'Soltura', 'Estilo', 'Con otros'], ICO = { base: 'libro', whistle: 'whistle', fiddle: 'violin', guitar: 'guitarra', bouzouki: 'bouzouki', accordion: 'fuelle', bodhran: 'tambor', concertina: 'hexa' };
+  const NIV = ['Primeros pasos', 'Soltura', 'Estilo', 'Con otros'], ICO = { base: 'libro', whistle: 'whistle', fiddle: 'violin', guitar: 'guitarra', bouzouki: 'bouzouki', accordion: 'fuelle', bodhran: 'tambor', concertina: 'hexa', harp: 'arpa' };
   C.cargar = () => T ? Promise.resolve(T) : pend || (pend = Promise.all([fetch(Primero.ver('data/curso.json')).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }), Enlaces.cargar().catch(() => null)]).then(([j]) => T = j).catch(e => { pend = null; throw e; }));
   const inst = id => T.find(i => i.id === id), hechas = id => ((G.prefs.curso || {})[id] || []), cuenta = i => hechas(i.id).filter(n => n < i.lec.length).length;
 
@@ -76,7 +76,7 @@ ${recursos(i)}
   const mando = q => `<div class="fila-b man"><button type="button" class="b p" data-a="ejtoca" data-q="${q}">${ic('play')}<span>Escuchar</span></button><button type="button" class="b mini" data-a="ejvel" data-q="${q}" data-v="-1" aria-label="Más lento">${ic('menos')}</button><output class="vel"></output><button type="button" class="b mini" data-a="ejvel" data-q="${q}" data-v="1" aria-label="Más rápido">${ic('mas')}</button></div>`;
   const caja = q => $(`.ejer[data-q="${q}"]`), pinV = e => { const o = $('.vel', caja(e.q)); if (o) o.textContent = e.bpm; };
   /* 24 notas como mucho: una o dos octavas según lo que dé el instrumento */
-  const RANGO = { whistle: [62, 83], fiddle: [55, 83], accordion: [60, 83], concertina: [60, 83], bouzouki: [55, 81], '': [60, 81] };
+  const RANGO = { whistle: [62, 83], fiddle: [55, 83], accordion: [60, 83], concertina: [60, 83], harp: [60, 86], bouzouki: [55, 81], '': [60, 81] };
   function abcEscala(k, r) {
     const K = Abc.parseKey(k), sm = Abc.sigMap(K.sig), L = 'CDEFGAB'; let li = L.indexOf(K.tonic[0]), oc = 3; const pi = (l, o) => 12 * (o + 1) + Abc.NAT[l] + (sm[l] || 0), txt = (l, o) => o >= 5 ? l.toLowerCase() + "'".repeat(o - 5) : l + ','.repeat(4 - o);
     while (pi(L[li], oc) < r[0]) oc++; const N = [], t0 = pi(L[li], oc), oct = t0 + 24 <= r[1] ? 2 : 1; for (let j = 0; j <= 7 * oct; j++) { const q = li + j; N.push(txt(L[q % 7], oc + Math.floor(q / 7))); }
@@ -133,7 +133,7 @@ ${recursos(i)}
   Object.assign(A, {
     ejtoca: b => { const e = EJ.get(b.dataset.q); if (S.sonando && S.cola[0] && S.cola[0].id === 'lec-' + e.q) return S.pausa(); if (act && act !== e && act.V) { act.V.el.textContent = ''; act.V = null; } act = e; App.tocaCola(cola(e), location.hash.slice(1)); if (C.inst && $('.vivo', caja(e.q))) vivo(e, null); },
     ejvel: b => { const e = EJ.get(b.dataset.q), s = S.sonando && S.cola[0] && S.cola[0].id === 'lec-' + e.q; e.bpm = Math.max(30, Math.min(260, e.bpm + b.dataset.v * 6)); pinV(e); if (s) S.tempo(e.bpm / S.cola[0].bpm); },
-    ejesc: b => { const e = EJ.get(b.dataset.q); e.sel = +b.dataset.v; S.pausa(); prepara(e, C.inst); }, suena: b => S.nota(b.dataset.s || { accordion: 'accordion', concertina: 'accordion', whistle: 'whistle', fiddle: 'fiddle', bouzouki: 'guitar' }[C.inst] || S.op.inst, +b.dataset.p, 1.4, 0.7),
+    ejesc: b => { const e = EJ.get(b.dataset.q); e.sel = +b.dataset.v; S.pausa(); prepara(e, C.inst); }, suena: b => S.nota(b.dataset.s || { accordion: 'accordion', concertina: 'accordion', whistle: 'whistle', fiddle: 'fiddle', bouzouki: 'guitar', harp: 'harp' }[C.inst] || S.op.inst, +b.dataset.p, 1.4, 0.7),
     bodc: b => { const e = EJ.get(b.dataset.q), j = +b.dataset.v, s = S.sonando && act === e; const i = CIC.indexOf(e.p[j] === 't' ? '-' : e.p[j]); e.p[j] = CIC[(i + 1) % CIC.length]; celdas(e); const n = e.p[j]; if (n !== '-') S.golpe(n.toLowerCase(), n === 'g' || n === 'a' ? 0.45 : 0.9); if (s) { const p = S.ahora(), z = S.op.escala, en = S.op.entrada; S.pausa(); S.preparar(cola(e)); S.op.escala = z; S.op.entrada = 0; S.play(p % S.len); S.op.entrada = en; } },
     resp: b => { const f = b.closest('.quiz'), ok = +f.dataset.ok; for (const x of $$('[data-a=resp]', f)) { x.disabled = true; x.classList.toggle('bien', +x.dataset.v === ok); x.classList.toggle('malo', x === b && +b.dataset.v !== ok); } const p = $('p', f); p.hidden = false; p.textContent = (+b.dataset.v === ok ? 'Eso es. ' : 'No. ') + p.textContent; },
     jug: b => { const e = EJ.get(b.dataset.q), J = e.J, bien = +b.dataset.v === J.ok, c = caja(e.q); J.tot++; if (bien) { J.bien++; J.racha++; } else J.racha = 0; for (const x of $$('[data-a=jug]', c)) { x.disabled = true; x.classList.toggle('bien', +x.dataset.v === J.ok); x.classList.toggle('malo', x === b && !bien); } $('.jres', c).innerHTML = `<p>${bien ? 'Bien.' : 'Era la marcada.'}${J.o ? ` Sonaba <a href="#t-${J.o.id}">${esc(J.o.t)}</a>.` : J.p ? ' ' + esc(X.nombre(J.p) + ': ' + X.texto(C.inst, J.p)) + '.' : ''}</p><button type="button" class="b" data-a="jugotra" data-q="${e.q}">Otra</button>`; if (J.p) A.suena({ dataset: { p: J.p } }); },

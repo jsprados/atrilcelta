@@ -48,13 +48,23 @@
   const suenan = o => { const F = new Set(); return (o.mel || []).map(i => D.id.get(i)).filter(v => v && v.abc && !F.has(D.familia(v)) && F.add(D.familia(v))); };
   /* otras canciones que se cantan con la misma melodía */
   const otras = o => [...new Set([D.familia(o), ...(o.mel || []).filter(i => D.id.has(i)).map(i => D.familia(D.id.get(i)))].flatMap(f => [...(D.letra.get(f) || []), ...(D.fam.get(f) || [])]))].map(i => D.id.get(i)).filter(v => v && v.b === 'ca' && v.id !== o.id);
+  /* ---------- qué se ve de una canción: partitura, letra y acordes, juntos o por separado ---------- */
+  /* pref().vc guarda las letras p, l y a de lo elegido. Si una canción no tiene algo, se enseña lo que haya */
+  C.ve = function (o) { const L = C.letraDe(o), ha = { p: !!o.abc, l: !!L, a: D.conAc(o, L) }, q = pref().vc || 'pla', v = { p: ha.p && q.includes('p'), l: ha.l && q.includes('l'), a: ha.a && q.includes('a') }; if (!v.p && !v.l && !v.a) { v.l = ha.l; v.p = ha.p && !ha.l; } return Object.assign(v, { ha }); };
+  C.pon = function (q) { G.prefs.vc = [...new Set((pref().vc || 'pla') + q)].join(''); App.mudo = true; G.guardaPrefs(); App.mudo = false; };
+  C.tabCancion = function (c) {
+    const o = App.o, v = C.ve(o), T = [['p', 'Score'], ['l', 'Lyrics'], ['a', 'Chords']].filter(([k]) => v.ha[k]);
+    c.innerHTML = `${T.length > 1 ? `<div class="barra fila-b ver" role="group" aria-label="What to show of the song"><span>Show</span>${T.map(([k, t]) => `<button type="button" class="b mini" data-a="vecan" data-v="${k}" aria-pressed="${v[k]}">${t}</button>`).join('')}</div>` : ''}${v.p ? '<div id="cpar"></div>' : ''}${v.l ? '<div id="clet"></div>' : ''}${v.a && !v.p && !v.l ? '<div id="crej"></div>' : ''}`;
+    if (v.p) App.tabPartitura($('#cpar')); if (v.l) C.tabLetra($('#clet'));
+    const r = $('#crej'); if (r) { const t = App.abcActual(), R = t && Abc.parse(t); r.innerHTML = R && R.bars.some(b => b.chords.length) ? App.rejilla(Acordes.partes(R), pref().latino, true) + `<p class="nota">${esc(D.deAcordes(o))}</p>` : `<div class="letra con" lang="${o.lg || 'en'}">${C.html(C.letraDe(o), true, App.tr, 0, o.k)}</div>`; if (R) App.vistas.push({ id: o.id, rej: r, pane: $('#ficha') }); }
+  };
   C.tabLetra = function (c) {
-    const o = App.o, E = C.letraDe(o), hay = E.some(e => e.some(p => p.slice(1).some(l => /\[/.test(l)))), ac = hay && pref().sinac !== true, mia = !o.le, M = suenan(o),
-      LA = mia || !hay ? [] : o.mu.filter(x => !/^(SITM|MOF)$/.test(x[0])), dac = LA.length ? 'Chords based on ' + LA.map(x => '[' + esc(D.citaLib(x)) + ']').join(' and ') + ', simplified, and carried over to the other verses' : 'Chords added here';
-    c.innerHTML = `<div class="barra fila-b">${hay ? tonos : ''}<div class="grupo" role="group" aria-label="Lyrics size">${icono('zletra', 'chica', 'Smaller text', 'data-v="-1"')}${icono('zletra', 'grande', 'Larger text', 'data-v="1"')}</div>${hay ? `<button type="button" class="b mini" data-a="acletra" aria-pressed="${ac}">Chords</button>` : ''}${boton('copialetra', 'copia', '<span class="largo">Copy</span>', { c: 'mini', d: 'aria-label="Copy the lyrics" title="Copy the lyrics"' })}${boton('descarga', 'baja', '<span class="largo">Download</span>', { c: 'mini', d: 'aria-label="Download or print" title="Download or print"' })}<button type="button" class="b mini" data-a="sube" aria-pressed="false" title="The lyrics scroll on their own while you play">Auto-scroll</button></div>
+    const o = App.o, E = C.letraDe(o), ve = C.ve(o), jun = ve.p, hay = E.some(e => e.some(p => p.slice(1).some(l => /\[/.test(l)))), ac = hay && ve.a, mia = !o.le, M = suenan(o),
+      LA = mia || !hay ? [] : o.mu.filter(x => !/^(SITM|MOF|JOA|JOF)$/.test(x[0])), dac = LA.length ? 'Chords based on ' + LA.map(x => '[' + esc(D.citaLib(x)) + ']').join(' and ') + ', simplified, and carried over to the other verses' : 'Chords added here';
+    c.innerHTML = `<div class="barra fila-b">${hay && !jun ? tonos : ''}<div class="grupo" role="group" aria-label="Lyrics size">${icono('zletra', 'chica', 'Smaller text', 'data-v="-1"')}${icono('zletra', 'grande', 'Larger text', 'data-v="1"')}</div>${boton('copialetra', 'copia', '<span class="largo">Copy</span>', { c: 'mini', d: 'aria-label="Copy the lyrics" title="Copy the lyrics"' })}${jun ? '' : boton('descarga', 'baja', '<span class="largo">Download</span>', { c: 'mini', d: 'aria-label="Download or print" title="Download or print"' })}<button type="button" class="b mini" data-a="sube" aria-pressed="false" title="The lyrics scroll on their own while you play">Auto-scroll</button></div>
 <div class="letra${ac ? ' con' : ''}" lang="${o.lg || 'en'}" style="font-size:${Math.round(18 * (pref().zl || 1) * 10) / 10}px">${C.html(E, ac, App.tr, 0, o.k)}</div>
 <p class="nota">${mia ? 'Lyrics you pasted yourself. Only you can see them.' : !hay ? `Words in the public domain, copied from [${esc(D.citaLib(o.mu[0]))}]. The book gives them without music and without chords.${M.length ? ' The melody is in the library, with its score: ' + M.map(v => `<a href="#t-${v.id}">${esc(v.t)}</a>`).join(' and ') + '.' : ''}` : o.dl ? `Words in the public domain, copied from [${esc(D.citaLib(o.dl))}]. ${dac} [Suggestion].` : `Public domain lyrics. ${dac} [Suggestion].`} ${!mia && hay && !o.sy ? 'The score is not copied because it is not clear who owns the melody.' : ''}</p>${o.sy && o.rg ? `<p class="nota">The melody goes from <b>${nota(o.rg[0] + App.tr)}</b> to <b>${nota(o.rg[1] + App.tr)}</b>${App.tr ? ' in the key you have chosen' : ''}. C4 is middle C: if it is too high or too low for you, change the key above.</p>` : ''}`;
-    const t = $('#otr'); if (t) t.textContent = App.tr ? (App.tr > 0 ? '+' : '−') + Math.abs(App.tr) : 'Key'; paraSubir(); columnas();
+    const t = jun ? null : $('#otr'); if (t) t.textContent = App.tr ? (App.tr > 0 ? '+' : '−') + Math.abs(App.tr) : 'Key'; paraSubir(); columnas();
   };
 
   /* en pantallas anchas, una letra larga va en dos columnas para verla entera */
@@ -107,9 +117,13 @@ ${o.le ? '' : `<h3>My lyrics</h3><p class="nota">Paste the lyrics with the chord
     cancon: b => { C.con = b.dataset.v; chips(); pinta(); }, cantodas: () => { C.con = ''; chips(); pinta(); },
     cantema: b => { C.tema = C.tema === b.dataset.v ? '' : b.dataset.v; chips(); pinta(); $('#lista').scrollTop = 0; },
     zletra: b => { G.prefs.zl = Math.max(0.7, Math.min(2.4, Math.round(((pref().zl || 1) + b.dataset.v * 0.1) * 100) / 100)); App.mudo = true; G.guardaPrefs(); App.mudo = false; const l = $('.letra'); if (l) l.style.fontSize = Math.round(18 * G.prefs.zl * 10) / 10 + 'px'; columnas(); },
-    acletra: b => { G.prefs.sinac = pref().sinac !== true; App.mudo = true; G.guardaPrefs(); App.mudo = false; C.tabLetra($('#tabc')); void b; },
-    copialetra: () => UI.copia(C.texto(App.o, App.tr, pref().sinac !== true)),
-    guardaletra: () => { const v = $('#miletra').value.trim(); G.marca('letra', D.familia(App.o), v); aviso(v ? 'Lyrics saved.' : 'Lyrics deleted.'); if (v) { App.tabC = 'letra'; App.tab = 'letra'; } App.ver(App.o.id); C.refresca(); },
+    vecan: b => {
+      const v = C.ve(App.o), k = b.dataset.v, q = new Set(pref().vc || 'pla'); for (const x of 'pla') if (v.ha[x]) v[x] ? q.add(x) : q.delete(x); q.has(k) ? q.delete(k) : q.add(k);
+      if (![...'pla'].some(x => v.ha[x] && q.has(x))) return aviso('Leave at least one thing showing.');
+      G.prefs.vc = [...'pla'].filter(x => q.has(x)).join(''); App.mudo = true; G.guardaPrefs(); App.mudo = false; App.pintaTab(); const n = $(`[data-a=vecan][data-v="${k}"]`); if (n) n.focus();
+    },
+    copialetra: () => UI.copia(C.texto(App.o, App.tr, C.ve(App.o).a)),
+    guardaletra: () => { const v = $('#miletra').value.trim(); G.marca('letra', D.familia(App.o), v); aviso(v ? 'Lyrics saved.' : 'Lyrics deleted.'); if (v) { App.tabC = 'cancion'; App.tab = 'cancion'; } App.ver(App.o.id); C.refresca(); },
     sube: b => {
       if (rel) return paraSubir(); const Z = $('#ficha'); y0 = Z.scrollTop; b.setAttribute('aria-pressed', 'true'); let t = performance.now(); const o = App.o, v = Math.max(6, Math.min(40, Z.scrollHeight / Math.max(90, (o.q ? D.vuelta(o, App.bpmDe(o)) * o.le.length : 200)))); /* píxeles por segundo: lo que dura cantarla entera */
       const paso = n => { if (!b.isConnected) { rel = 0; return; } const d = Math.min(0.2, (n - t) / 1000); t = n; if (Math.abs(Z.scrollTop - y0) > 40) y0 = Z.scrollTop; y0 += v * d; Z.scrollTop = y0; if (y0 >= Z.scrollHeight - Z.clientHeight) return paraSubir(); rel = requestAnimationFrame(paso); }; rel = requestAnimationFrame(paso);

@@ -28,11 +28,13 @@
     if (o.acordes === false) t = Abc.stripChords(t);
     const w = W / z; t = o.fijo ? t : Abc.reflow(t, { width: w, chords: o.acordes !== false, sy: o.sy });
     if (o.sy) t = Abc.words(t, o.sy); if (o.letras) t = conLetras(t);
+    /* segunda voz: el mismo ABC con otro pentagrama; lo añadido va delante y detrás, así que las posiciones solo se corren */
+    const Z2 = o.v2 && root.Voz2 ? Voz2.junta(t, Abc.parse(t), o.v2.op, o.v2.partes) : null, off = Z2 ? Z2.off : 0;
     el.textContent = '';
     const caja = document.createElement('div'); el.append(caja);
-    const V = ABCJS.renderAbc(caja, P.entra(t), {
+    const V = ABCJS.renderAbc(caja, P.entra(Z2 ? Z2.txt : t), {
       staffwidth: W - 3 * z, scale: z, add_classes: true, foregroundColor: 'currentColor', selectionColor: 'currentColor', paddingleft: 1, paddingright: 2, paddingtop: 2, paddingbottom: o.pie || 6, ...(o.sy ? { minPadding: 5 } : {}),
-      clickListener: o.toca ? (e, n, c) => { const k = e && e.startChar >= 0 ? evento(e.startChar, e.endChar) : -1; if (k >= 0) o.toca(k, e.startChar); } : undefined, selectTypes: o.toca ? ['note', 'gracenotes'] : [],
+      clickListener: o.toca ? (e, n, c) => { const k = e && e.startChar >= off ? evento(e.startChar - off, e.endChar - off) : -1; if (k >= 0) o.toca(k, e.startChar); } : undefined, selectTypes: o.toca ? ['note', 'gracenotes'] : [],
       format: { gchordfont: 'Helvetica ' + (o.fuente || 15) + ' bold', vocalfont: 'Helvetica ' + (o.sy ? 11 : 12), partsfont: 'Helvetica 14 bold', annotationfont: 'Helvetica 12', repeatfont: 'Helvetica 12', wordsfont: 'Helvetica 12', stretchlast: 0.55 }
     })[0];
     /* por dentro el dibujo mide wi x hi; en la página, z veces eso. abcjs apunta el tamaño ya agrandado si z pasa de 1, y sin encoger si no llega */
@@ -41,8 +43,9 @@
     const R = Abc.parse(t); Abc.check(R); const els = new Array(R.ev.length), arr = R.ev.map((e, i) => [e.c0, e.c1, i]);
     function evento(a, b) { for (const [x, y, i] of arr) if (x < b && y > a) return i; return -1; }
     const lin = new Array(R.ev.length);
-    (V ? V.lines : []).forEach((l, li) => { for (const s of l.staff || []) for (const v of s.voices || []) for (const e of v) if (e.el_type === 'note' && e.abselem) { const k = evento(e.startChar, e.endChar); if (k >= 0 && !els[k]) { els[k] = e.abselem.elemset || []; lin[k] = li; } } });
-    const H = { R, V, els, lin, txt: t, el, act: -1, w: V && V.warnings || [] };
+    (V ? V.lines : []).forEach((l, li) => { for (const s of l.staff || []) for (const v of s.voices || []) for (const e of v) if (e.el_type === 'note' && e.abselem) { const k = evento(e.startChar - off, e.endChar - off); if (k >= 0 && !els[k]) { els[k] = e.abselem.elemset || []; lin[k] = li; } } });
+    if (Z2) caja.classList.add('dosv');
+    const H = { R, V, els, v2: Z2 && Z2.res, lin, txt: t, el, act: -1, w: V && V.warnings || [] };
     H.marca = k => { if (k === H.act) return; if (H.act >= 0) for (const g of els[H.act] || []) g.classList.remove('suena'); H.act = k; if (k >= 0) for (const g of els[k] || []) g.classList.add('suena'); };
     H.caja = k => { const g = (els[k] || [])[0]; return g ? g.getBoundingClientRect() : null; };
     H.pinta = (ks, cls) => { for (const g of el.querySelectorAll('.' + cls)) g.classList.remove(cls); for (const k of ks) for (const g of els[k] || []) g.classList.add(cls); };

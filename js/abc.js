@@ -516,13 +516,18 @@
   }
 
   /* pone, cambia o quita el acorde que va delante de la nota número k */
+  function delante(src, at, body) {
+    /* delante de adornos, ligaduras y grupos que pertenecen a la nota */
+    for (; ;) { const p = src[at - 1]; if (p === '}') { at = src.lastIndexOf('{', at - 1); continue; } if (p && /[~.uvTMHLPSOR]/.test(p) && at - 1 > body - 1) { at--; continue; } if (p === '!') { const j = src.lastIndexOf('!', at - 2); if (j >= 0 && at - j < 26) { at = j; continue; } } const g = /\(\d(?::\d*){0,2}$/.exec(src.slice(Math.max(body, at - 8), at)); if (g) { at -= g[0].length; continue; } break; }
+    return at;
+  }
+  /* varios acordes de una vez en una partitura que no lleva ninguno: L = [[número de nota, acorde], …] */
+  function pones(src, L, nev) { const R = parse(src); if (nev && R.ev.length !== nev) return null; const o = []; let p = 0; for (const [k, t] of L) { const e = R.ev[k]; if (!e) return null; const at = delante(src, e.n0, R.bodyAt); o.push(src.slice(p, at), '"' + t + '"'); p = at; } return o.join('') + src.slice(p); }
   function setChord(src, k, name, def) {
     const R = parse(src, def), e = R.ev[k]; if (!e) return src;
     const b = R.bars[e.bar], had = b && b.chords.find(c => c.e === k && !c.alt), ins = name ? '"' + name + '"' : '';
     if (had) return src.slice(0, had.c0) + ins + src.slice(had.c1);
-    let at = e.n0;
-    /* delante de adornos, ligaduras y grupos que pertenecen a la nota */
-    for (; ;) { const p = src[at - 1]; if (p === '}') { at = src.lastIndexOf('{', at - 1); continue; } if (p && /[~.uvTMHLPSOR]/.test(p) && at - 1 > R.bodyAt - 1) { at--; continue; } if (p === '!') { const j = src.lastIndexOf('!', at - 2); if (j >= 0 && at - j < 26) { at = j; continue; } } const g = /\(\d(?::\d*){0,2}$/.exec(src.slice(Math.max(R.bodyAt, at - 8), at)); if (g) { at -= g[0].length; continue; } break; }
+    const at = delante(src, e.n0, R.bodyAt);
     return src.slice(0, at) + ins + src.slice(at);
   }
   /* las comillas se leen por parejas: así una anotación «"^Pause"» no arrastra la música que la sigue */
@@ -615,6 +620,6 @@
     return src.slice(0, R.bodyAt) + out.join('\n') + '\n';
   }
 
-  const API = { words, parse, parseKey, keyName, meterLen, beatLen, order, coda, timeline, roundLen, check, corto, frac, parseChord, chordShift, chordIn, transpose, newKey, setChord, stripChords, reflow, splitHeader, splitBook, pcOf, sigMap, NAT };
+  const API = { words, parse, parseKey, keyName, meterLen, beatLen, order, coda, timeline, roundLen, check, corto, frac, parseChord, chordShift, chordIn, transpose, newKey, setChord, pones, stripChords, reflow, splitHeader, splitBook, pcOf, sigMap, NAT };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Abc = API;
 })(typeof self !== 'undefined' ? self : this);

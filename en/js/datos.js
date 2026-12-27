@@ -50,6 +50,7 @@
     APP: ['Irish Songs, Appletree Press (2008)', 'lyrics, melody and chords', 'Irish Songs (Appletree Press)'], HL: ['Irish Songs, Hal Leonard (2009)', 'lyrics and guitar chords', 'Irish Songs (Hal Leonard)'],
     BE: ['The Best Irish Songs in the World, by Peter Evans and Paul Honey', 'lyrics, melody and piano arrangement, with chords'], FAM: ['Famous Irish Songs, by Armin Woods and Stefan Kohl', 'lyrics, melody and chords'],
     EMI: ['The Ernest Newton Community Song Book', 'lyrics, melody and piano arrangement'],
+    JOA: ['P. W. Joyce, Ancient Irish Music (1873)', 'melody with piano arrangement, some with words'], JOF: ['P. W. Joyce, Old Irish Folk Music and Songs (1909)', 'words and melody, no chords'],
     SITM: ['Aloys Fleischmann (ed.), Sources of Irish Traditional Music, c. 1600-1855, volume II', 'melody from the old edition'],
     300: ['Grey Larsen, 300 Gems of Irish Music for All Instruments'], MII: ['Mark Fitzgerald and John O\'Flynn (eds.), Music and Identity in Ireland and Beyond (2014)'], MCN: ['Richard Parfitt, Musical Culture and the Spirit of Irish Nationalism, 1848-1972'],
     GTS: ['Susan H. Motherway, The Globalization of Irish Traditional Song Performance (2013)'], OTA: ['Rosemary Day, On the Air: 100 Years of Irish Radio (2026)']
@@ -79,7 +80,7 @@
     ['../data/sets.json', 'sets'], ['../data/programas.json', 'programas'], ['../data/rejillas.json', 'rejillas'], ['../data/relaciones.json', 'rel'], ['../data/kss-datos.json', 'kss'], ['../data/orden.json', 'orden']];
 
   /* estos libros son la mayor parte de la biblioteca: llegan con la página ya abierta */
-  const FONDO = ['../data/kss.json', '../data/kingston.json', '../data/nottingham.json', '../data/hardy.json', '../data/sueltas.json', '../data/oneill.json', '../data/ryan.json', '../data/antiguos.json', '../data/cancionero-mas.json', '../data/relaciones-antiguos.json'];
+  const FONDO = ['../data/kss.json', '../data/kingston.json', '../data/nottingham.json', '../data/hardy.json', '../data/sueltas.json', '../data/oneill.json', '../data/ryan.json', '../data/antiguos.json', '../data/cancionero-mas.json', '../data/propuestas.json', '../data/relaciones-antiguos.json'];
 
   async function traer(url, sube) {
     const r = await fetch(root.Primero.ver(url)); if (!r.ok) throw new Error(url + ': ' + r.status);
@@ -104,11 +105,25 @@
   const ponLetra = () => { D.letra.clear(); for (const c of D.tunes) if (c.b === 'ca' && c.mel) for (const f of new Set(c.mel.filter(i => D.id.has(i)).map(i => D.familia(D.id.get(i))))) en(D.letra, f).push(c.id); };
   D.completo = false;
   D.cargarFondo = async function () {
-    const R = await Promise.all(FONDO.map(u => traer(u, () => { }))), L = R.pop(); if (root.I18N) R.forEach(x => root.I18N.datos(x));
+    const R = await Promise.all(FONDO.map(u => traer(u, () => { }))), L = R.pop(), PR = R.pop(); if (root.I18N) R.forEach(x => root.I18N.datos(x));
     let t = performance.now(); for (const x of R) for (const o of x) { if (D.id.has(o.id)) continue; D.tunes.push(o); meter(o); if (performance.now() - t > 12) { await respira(); t = performance.now(); } }
     for (const [a, z, s, k] of L) { en(D.rel, a).push({ id: z, s, t: k }); en(D.rel, z).push({ id: a, s, t: k }); }
-    ponLetra(); D.melodias = null; D.completo = true;
+    D.ponPropuestas(PR); ponLetra(); D.melodias = null; D.completo = true;
   };
+  /* acordes propuestos para las partituras que no los traen (armonia/propone.js). Se escriben en el ABC solo al abrir el tune; `abc0` guarda la música tal como viene */
+  D.sinProp = false;
+  D.crudo = o => { const c = {}; for (const k in o) if (k !== 'abc') c[k] = o[k]; c.abc = o.abc0 || o.abc; return c; };
+  D.ponPropuestas = P => {
+    for (const id in P) {
+      const o = D.id.get(id); if (!o || !o.abc || o.abc0) continue; const cruda = o.abc; let hecha; o.abc0 = cruda;
+      Object.defineProperty(o, 'abc', { enumerable: true, configurable: true, set(v) { Object.defineProperty(o, 'abc', { value: v, writable: true, enumerable: true, configurable: true }); }, get() {
+        if (D.sinProp) return cruda; if (hecha !== undefined) return hecha;
+        const [n, ...L] = P[id].split(' '); let a = 0; const cab = D.abcCorto({ m: o.m, l: o.l, k: o.k, abc: cruda }), t = Abc.pones(cab, L.map(x => { const m = /^(\d+)(.+)$/.exec(x); return [a += +m[1], m[2]]; }), +n);
+        return hecha = t ? t.slice(Abc.splitHeader(t).bodyAt).replace(/\n$/, '') : cruda;
+      } });
+    }
+  };
+  D.propuesta = o => !!o && !!o.abc0 && !D.sinProp && o.abc !== o.abc0;
   const en = (m, k) => { let v = m.get(k); if (!v) m.set(k, v = []); return v; };
   /* un mismo autor sale escrito de varias maneras en los libros: aquí se junta para buscar y para contar, sin tocar lo impreso */
   const AUT = [[/carolan/i, "Turlough O'Carolan"], [/finbarr? dwyer/i, 'Finbarr Dwyer'], [/al[ai]s[dt]a?ir fraser/i, 'Alasdair Fraser'], [/se[aá]n ryan/i, 'Seán Ryan'], [/paddy fah?e?y/i, 'Paddy Fahey'], [/brendan mcglinche?y/i, 'Brendan McGlinchey'], [/tommy potts/i, 'Tommy Potts'], [/andy de ?jarlis/i, 'Andy DeJarlis'], [/franci?e (dearg|byrne)|francis .*dearg/i, 'Francie Dearg Byrne'], [/pat (shuldham )?shaw/i, 'Pat Shaw'], [/bob mcquillen/i, 'Bob McQuillen'], [/peter yarensky/i, 'Peter Yarensky']];
@@ -140,22 +155,24 @@
   D.credito = function (o) {
     if (o && o.b === 'ca') return o.le && o.mu ? [...new Set([...o.mu, ...(o.dl ? [o.dl] : [])].map(x => x[0]))].map(b => b + ': ' + LIB[b][0]).join('; ') + (o.abc ? '; lyrics and melody only, public domain' : '; words only, public domain') + (!D.conAc(o) ? '' : D.acordesAqui(o) ? '; chords by Atril [Suggestion]' : '; chords simplified') : '';
     if (!o || !o.abc) return ''; if (o.b === 'yo') { const b = o.base && D.id.get(o.base), t = b ? D.credito(b) : ''; return t ? t + '; changed version' : ''; }
+    if (D.propuesta(o)) return D.credito(D.crudo(o)) + '; chords suggested by a program';
     const F = FUENTES[o.b], de = F.c + ': '; if (F.z) return de + F.z; if (!F.dp) return de + F.n;
     return de + F.n + ', public domain; ABC by ' + (o.z || 'volunteers') + (o.b === 'on' ? ', O\'Neill\'s Project, GNU GPL 2 or later; adapted by Atril in 2026' : o.b === 'ws' ? ', GNU GPL; adapted by Atril in 2026' : '');
   };
   D.creditos = L => [...new Set(L.map(D.credito).filter(Boolean))];
   /* de dónde salen los acordes de una canción: del libro que los trae, o puestos aquí cuando solo trae la melodía */
-  D.acordesAqui = o => o.mu.every(x => /^(SITM|MOF)$/.test(x[0]));
+  D.acordesAqui = o => o.mu.every(x => /^(SITM|MOF|JOA|JOF)$/.test(x[0]));
   /* las letras de Walton's van sin música y sin acordes, como en el libro */
   D.conAc = (o, le) => !!o.abc || (le || o.le || []).some(e => e.some(p => p.slice(1).some(l => /\[/.test(l))));
   D.deAcordes = function (o) {
     if (!o || o.b !== 'ca' || !o.mu || !D.conAc(o)) return ''; if (D.acordesAqui(o)) return 'Chords added here [Suggestion]: the book gives the melody without chord symbols.';
-    return 'Chords based on ' + o.mu.filter(x => !/^(SITM|MOF)$/.test(x[0])).map(x => '[' + D.citaLib(x) + ']').join(', ') + ', simplified.';
+    return 'Chords based on ' + o.mu.filter(x => !/^(SITM|MOF|JOA|JOF)$/.test(x[0])).map(x => '[' + D.citaLib(x) + ']').join(', ') + ', simplified.';
   };
 
   /* texto ABC completo */
   D.abc = function (o, x) {
     x = x || 1; const h = ['X:' + x, 'T:' + o.t]; for (const a of o.alt || []) h.push('T:' + a);
+    if (D.propuesta(o)) h.push('N:Chords suggested by a program [Suggestion]; not from the source');
     if (o.c) h.push('C:' + o.c); if (o.or) h.push('O:' + o.or.join(', ')); if (o.fu) h.push('S:' + o.fu.join('; ')); if (o.src) h.push('S:' + o.src.replace(/\n/g, ' ')); if (o.b !== 'yo') h.push('B:' + D.cita(o)); if (o.b === 'll') for (const a of o.n || []) h.push('N:' + a); if (o.b === 'ca' && o.abc) h.push('N:' + D.deAcordes(o)); if (o.r && o.r !== 'otro') h.push('R:' + o.r); if (o.b === 'on') h.push('Z:' + (o.z ? o.z + ', ' : '') + 'O\'Neill\'s Project, 1997-2000, GNU GPL 2 or later; adapted by Atril in 2026'); else { if (o.z) h.push('Z:' + o.z + (o.b === 'ws' ? ', GNU GPL; adapted by Atril in 2026' : '')); if (FUENTES[o.b] && FUENTES[o.b].z) h.push('Z:' + FUENTES[o.b].z); if (o.u) h.push('F:' + o.u); }
     h.push('M:' + (o.m || '4/4'), 'L:' + (o.l || '1/8'), ...(o.tp ? ['Q:1/4=' + o.tp] : []), 'K:' + (o.k || 'C'));
     const t = h.join('\n') + '\n' + (o.abc || '') + '\n'; if (!o.sy) return t;
@@ -220,12 +237,12 @@
     filas.sort((a, b) => (pal.length ? b.p - a.p : 0) || cmp(a, b));
     return filas;
   };
-  const rango = (o, p) => ORDEN.indexOf(o.b) + (o.abc ? 0 : 60) - (p >= 2 ? 0.5 : 0);
+  const rango = (o, p) => ORDEN.indexOf(o.b) + ((o.abc0 || o.abc) ? 0 : 60) - (p >= 2 ? 0.5 : 0);
   const nombresSet = o => o._s || (o._s = (D.enSets.get(o.id) || []).map(([s]) => norm(D.setId.get(s).n)).join(' '));
   function pasa(o, m, est) {
     for (const k of m) {
       if (k === 'acordes' && !(o.h || o.g || o.nc)) return false;
-      if (k === 'abc' && !o.abc) return false;
+      if (k === 'abc' && !(o.abc0 || o.abc)) return false;
       if (k === 'whistle' && !o.wh) return false;
       if (k === 'fav' && !est.fav[D.familia(o)]) return false;
       if (k === 'aprendo' && est.est[D.familia(o)] !== 1) return false;
@@ -240,7 +257,7 @@
   D.melodias = null;
   D.prepararMelodias = async function (avance) {
     if (D.melodias) return D.melodias;
-    const out = [], L = D.tunes.filter(o => o.abc); let t = performance.now();
+    const out = [], L = D.tunes.filter(o => o.abc0 || o.abc).map(D.crudo); let t = performance.now();
     for (let i = 0; i < L.length; i++) {
       const R = Abc.parse(D.abcCorto(L[i])), ps = []; let u = null;
       for (const e of R.ev) if (!e.rest) { const p = Math.max(...e.p); if (!(u && u.tie && u.v === p)) ps.push(p); u = { v: p, tie: e.tie }; }

@@ -4,7 +4,7 @@
   'use strict';
   const Abc = root.Abc || require('./abc.js'), M = {}, PPN = 480, U = PPN / 2;
   /* programa General MIDI, contando desde 0 */
-  M.GM = { fiddle: 40, whistle: 78, flute: 73, accordion: 21, banjo: 105, piano: 0, guitar: 25 };
+  M.GM = { fiddle: 40, whistle: 78, flute: 73, accordion: 21, banjo: 105, piano: 0, guitar: 25, harp: 46 };
   const vlq = n => { const b = [n & 127]; while ((n >>= 7)) b.unshift((n & 127) | 128); return b; };
   const txt = s => [...new TextEncoder().encode(String(s))];
   const meta = (k, d) => [0xff, k, ...vlq(d.length), ...d], u16 = n => [n >> 8 & 255, n & 255], u32 = n => [n >>> 24 & 255, n >> 16 & 255, n >> 8 & 255, n & 255];
@@ -21,7 +21,8 @@
     const nota = (P, c, t, d, p, v) => { if (p < 0 || p > 127 || d <= 0) return; v = Math.max(1, Math.min(127, Math.round(v))); P.push({ t, o: 5, b: [0x90 | c, p, v] }, { t: t + Math.max(8, d), o: 3, b: [0x80 | c, p, 0] }); };
     const inst = op.inst || 'fiddle', ac = op.acomp;
     can(N, 0, M.GM[inst], 'Melodia'); for (const n of T.N) nota(N, 0, q(n.t), q(n.d) - 6, n.p, 62 + 40 * n.v);
-    const P = [C, N];
+    const P = [C, N], V2 = [];
+    if (T.V && T.V.length) { can(V2, 2, M.GM[op.iv || inst], 'Segunda voz'); for (const n of T.V) nota(V2, 2, q(n.t), q(n.d) - 6, n.p, 50 + 34 * n.v); P.push(V2); }
     if (ac && T.A.length && op.voces) {
       can(A, 1, M.GM[ac], 'Acordes');
       for (const a of T.A) { const V = op.voces(a.c), d = q(a.d); if (a.q === 'b' || a.q === 'q') { nota(A, 1, q(a.t), Math.min(d * 1.5, 700), a.q === 'b' ? V.bajo : V.quinta, 88 * a.v); if (ac === 'guitar') for (const p of V.v.slice(0, 3)) nota(A, 1, q(a.t), d * 0.9, p, 44 * a.v); } else for (const p of V.v) nota(A, 1, q(a.t), d * 0.9, p, 66 * a.v); }
