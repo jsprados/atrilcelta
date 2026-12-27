@@ -4,7 +4,7 @@
   'use strict';
   const META = {"mandolin":{"n":[43,46,49,52,55,58,61,64,67,70,73,76,79,82,85,88,91,94],"t0":0.3,"step":1.82,"len":1.7,"det":[5.1,1.9,-0.7,0.1,-0.1,-1.9,-1.2,-5.2,-1.0,-0.0,0.8,1.4,1.8,-1.2,1.4,-1.5,-1.5,1.5]},"pipes":{"n":[38,44,50,55,58,61,64,67,70,73,76,79,82,85,88],"t0":0.3,"step":3.22,"len":3.1,"loop":[[1.25,2.75],[1.25,2.75],[1.25,2.75],[1.25,2.75],[1.25,2.75],[1.25,2.75],[1.25,2.75],[1.25,2.75],[1.25,2.75],[1.25,2.75],[1.25,2.75],[1.25,2.75],[1.25,2.75],[1.25,2.75],[1.25,2.75]],"det":[-2.0,2.9,-2.0,0.0,1.9,0.9,-1.5,0.0,-0.6,0.9,0.2,0.0,-0.6,-0.1,0.2]},"harp":{"n":[41,45,49,53,57,61,65,69,73,77,81,85,89,93],"t0":0.3,"step":2.82,"len":2.7,"det":[0.1,-0.3,5.1,-3.3,-3.0,-1.2,0.9,-1.7,-0.7,-4.1,-4.3,5.5,5.6,5.6]},"fiddle":{"n":[55,58,61,64,67,70,73,76,79,82,85,88,91],"t0":0.3,"step":3.22,"len":3.1,"loop":[[1.20902,2.75],[1.26943,2.75],[1.19977,2.75],[1.19098,2.75],[1.23823,2.75],[1.18308,2.75],[1.25429,2.75],[1.16168,2.75],[1.26735,2.75],[1.22816,2.75],[1.2366,2.75],[1.24594,2.75],[1.25066,2.75]],"det":[8.9,6.0,7.5,1.2,-0.5,5.2,7.4,-0.6,-12.2,-14.5,7.5,-5.1,16.5]},"flute":{"n":[58,61,64,67,70,73,76,79,82,85,88,91],"t0":0.3,"step":3.22,"len":3.1,"loop":[[1.17066,2.75],[1.22435,2.75],[1.24866,2.75],[1.16177,2.75],[1.24531,2.75],[1.23778,2.75],[1.15025,2.75],[1.19642,2.75],[1.20776,2.75],[1.26961,2.75],[1.26898,2.75],[1.26961,2.75]],"det":[7.5,8.3,7.2,4.8,-1.5,5.0,3.7,-2.1,1.4,-2.1,-1.3,0.3]},"whistle":{"n":[61,64,67,70,73,76,79,82,85,88,91],"t0":0.3,"step":3.22,"len":3.1,"loop":[[1.26961,2.75],[1.20204,2.75],[1.15025,2.75],[1.23324,2.75],[1.16848,2.75],[1.16177,2.75],[1.26952,2.75],[1.26889,2.75],[1.26907,2.75],[1.15406,2.75],[1.23324,2.75]],"det":[12.4,11.8,11.6,10.2,26.3,14.1,9.7,4.8,0.5,1.8,4.2]},"accordion":{"n":[55,58,61,64,67,70,73,76,79,82,85,88,91],"t0":0.3,"step":3.22,"len":3.1,"loop":[[1.26816,2.75],[1.21002,2.75],[1.18689,2.75],[1.25347,2.75],[1.26771,2.75],[1.15125,2.75],[1.15134,2.75],[1.16993,2.75],[1.26943,2.75],[1.15433,2.75],[1.19705,2.75],[1.22943,2.75],[1.17057,2.75]],"det":[5.2,4.8,-0.1,-1.4,3.1,4.5,1.5,1.0,6.6,5.9,3.8,4.3,5.0]},"banjo":{"n":[50,53,56,59,62,65,68,71,74,77,80,83,86],"t0":0.3,"step":1.82,"len":1.7,"det":[-4.0,2.3,1.5,-0.0,-0.4,-2.3,-2.4,0.3,-1.3,-2.2,-2.9,-3.0,-3.2]},"guitar":{"n":[38,41,44,47,50,53,56,59,62,65,68,71,74,77],"t0":0.3,"step":2.82,"len":2.7,"det":[0.7,0.5,1.7,1.7,-0.1,-0.3,-2.6,-0.8,-0.9,-0.4,-1.0,0.6,0.3,-0.0]},"piano":{"n":[33,37,41,45,49,53,57,61,65,69,73,77,81,85],"t0":0.3,"step":2.82,"len":2.7,"det":[-1.5,-4.1,-7.2,-1.4,-1.1,-0.9,0.8,0.2,1.0,1.1,3.0,8.0,5.6,5.1]}};
   const INST = { fiddle: 'Fiddle', whistle: 'Whistle (recorder)', flute: 'Flute', accordion: 'Accordion', mandolin: 'Mandolin', banjo: 'Banjo', piano: 'Piano', guitar: 'Guitar', harp: 'Irish harp', pipes: 'Uilleann pipes' };
-  const S = { sonando: false, cola: [], pos: 0, bucle: null, op: { inst: 'fiddle', acomp: 'guitar', vm: 1, va: 0.55, vb: 0.8, vc: 0.6, mb: true, mc: true, ma: false, nb: 2, entrada: 1, swing: null, rolls: true, escala: 1, sube: 0, v2: null, vv: 0.8, iv: '', mm: false, m2: false, pm: 0, pv: 0 }, INST };
+  const S = { sonando: false, cola: [], pos: 0, bucle: null, op: { inst: 'fiddle', acomp: 'guitar', vm: 1, va: 0.55, vb: 0.8, vc: 0.6, mb: true, mc: true, ma: false, nb: 2, entrada: 1, swing: null, rolls: true, escala: 1, sube: 0, cada: 1, meta: 0, bt: 0, ped: '', ped5: false, vp: 0.6, v2: null, vv: 0.8, iv: '', mm: false, m2: false, pm: 0, pv: 0 }, INST };
   const oy = new Set(); S.al = f => { oy.add(f); return () => oy.delete(f); };
   const di = (q, x) => { for (const f of [...oy]) f(q, x); };
   let ac = null, sal = null, comp = null, T = null, ancla = 0, posA = 0, previa = null, reloj = 0, iN = 0, iC = 0, iM = 0, iE = 0, iV = 0, vivas = [], raf = 0, cuenta = 0;
@@ -73,7 +73,7 @@
   }
   let turno = 0;
   function golpe(t, q, v) {
-    if (v <= 0) return; const b = parche(q)[turno++ % 3], src = ac.createBufferSource(), g = ac.createGain(), fl = ac.createBiquadFilter(); src.buffer = b;
+    if (v <= 0) return; const b = parche(q)[turno++ % 3], src = ac.createBufferSource(), g = ac.createGain(), fl = ac.createBiquadFilter(); src.buffer = b; src.playbackRate.value = 2 ** ((S.op.bt || 0) / 12);
     /* flojo suena más apagado, como en el parche de verdad */
     fl.type = 'lowpass'; fl.frequency.value = q === 'r' ? 9000 : 700 + 5200 * Math.min(1, v); src.connect(fl); fl.connect(g); g.connect(sal); g.gain.setValueAtTime(v * (q === 'g' ? 0.95 : q === 'a' ? 0.62 : 0.4), t); src.start(t); vivas.push({ src, g, fin: t + b.duration }); src.onended = () => g.disconnect();
   }
@@ -82,6 +82,24 @@
   S.calla = () => { if (ac) calla(); };
   S.golpe = async (q, v) => { audio(); golpe(ac.currentTime + 0.02, q, v || 0.8); };
   function calla() { for (const v of vivas) { try { v.g.gain.cancelScheduledValues(0); v.g.gain.setTargetAtTime(0, ac.currentTime, 0.012); v.src.stop(ac.currentTime + 0.06); } catch (e) { /* ya parado */ } } vivas = []; }
+
+  /* ---------- notas pedales ---------- */
+  /* una nota tenida, calculada: dos sierras un poco desafinadas, filtradas, y si se quiere la quinta. 'rep' acompaña al tune; 'libre' suena sola */
+  const pedales = {};
+  S.pedal = function (k, pc, op) {
+    const q = pedales[k], vol = 0.075 * (op && op.v !== undefined ? op.v : 0.6), id = pc === null || pc === undefined ? '' : [pc, !!(op && op.q), (op && op.cent) || 0].join();
+    if (q && q.id === id) { if (q.vol !== vol) { q.vol = vol; q.g.gain.setTargetAtTime(vol, ac.currentTime, 0.05); } return; }
+    if (q) { delete pedales[k]; q.g.gain.cancelScheduledValues(ac.currentTime); q.g.gain.setTargetAtTime(0, ac.currentTime, 0.09); for (const o of q.O) try { o.stop(ac.currentTime + 0.6); } catch (e) { /* ya parado */ } }
+    if (id === '') return; audio();
+    const g = ac.createGain(), f = ac.createBiquadFilter(), O = [], base = 45 + ((pc - 9 + 12) % 12), hz = p => 440 * 2 ** ((p - 69 + ((op && op.cent) || 0) / 100) / 12);
+    f.type = 'lowpass'; f.frequency.value = 950; f.Q.value = 0.5; f.connect(g); g.connect(sal); g.gain.setValueAtTime(0, ac.currentTime); g.gain.setTargetAtTime(vol, ac.currentTime, 0.12);
+    const voz = (tipo, p, cent, v) => { const o = ac.createOscillator(), a = ac.createGain(); o.type = tipo; o.frequency.value = hz(p); o.detune.value = cent; a.gain.value = v; o.connect(a); a.connect(f); o.start(); O.push(o); };
+    voz('sawtooth', base, -3, 0.5); voz('sawtooth', base, 3, 0.5); voz('triangle', base + 12, 0, 0.45); if (op && op.q) { voz('sawtooth', base + 7, 2, 0.28); voz('triangle', base + 19, -2, 0.2); }
+    pedales[k] = { id, vol, g, O };
+  };
+  S.tonica = R => { const t = R && R.key && R.key.tonic; if (!t) return null; return (Abc.NAT[t[0]] + (/^.[#♯]/.test(t) ? 1 : /^.[b♭]/.test(t) ? 11 : 0)) % 12; };
+  const pedalDelTune = () => { if (!ac) return; const p = S.op.ped; S.pedal('rep', !S.sonando || p === '' || !T ? null : p === 'tune' ? S.tonica(T.seg[segDe(S.ahora())].R) : +p, { q: S.op.ped5, v: S.op.vp }); };
+  S.pedalDelTune = pedalDelTune;
 
   /* ---------- acompañamiento ---------- */
   function voces(c) {
@@ -158,7 +176,7 @@
   };
   /* un bucle que entra a compás, del compás a al z de la línea de tiempo: si al último le falta tiempo se espera, y la anacrusa que no cabe en lo que falta no se repite */
   S.tramo = (a, z) => { const x = S.T.B[a], y = S.T.B[z], f = y.full || y.d, r = y.d % f, q = r < 1e-4 || f - r < 1e-4 || (y.d > f && r < f / 2) ? 0 : f - r, p = x.d < x.full - 1e-4 ? x.d : 0; return p > q + 1e-4 ? [x.t + p, y.t + y.d + q] : [x.t, y.t + y.d + q - p]; };
-  S.preparar = function (items) { S.cola = items; T = S.compon(items); S.len = T.len; S.T = T; const c = T.len - (T.seg.length ? T.seg[T.seg.length - 1].coda : 0); S.vuelta = T.B.length ? S.tramo(0, T.B.filter(b => b.t < c - 1e-6).length - 1) : [0, c]; if (S.pos >= T.len) S.pos = 0; di('lista'); };
+  S.preparar = function (items) { vueltas = 0; S.cola = items; T = S.compon(items); S.len = T.len; S.T = T; const c = T.len - (T.seg.length ? T.seg[T.seg.length - 1].coda : 0); S.vuelta = T.B.length ? S.tramo(0, T.B.filter(b => b.t < c - 1e-6).length - 1) : [0, c]; if (S.pos >= T.len) S.pos = 0; di('lista'); };
   S.balanceo = r => tipoSwing({ r }, {});
   const tipoSwing = (it, op) => op.swing !== null && op.swing !== undefined ? op.swing : it.r === 'hornpipe' || it.r === 'barndance' || it.r === 'fling' || it.r === 'schottische' || it.r === 'clog' ? 0.6 : it.r === 'reel' || it.r === 'polka' ? 0.52 : 0.5;
   /* balanceo: retrasa la segunda corchea de cada pareja; no toca tresillos ni puntillos escritos. u: 0.5 si el reel o el hornpipe está escrito en semicorcheas */
@@ -212,7 +230,7 @@
     }
     S.sonando = true; previa = null; situa(S.pos, t); clearInterval(reloj); reloj = setInterval(tic, 25); tic(); cancelAnimationFrame(raf); raf = requestAnimationFrame(pinta); di('estado');
   };
-  S.pausa = function () { if (!S.sonando) return; S.pos = S.ahora(); S.sonando = false; clearInterval(reloj); cancelAnimationFrame(raf); calla(); di('estado'); di('pos', S.pos); };
+  S.pausa = function () { if (!S.sonando) return; S.pos = S.ahora(); S.sonando = false; clearInterval(reloj); cancelAnimationFrame(raf); calla(); pedalDelTune(); di('estado'); di('pos', S.pos); };
   S.alterna = () => S.sonando ? S.pausa() : S.play();
   S.ir = function (p) { previa = null; p = Math.max(0, Math.min(p, T.len - 0.01)); S.pos = p; if (S.sonando) { calla(); situa(p, ac.currentTime + 0.05); } di('pos', p); };
   S.para = function () { S.pausa(); S.pos = S.bucle ? S.bucle[0] : 0; di('pos', S.pos); };
@@ -221,11 +239,17 @@
   /* las lecciones suenan con su propio instrumento; lo demás, con el elegido en el mezclador */
   const deTune = (x, k) => { const it = S.cola[x]; return it && it[k] && buf[it[k]] ? it[k] : S.op[k]; };
   const horizonte = () => ac.currentTime + (document.hidden ? 3 : 0.16); /* en segundo plano el reloj del navegador va a saltos de un segundo */
-  S.ponBucle = function (b) { S.bucle = b; if (b && S.sonando) { const p = S.ahora(); if (p < b[0] || p > b[1]) S.ir(b[0]); else { iN = busca(T.N, p + 0.01); iV = busca(T.V, p + 0.01); } } else if (b) { S.pos = b[0]; di('pos', S.pos); } di('estado'); };
+  S.ponBucle = function (b) { vueltas = 0; S.bucle = b; if (b && S.sonando) { const p = S.ahora(); if (p < b[0] || p > b[1]) S.ir(b[0]); else { iN = busca(T.N, p + 0.01); iV = busca(T.V, p + 0.01); } } else if (b) { S.pos = b[0]; di('pos', S.pos); } di('estado'); };
 
   const PULSA = new Set(['banjo', 'mandolin', 'piano', 'guitar', 'harp']);
+  let vueltas = 0;
+  /* al cerrar el bucle, cada tantas vueltas sube unas negras por minuto, sin pasar de la meta */
+  function sube() {
+    const n = S.op; if (!n.sube || ++vueltas % (n.cada || 1)) return; const it = S.cola[segDe(S.bucle[0])]; if (!it) return;
+    const va = it.bpm * n.escala, tope = n.meta || it.bpm * 1.6, v = Math.min(tope, va + n.sube); if (v > va + 0.01) { n.escala = v / it.bpm; di('tempo'); }
+  }
   function tic() {
-    if (!S.sonando) return; const h = horizonte(), fin = S.bucle ? S.bucle[1] : T.len, now = ac.currentTime;
+    if (!S.sonando) return; pedalDelTune(); const h = horizonte(), fin = S.bucle ? S.bucle[1] : T.len, now = ac.currentTime;
     const n = S.op;
     for (; iN < T.N.length && T.N[iN].t < fin - 1e-6; iN++) {
       const e = T.N[iN], t = aTiempo(e.t); if (t > h) break; if (t < now - 0.05) continue;
@@ -247,8 +271,8 @@
     for (; iE < T.E.length && T.E[iE].t < fin - 1e-6; iE++) { const k = T.E[iE], t = aTiempo(k.t); if (t > h) break; const vb = k.f || (n.mb ? 0 : n.vb); if (vb > 0 && t > now - 0.03) golpe(Math.max(t, now), k.q, k.v * vb); }
     const tf = aTiempo(fin);
     if (tf < h) {
-      if (S.bucle) { if (n.sube) { S.op.escala = Math.min(S.op.escala * (1 + n.sube / 100), 1.6); di('tempo'); } const u = { posA, ancla }; situa(S.bucle[0], tf); previa = u; }
-      else if (now > tf + 0.25) { S.pos = 0; S.sonando = false; clearInterval(reloj); cancelAnimationFrame(raf); vivas = []; di('estado'); di('fin'); }
+      if (S.bucle) { sube(); const u = { posA, ancla }; situa(S.bucle[0], tf); previa = u; }
+      else if (now > tf + 0.25) { S.pos = 0; S.sonando = false; clearInterval(reloj); cancelAnimationFrame(raf); vivas = []; pedalDelTune(); di('estado'); di('fin'); }
     }
     if (vivas.length > 300) vivas = vivas.filter(v => v.fin > now);
   }

@@ -1,2 +1,2 @@
 /* edición para https://www.atrilcelta.es/ */
-self.ATRIL = {"nombre": "Atril Celta", "publica": true, "v": "9f378077b6f5", "fecha": "27/12/2026, 23:18"};
+self.ATRIL = {"nombre": "Atril Celta", "publica": true, "v": "23440f0e0714", "fecha": "28/12/2026, 00:13"};

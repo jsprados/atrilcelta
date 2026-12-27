@@ -10,7 +10,7 @@
   /* lo guardado por versiones anteriores: allí el volumen a cero o «Ninguno» querían decir apagado */
   M.lee = s => { s = Object.assign({}, s); if (s.mb === undefined) { s.mb = !(s.vb > 0); if (s.mb) delete s.vb; s.mc = !(s.vc > 0); if (s.mc) delete s.vc; if (s.acomp === '') { s.ma = true; s.acomp = 'guitar'; } } return s; };
   let tG = 0;
-  M.guarda = () => { clearTimeout(tG); tG = 0; const o = S.op, q = {}; for (const k of ['inst', 'acomp', 'vm', 'va', 'vb', 'vc', 'ma', 'mb', 'mc', 'nb', 'entrada', 'rolls', 'sube']) q[k] = o[k]; G.prefs.son = q; App.mudo = true; G.guardaPrefs(); App.mudo = false; };
+  M.guarda = () => { clearTimeout(tG); tG = 0; const o = S.op, q = {}; for (const k of ['inst', 'acomp', 'vm', 'va', 'vb', 'vc', 'ma', 'mb', 'mc', 'nb', 'entrada', 'rolls', 'sube', 'cada', 'meta', 'bt', 'ped', 'ped5', 'vp']) q[k] = o[k]; G.prefs.son = q; App.mudo = true; G.guardaPrefs(); App.mudo = false; };
   const luego = () => { clearTimeout(tG); tG = setTimeout(M.guarda, 350); };
   M.pon = function (k, si) {
     const o = S.op; if (k === 'mel') o.mm = !si; if (k === 'bo') o.mb = !si; if (k === 'me') o.mc = !si;

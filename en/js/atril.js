@@ -14,12 +14,14 @@
   T.abre = function (tit, cola, ruta, op) {
     op = op || {}; if (!cola.length) return UI.aviso('There is nothing to put on the music stand.'); if (op.plena) entra(); antes = document.activeElement; L = cola; M = L.filter(x => x.abc); i = op.i || 0; const Z = $('#atril'); Z.hidden = false; T.ruta = ruta; T.tit = tit; T.vers = !!op.vers; modo = 'partitura';
     Z.innerHTML = `<div class="ab">${icono('atcierra', 'x', 'Close the music stand')}${L.length > 1 ? icono('atant', 'izq', T.vers ? 'Previous version' : 'Previous') : ''}<p id="atp"></p>${L.length > 1 ? icono('atsig', 'der', T.vers ? 'Next version' : 'Next') : ''}${icono('atmodo', 'rejilla', 'Score or chords')}${icono('attoca', 'play', 'Play from here')}${icono('atplena', 'plena', 'Full screen', 'data-p="1"')}</div><div class="pags" id="atg" tabindex="-1">${L.map((x, k) => `<section class="pag" data-k="${k}" tabindex="0" aria-label="${esc(x.t)}"></section>`).join('')}</div>`;
+    /* en un set o una sesión, una línea dice qué suena, por dónde va y qué viene */
+    if (M.length && !T.vers) Z.insertAdjacentHTML('beforeend', '<p id="atnow" aria-live="off"></p>'); ahora();
     const g = $('#atg'); if (i) g.scrollLeft = i * g.clientWidth; g.addEventListener('scroll', () => { if (T.quieta) return; const k = Math.round(g.scrollLeft / g.clientWidth); if (k !== i && k >= 0 && k < L.length) { i = k; pinta(); if (g.contains(document.activeElement)) foco(); } }, { passive: true }); foco(); pinta(); pintaPlena(); toca(); (async () => { try { wl = await navigator.wakeLock.request('screen'); } catch (e) { wl = null; } })();
   };
   /* el foco va en la página que se ve, para poder subir y bajar con el teclado */
   const foco = () => { const p = $(`#atg [data-k="${i}"]`); if (p) p.focus({ preventScroll: true }); };
   function pinta() {
-    $('#atp').innerHTML = L.length === 1 ? esc(T.tit) : T.vers ? `<span class="largo">Version </span>${i + 1} de ${L.length}<span class="largo"> · ${esc(T.tit)}</span>` : `${i + 1} of ${L.length} · ${esc(T.tit)}`; for (const k of [i, i + 1, i - 1]) { const p = $(`#atg [data-k="${k}"]`); if (p && !p.firstChild) pagina(p, k); } for (const p of $$('#atg .pag')) if (Math.abs(+p.dataset.k - i) > 3 && p.firstChild) { p.textContent = ''; App.vistas = App.vistas.filter(v => !(v.fija && v.pg === +p.dataset.k)); }
+    $('#atp').innerHTML = L.length === 1 ? esc(T.tit) : T.vers ? `<span class="largo">Version </span>${i + 1} of ${L.length}<span class="largo"> · ${esc(T.tit)}</span>` : `${i + 1} of ${L.length} · ${esc(T.tit)}`; for (const k of [i, i + 1, i - 1]) { const p = $(`#atg [data-k="${k}"]`); if (p && !p.firstChild) pagina(p, k); } for (const p of $$('#atg .pag')) if (Math.abs(+p.dataset.k - i) > 3 && p.firstChild) { p.textContent = ''; App.vistas = App.vistas.filter(v => !(v.fija && v.pg === +p.dataset.k)); }
   }
   /* al girar el móvil o cambiar de tamaño se vuelve a dibujar al ancho nuevo, sin perder la página */
   let rz = 0, W = innerWidth, A = innerHeight; addEventListener('resize', () => { if ($('#atril').hidden || (innerWidth === W && innerHeight === A)) return; T.quieta = true; clearTimeout(rz); rz = setTimeout(() => { W = innerWidth; A = innerHeight; if ($('#atril').hidden) { T.quieta = false; return; } const g = $('#atg'); for (const p of $$('.pag', g)) p.textContent = ''; App.vistas = App.vistas.filter(v => !v.fija); g.scrollLeft = i * g.clientWidth; pinta(); T.quieta = false; }, 160); });
@@ -40,6 +42,16 @@
   }
   const va = d => { const g = $('#atg'); g.scrollTo({ left: (i + d) * g.clientWidth, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
   T.cierra = () => { const Z = $('#atril'); if (Z.hidden) return; sale(); Z.hidden = true; Z.textContent = ''; App.vistas = App.vistas.filter(v => !v.fija); if (wl) { wl.release().catch(() => { }); wl = null; } if (antes && antes.isConnected) antes.focus({ preventScroll: true }); antes = null; };
+  let antesTxt = '';
+  function ahora() {
+    const z = $('#atnow'); if (!z) return; let h;
+    if (S.sonando && App.ruta === T.ruta && S.T) {
+      const p = S.ahora(), k = S.segEn(p), it = S.cola[k], b = S.compasEn(p), R = S.T.seg[k].R, des = S.cola[k + 1];
+      h = S.enCuenta() ? `<b>${esc(it.t)}</b> · count-in` : `<b>${esc(it.t)}</b>${it.x > 1 ? ` · time ${Math.min(it.x, (b.v || 0) + 1)} of ${it.x}` : ''} · bar ${R.bars[b.bar].no || b.bar + 1}${des ? ` · next: <b>${esc(des.t)}</b>` : ' · last one'}`;
+    } else h = M.length > 1 ? `${M.length} tunes in a row. Press play.` : 'Press play to hear it.';
+    if (h !== antesTxt || !z.firstChild) { antesTxt = h; z.innerHTML = h; }
+  }
+  S.al(q => { if (q === 'pos' || q === 'estado') ahora(); });
   const toca = () => { const b = $('#atril [data-a=attoca]'); if (b) b.innerHTML = ic(S.sonando ? 'pausa' : 'play'); };
   Object.assign(App.acciones, {
     atcierra: T.cierra, atant: () => { if (i > 0) va(-1); }, atsig: () => { if (i < L.length - 1) va(1); }, atplena: () => plena() ? sale() : entra(), atmodo: () => { modo = modo === 'acordes' ? 'partitura' : 'acordes'; for (const p of $$('#atg .pag')) p.textContent = ''; pinta(); },
