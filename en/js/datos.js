@@ -52,6 +52,7 @@
     EMI: ['The Ernest Newton Community Song Book', 'lyrics, melody and piano arrangement'],
     JOA: ['P. W. Joyce, Ancient Irish Music (1873)', 'melody with piano arrangement, some with words'], JOF: ['P. W. Joyce, Old Irish Folk Music and Songs (1909)', 'words and melody, no chords'],
     HRD: ['David Herd, The Ancient and Modern Scots Songs (1769)', 'lyrics only'], SHI: ['Hugh Shields, Narrative Singing in Ireland (1993)'],
+    CRO: ['Tadhg Crowley, How to Play the Irish Uilleann Pipes (1936, reprinted in 1974)'], SKY: ['Patrick Sky, The Chanter Reed (2003)'],
     SITM: ['Aloys Fleischmann (ed.), Sources of Irish Traditional Music, c. 1600-1855, volume II', 'melody from the old edition'],
     300: ['Grey Larsen, 300 Gems of Irish Music for All Instruments'], MII: ['Mark Fitzgerald and John O\'Flynn (eds.), Music and Identity in Ireland and Beyond (2014)'], MCN: ['Richard Parfitt, Musical Culture and the Spirit of Irish Nationalism, 1848-1972'],
     GTS: ['Susan H. Motherway, The Globalization of Irish Traditional Song Performance (2013)'], OTA: ['Rosemary Day, On the Air: 100 Years of Irish Radio (2026)']
@@ -74,11 +75,11 @@
     march: [92, 112], air: [60, 76], schottische: [120, 148], 'two-step': [100, 120], polska: [100, 116], barndance: [130, 160], strathspey: [96, 120], fling: [130, 160],
     carol: [84, 104], 'muiñeira': [96, 116], song: [92, 112], dance: [104, 126], 'set dance': [96, 120], clog: [118, 148], otro: [100, 120]
   };
-  const D = { listo: false, tunes: [], id: new Map(), fam: new Map(), sets: [], setId: new Map(), programas: [], rejillas: [], rel: new Map(), enSets: new Map(), letra: new Map() };
+  const D = { listo: false, tunes: [], id: new Map(), fam: new Map(), sets: [], setId: new Map(), programas: [], rejillas: [], comun: {}, rel: new Map(), enSets: new Map(), letra: new Map() };
 
   const norm = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’'`]/g, '').replace(/[^a-z0-9#]+/g, ' ').trim();
   const RUTAS = [['../data/lola.json', 't'], ['../data/sesiones-abc.json', 't'], ['../data/top30.json', 't'], ['../data/cd.json', 't'], ['../data/rb.json', 't'], ['../data/nh.json', 't'], ['../data/navidad.json', 't'], ['../data/fichas.json', 't'], ['../data/cancionero.json', 't'],
-    ['../data/sets.json', 'sets'], ['../data/programas.json', 'programas'], ['../data/rejillas.json', 'rejillas'], ['../data/relaciones.json', 'rel'], ['../data/kss-datos.json', 'kss'], ['../data/orden.json', 'orden']];
+    ['../data/sets.json', 'sets'], ['../data/programas.json', 'programas'], ['../data/rejillas.json', 'rejillas'], ['../data/relaciones.json', 'rel'], ['../data/kss-datos.json', 'kss'], ['../data/orden.json', 'orden'], ['../data/comun.json', 'comun']];
 
   /* estos libros son la mayor parte de la biblioteca: llegan con la página ya abierta */
   const FONDO = ['../data/kss.json', '../data/kingston.json', '../data/nottingham.json', '../data/hardy.json', '../data/sueltas.json', '../data/oneill.json', '../data/ryan.json', '../data/antiguos.json', '../data/cancionero-mas.json', '../data/propuestas.json', '../data/relaciones-antiguos.json'];
@@ -149,7 +150,11 @@
       D.tunes.push(o); meter(o);
     }
   };
-  D.versiones = function (o) { return (D.fam.get(D.familia(o)) || [o.id]).map(i => D.id.get(i)).filter(Boolean).sort((a, b) => ORDEN.indexOf(a.b) - ORDEN.indexOf(b.b) || (a.vol || 0) - (b.vol || 0) || (a.pg > b.pg ? 1 : -1)); };
+  /* la más común va siempre la primera (node/comun.js dice cuál es y por qué); después, la propia, las demás con partitura y, al final, lo que solo es ficha */
+  const puesto = o => { if (o.b === 'yo') return 0.5; const C = D.comun[D.familia(o)], i = C ? C.indexOf(o.id) : -1; return i >= 0 ? i : (o.abc0 || o.abc) && o.b !== 'ca' ? 50 : 100; };
+  D.versiones = function (o) { return (D.fam.get(D.familia(o)) || [o.id]).map(i => D.id.get(i)).filter(Boolean).map(v => [puesto(v), v]).sort(([p, a], [q, b]) => p - q || ORDEN.indexOf(a.b) - ORDEN.indexOf(b.b) || (a.vol || 0) - (b.vol || 0) || (a.pg > b.pg ? 1 : -1)).map(x => x[1]); };
+  /* solo se puede hablar de «la más común» donde hay tres partituras o más: con dos no hay mayoría */
+  D.esComun = o => { const C = D.comun[D.familia(o)]; return !!C && C.length > 2 && C.find(i => D.id.has(i) && (D.id.get(i).abc0 || D.id.get(i).abc)) === o.id; };
   D.parecido = (a, b) => { const r = (D.rel.get(a.base || a.id) || []).find(x => x.id === (b.base || b.id)); return r ? r.s : null; };
 
   /* de quién es la edición de una partitura y con qué condiciones: va al pie de todo lo que se descarga */
@@ -238,7 +243,8 @@
     filas.sort((a, b) => (pal.length ? b.p - a.p : 0) || cmp(a, b));
     return filas;
   };
-  const rango = (o, p) => ORDEN.indexOf(o.b) + ((o.abc0 || o.abc) ? 0 : 60) - (p >= 2 ? 0.5 : 0);
+  /* la versión que representa a cada tune en la lista: la propia si la hay y, si no, la más común */
+  const rango = (o, p) => { const C = D.comun[D.familia(o)], i = C ? C.indexOf(o.id) : -1; return (o.b === 'yo' ? -1 : i >= 0 ? i / 100 : 1 + ORDEN.indexOf(o.b) + ((o.abc0 || o.abc) ? 0 : 60)) - (p >= 2 ? 0.005 : 0); };
   const nombresSet = o => o._s || (o._s = (D.enSets.get(o.id) || []).map(([s]) => norm(D.setId.get(s).n)).join(' '));
   function pasa(o, m, est) {
     for (const k of m) {

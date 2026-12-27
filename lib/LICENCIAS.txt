@@ -314,6 +314,7 @@ Sonidos de FluidR3 GM, de Frank Wen (audio/)
 
 Licencia MIT. Edición en MP3 del proyecto midi-js-soundfonts, de Benjamin Gleitzman.
 Muestras recortadas, afinadas y unidas en un fichero por instrumento para esta página.
+La gaita irlandesa (pipes.mp3) no sale de ahí: está sintetizada para esta página con un programa propio.
 
 
 Libros de sesión que permiten copiarse

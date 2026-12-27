@@ -18,7 +18,15 @@
     banjo5: { n: 'Five-string banjo', s: 'banjo', a: { g: ['Open G, gDGBD', [67, 50, 55, 59, 62]] } },
     harp: { n: 'Irish harp', s: 'harp', a: { c: ['In C, levers down', ARPA_C], eb: ['In E flat, levers down', ARPA_C.map(p => BEM.has(p % 12) ? p - 1 : p)] } },
     whistle: { n: 'D whistle', s: 'whistle', tubo: 1, a: { d: ['Notes to check', [74, 78, 81, 86]] } },
-    flute: { n: 'D flute', s: 'flute', tubo: 1, a: { d: ['Notes to check', [62, 66, 69, 74, 81]] } }
+    flute: { n: 'D flute', s: 'flute', tubo: 1, a: { d: ['Notes to check', [62, 66, 69, 74, 81]] } },
+    /* chanter: el orden en que se comprueba. Bordones y reguladores: Crowley (1936), pp. 15 y 19 */
+    pipes: { n: 'Uilleann pipes', s: 'pipes', tubo: 1, a: { chanter: ['Chanter in D', [62, 64, 66, 67, 69, 71, 72, 73, 74, 76, 78, 79, 81, 83]], bordones: ['Drones in D: bass, baritone and tenor', [38, 50, 62]], reguladores: ['Regulators in D', [55, 57, 59, 60, 62, 66, 67, 69, 71, 72]], c: ['Chanter in C', [60, 62, 64, 65, 67, 69, 70, 71, 72, 74, 76, 77, 79, 81]], b: ['Chanter in B', [59, 61, 63, 64, 66, 68, 69, 70, 71, 73, 75, 76, 78, 80]], bb: ['Chanter in B flat', [58, 60, 62, 63, 65, 67, 68, 69, 70, 72, 74, 75, 77, 79]] } }
+  };
+  /* [SKY] Patrick Sky, The Chanter Reed (2003); [CRO] Tadhg Crowley, How to Play the Irish Uilleann Pipes (1936) */
+  const GAITA = {
+    chanter: 'Play for ten minutes before trusting the needle: a cold reed is no use [SKY p. 4]. Every note goes up if you press the bag harder and down if you ease off, so first find a pressure that does not move. Watch low D, back D and high E above all, the ones that stray most [SKY p. 5].',
+    bordones: 'They are tuned by moving each one\'s slide: out makes it flatter and in makes it sharper. Start with the tenor against the chanter\'s A, go on to the baritone and finish with the bass. When the waves you hear between the two disappear, it is in tune [CRO p. 16].',
+    reguladores: 'Compare each note with the same one on the chanter: G, A, B and C on the bass; D, F#, G and A on the baritone; F#, G, A, B and C on the tenor [CRO pp. 19-22]. If you are not used to it, leave the reeds alone and ask a piper.'
   };
   const A = { id: '', af: '', cu: null, ya: new Set(), on: false }, a4 = () => pre('taller').a4 || 440, cuerdas = () => A.id ? W.AFIN[A.id].a[A.af][1] : null;
   const chips = (a, b) => `<div class="chips w" role="group" aria-label="Which tool">${a.map(([h, t]) => `<a class="chip" href="#${h}"${h === b ? ' aria-current="true"' : ''}>${t}</a>`).join('')}</div>`;
@@ -29,7 +37,7 @@
 ${A.id ? `<div class="dos"><label class="c">Instrument<select id="tins">${Object.entries(W.AFIN).map(([k, x]) => `<option value="${k}"${k === id ? ' selected' : ''}>${esc(x.n)}</option>`).join('')}</select></label><label class="c">Tuning<select id="taf">${Object.entries(T.a).map(([k, x]) => `<option value="${k}"${k === A.af ? ' selected' : ''}>${esc(x[0])}</option>`).join('')}</select></label></div>` : '<p class="alt">It tells you which note is sounding and how far off it is. It works for any instrument and for the voice.</p>'}
 <div class="afi" id="afi"><div class="no" id="afn">–</div><div class="regla" aria-hidden="true">${[-50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50].map(c => `<i class="${c ? c % 50 ? '' : 'g' : 'c'}" style="left:${c + 50}%"></i>`).join('')}<u id="afu"></u><span style="left:0">−50</span><span style="left:50%">0</span><span style="left:100%">+50</span></div><div class="di" id="afd" role="status" aria-live="polite"></div><div class="da" id="afh"></div><div class="nivelmic" aria-hidden="true"><b id="afv"></b></div></div>
 <div class="fila-b" style="justify-content:center">${boton('micro', 'play', 'Turn on the microphone', { c: 'p' })}</div><div id="afq"></div>
-${A.id ? `<h3>${T.tubo ? 'Notes' : 'Strings'}</h3><div class="cuerdas" id="afc"></div><p class="nota">${T.tubo ? 'You don\'t tune each note: move the head or the slide until D and A are right. Blow as you do when playing, because blowing harder raises the pitch.' : `Tap one to hear it and tune only that one. ${T.dos ? 'The strings come in pairs: mute one while you tune the other. ' : ''}Always tune upwards: if you go past the note, slacken and come up again.`}${id === 'harp' ? ' Start in the middle and go over everything at the end: tightening some strings makes the others drop a little.' : ''}</p>` : ''}
+${A.id ? `<h3>${T.tubo ? 'Notes' : 'Strings'}</h3><div class="cuerdas" id="afc"></div><p class="nota">${id === 'pipes' ? GAITA[A.af] || GAITA.chanter : T.tubo ? 'You don\'t tune each note: move the head or the slide until D and A are right. Blow as you do when playing, because blowing harder raises the pitch.' : `Tap one to hear it and tune only that one. ${T.dos ? 'The strings come in pairs: mute one while you tune the other. ' : ''}Always tune upwards: if you go past the note, slacken and come up again.`}${id === 'harp' ? ' Start in the middle and go over everything at the end: tightening some strings makes the others drop a little.' : ''}</p>` : ''}
 <label class="c" style="max-width:300px">Reference A, in hertz<input type="number" id="ta4" inputmode="numeric" min="400" max="480" step="1" value="${a4()}"></label><p class="nota">440 is usual in sessions. If there are pipes or an accordion, they set the pitch: ask for an A and enter it here.</p>
 <p class="nota">The sound is analysed on your device. It is not recorded and never leaves it.</p>`);
     pintaCuerdas(); $('#ta4').addEventListener('change', e => { const v = Math.max(400, Math.min(480, Math.round(+e.target.value) || 440)); e.target.value = v; guarda('taller', { a4: v }); });
@@ -40,8 +48,8 @@ ${A.id ? `<h3>${T.tubo ? 'Notes' : 'Strings'}</h3><div class="cuerdas" id="afc">
     const c = $('#afc'); if (!c) return; const L = cuerdas(), h = A.id === 'harp';
     c.innerHTML = L.map((p, i) => `<button type="button" class="b${h ? p % 12 === 0 ? ' cC' : p % 12 === 5 ? ' cF' : '' : ''}${A.ya.has(i) ? ' ya' : ''}" data-tc="${i}" aria-pressed="${A.cu === i}" aria-label="${W.AFIN[A.id].tubo ? 'Note' : 'String ' + (h ? i + 1 : L.length - i)}, ${nota(p)}${A.ya.has(i) ? ', in tune' : ''}">${nota(p)}<small>${oct(p)}</small></button>`).join('') + (A.cu !== null ? '<button type="button" class="b" data-tc="auto">All</button>' : '');
   }
-  /* las cuerdas del arpa en E bemol se nombran con bemoles */
-  const nota = p => A.id === 'harp' && A.af === 'eb' ? Partitura.nombre({ 3: 'Eb', 8: 'Ab', 10: 'Bb' }[p % 12] || NOM[p % 12], G.prefs.latino) : nom(p);
+  /* el arpa en E bemol y las gaitas en C y en B bemol se nombran con bemoles */
+  const nota = p => A.id === 'harp' && A.af === 'eb' || A.id === 'pipes' && /^bb?$|^c$/.test(A.af) && A.af !== 'b' ? Partitura.nombre({ 3: 'Eb', 8: 'Ab', 10: 'Bb' }[p % 12] || NOM[p % 12], G.prefs.latino) : nom(p);
   let mic = null, an = null, hilo = 0, buf = null, L5 = [], quieto = 0, callado = 0, dicho = '';
   const puede = () => { const P = document.permissionsPolicy || document.featurePolicy; try { return !P || P.allowsFeature('microphone'); } catch (e) { return true; } };
   async function enciende() {
@@ -67,7 +75,7 @@ ${A.id ? `<h3>${T.tubo ? 'Notes' : 'Strings'}</h3><div class="cuerdas" id="afc">
     const L = cuerdas(); let meta = Math.round(m), i = null; if (L) { i = A.cu !== null ? A.cu : L.reduce((b, p, j) => Math.abs(p - m) < Math.abs(L[b] - m) ? j : b, 0); meta = L[i]; }
     const c = (m - meta) * 100, z = $('#afi'), T = L && W.AFIN[A.id], e = Math.abs(c) <= 4 ? 'ok' : c < 0 ? 'bajo' : 'alto'; if (!z) return; z.dataset.e = e; $('#afn').innerHTML = `${esc(nota(meta))}<small>${oct(meta)}</small>`; $('#afu').style.left = Math.max(-50, Math.min(50, c)) + 50 + '%';
     $('#afh').textContent = `${num(f || Tono.hz(m, a4()), 1)} Hz · ${Math.round(c) === 0 ? 'spot on' : (Math.abs(c) >= 100 ? num(Math.abs(c) / 100, 1) + ' semitones' : Math.round(Math.abs(c)) + ' cents') + (c < 0 ? ' below' : ' above')}`;
-    di(e === 'ok' ? 'In tune' : L && Math.abs(c) > 250 ? 'Far off: check that it is the right ' + (T.tubo ? 'note' : 'string') : T && T.tubo ? (c < 0 ? 'Flat: push the head in' : 'Sharp: pull the head out') : L ? (c < 0 ? 'Flat: tighten' : 'Sharp: slacken') : c < 0 ? 'Flat' : 'Sharp');
+    di(e === 'ok' ? 'In tune' : L && Math.abs(c) > 250 ? 'Far off: check that it is the right ' + (T.tubo ? 'note' : 'string') : T && A.id === 'pipes' ? (A.af === 'bordones' ? (c < 0 ? 'Flat: push the slide in' : 'Sharp: pull the slide out') : c < 0 ? 'Flat: press the bag a little more' : 'Sharp: ease off the bag a little') : T && T.tubo ? (c < 0 ? 'Flat: push the head in' : 'Sharp: pull the head out') : L ? (c < 0 ? 'Flat: tighten' : 'Sharp: slacken') : c < 0 ? 'Flat' : 'Sharp');
     quieto = e === 'ok' ? quieto + 1 : 0; if (L && quieto === 9 && !A.ya.has(i)) { A.ya.add(i); pintaCuerdas(); if (A.ya.size === L.length) aviso('All in tune.'); } return { meta, c, e, i };
   };
 

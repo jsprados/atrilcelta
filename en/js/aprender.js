@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   const { $, $$, esc, ic, boton, icono, aviso } = UI, D = Datos, G = Guardar, S = Sonido, P = Partitura, X = Digitos, A = App.acciones, C = {}; let T = null, pend = null, act = null; /* act: ejercicio que suena */
-  const NIV = ['First steps', 'Fluency', 'Style', 'With others'], ICO = { base: 'libro', whistle: 'whistle', fiddle: 'violin', guitar: 'guitarra', bouzouki: 'bouzouki', accordion: 'fuelle', bodhran: 'tambor', concertina: 'hexa', harp: 'arpa' };
+  const NIV = ['First steps', 'Fluency', 'Style', 'With others'], ICO = { base: 'libro', whistle: 'whistle', fiddle: 'violin', guitar: 'guitarra', bouzouki: 'bouzouki', accordion: 'fuelle', bodhran: 'tambor', concertina: 'hexa', harp: 'arpa', pipes: 'gaita' }, D8 = new Set(['whistle', 'pipes']); /* D8: instrumentos en D con dos octavas justas */
   C.cargar = () => T ? Promise.resolve(T) : pend || (pend = Promise.all([fetch(Primero.ver('data/curso.json')).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }), Enlaces.cargar().catch(() => null)]).then(([j]) => T = j).catch(e => { pend = null; throw e; }));
   const inst = id => T.find(i => i.id === id), hechas = id => ((G.prefs.curso || {})[id] || []), cuenta = i => hechas(i.id).filter(n => n < i.lec.length).length;
 
@@ -22,8 +22,8 @@
     Z.innerHTML = `<div class="hoja"><h2>${esc(i.n)}</h2><p class="sub">${esc(i.sub)}</p>${i.intro.map(t => `<p>${esc(t)}</p>`).join('')}
 <div class="avc" role="img" aria-label="${cuenta(i)} of ${i.lec.length} lessons done"><i style="width:${cuenta(i) / i.lec.length * 100}%"></i></div>
 <div class="fila-b"><a class="b p" href="#lec-${id}-${(sig < 0 ? 0 : sig) + 1}">${ic('play')}${sig < 0 ? 'Review from the beginning' : h.length ? 'Go on to lesson ' + (sig + 1) : 'Start'}</a>${Taller.AFIN[id] ? `<a class="b" href="#afinador-${id}">${ic('diapason')}Afinar</a>` : id === 'bodhran' ? `<a class="b" href="#metronomo-reel">${ic('metro')}Rhythms by tune type</a>` : ''}</div>
-${i.lec.map((l, n) => (n % 2 === 0 && id !== 'base' ? `<h3>${NIV[n / 2]}</h3>` : n === 0 ? '<h3>Lessons</h3>' : '') + `<a class="lecf" href="#lec-${id}-${n + 1}"><span class="num">${h.includes(n) ? ic('hecho') : n + 1}</span><span><b>${esc(l.t)}</b><small>${esc(l.o)}</small></span></a>`).join('')}
-${id !== 'base' ? `<h3>Repertoire by level</h3><p class="nota">Tunes from the library${id === 'whistle' ? ' that fit on a D whistle' : ''}, the best known at each level. The level is an estimate based on leaps, speed and notes outside the scale.</p><div class="chips w" id="nivs">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="chip" data-a="nivelc" data-v="${n}" data-i="${id}" aria-pressed="${n === 1}">${Historia.NIVEL[n]}</button>`).join('')}</div><ul class="l" id="niv"></ul>` : ''}
+${i.lec.map((l, n) => (n % 2 === 0 && id !== 'base' ? `<h3>${esc((i.niv || NIV)[n / 2])}</h3>` : n === 0 ? '<h3>Lessons</h3>' : '') + `<a class="lecf" href="#lec-${id}-${n + 1}"><span class="num">${h.includes(n) ? ic('hecho') : n + 1}</span><span><b>${esc(l.t)}</b><small>${esc(l.o)}</small></span></a>`).join('')}
+${id !== 'base' ? `<h3>Repertoire by level</h3><p class="nota">Tunes from the library${id === 'whistle' ? ' that fit on a D whistle' : id === 'pipes' ? ' that fit a D chanter' : ''}, the best known at each level. The level is an estimate based on leaps, speed and notes outside the scale.</p><div class="chips w" id="nivs">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="chip" data-a="nivelc" data-v="${n}" data-i="${id}" aria-pressed="${n === 1}">${Historia.NIVEL[n]}</button>`).join('')}</div><ul class="l" id="niv"></ul>` : ''}
 ${recursos(i)}
 <p class="nota">Texts and exercises written for this Atril [Suggestion]. The fingerings have been checked note by note with a program. No course replaces someone who can watch you play: if you can, find some lessons.</p></div>`;
     if (id !== 'base') repertorio(id, 1);
@@ -33,7 +33,7 @@ ${recursos(i)}
     return `<h3>To take it further</h3>${V.length ? `<ul class="l enl">${V.map(x => `<li><a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer"><span class="nom">${esc(x.n)}</span><span class="de">${esc(x.d)}</span></a><span class="sale">${ic('sale')}</span></li>`).join('')}</ul>` : ''}${i.lee.length ? `<p class="nota" style="margin-top:12px">Methods: ${i.lee.map(esc).join('; ')}.</p>` : ''}`;
   }
   function repertorio(id, n) {
-    const u = $('#niv'); if (!u) return; const L = D.buscar({ marcas: new Set(id === 'whistle' ? ['abc', 'whistle'] : ['abc']), estado: G.marcas, orden: 'libros' }).filter(r => r.rep.b !== 'xm' && r.rep.b !== 'yo' && r.rep.ni === n).slice(0, 10); u.innerHTML = L.map(r => filaT(r.rep)).join('');
+    const u = $('#niv'); if (!u) return; const L = D.buscar({ marcas: new Set(D8.has(id) ? ['abc', 'whistle'] : ['abc']), estado: G.marcas, orden: 'libros' }).filter(r => r.rep.b !== 'xm' && r.rep.b !== 'yo' && r.rep.ni === n).slice(0, 10); u.innerHTML = L.map(r => filaT(r.rep)).join('');
   }
   const filaT = o => `<li><a href="#t-${o.id}"><span class="nom">${esc(o.t)}</span><small>${esc(D.tipo(o.r))} · ${App.tono(o.k)} · ${esc(D.corta(o))}${o.ni ? ' · level ' + o.ni : ''}</small></a><div class="dosb">${icono('oyelec', 'play', 'Listen ' + o.t, `data-id="${o.id}"`)}</div></li>`;
   /* la versión con partitura que mejor sirve de una familia */
@@ -49,7 +49,7 @@ ${recursos(i)}
       case 'p': return b.slice(1).map(t => `<p>${esc(t)}</p>`).join('');
       case 'pasos': return `<ol class="pasos">${b[1].map(t => `<li>${esc(t)}</li>`).join('')}</ol>`;
       case 'tip': return `<p class="tip"><b>Tip</b> ${esc(b[1])}</p>`; case 'ojo': return `<p class="tip oj2"><b>Watch out</b> ${esc(b[1])}</p>`;
-      case 'dig': return `<div class="digs${dig === 'accordion' || dig === 'concertina' ? ' anc' : ''}">${b[1].map(p => `<button type="button" data-a="suena" data-p="${p}" aria-label="Hear ${X.nombre(p)}: ${esc(X.texto(dig, p))}"><b>${X.nombre(p)}${dig === 'whistle' && p >= 74 ? '<sup>+</sup>' : ''}</b> ${X.mini(dig, p)} <small>${esc(dig === 'whistle' ? X.texto(dig, p).replace(', blow harder', '') : X.texto(dig, p))}</small></button>`).join('')}</div>`;
+      case 'dig': return `<div class="digs${dig === 'accordion' || dig === 'concertina' ? ' anc' : ''}">${b[1].map(p => `<button type="button" data-a="suena" data-p="${p}" aria-label="Hear ${X.nombre(p)}: ${esc(X.texto(dig, p))}"><b>${X.nombre(p)}${X.sube(dig, p) ? '<sup>+</sup>' : ''}</b> ${X.mini(dig, p)} <small>${esc(X.texto(dig, p).replace(', blow harder', '').replace(', more pressure', ''))}</small></button>`).join('')}</div>`;
       case 'mapa': return `<div class="mapa">${X.mapa(dig)}</div><p class="nota">${esc(b[1])}</p>`;
       case 'esc': EJ.set(q, { q, esc: b[1], sel: 0 }); return `<div class="ejer" data-q="${q}"><h3>Scales</h3><div class="chips w" data-esc="${q}"></div><div class="papel"></div>${mando(q)}${dig ? '<div class="vivo"></div>' : ''}</div>`;
       case 'ej': EJ.set(q, { q, t: b[1], m: b[2], k: b[3], abc: cab(b[2], b[3]) + b[4], bpm: b[5], r: b[7], x: 2 }); return `<div class="ejer" data-q="${q}"><h3>${esc(b[1])}</h3>${b[6] ? `<p>${esc(b[6])}</p>` : ''}<div class="papel"></div>${mando(q)}${dig ? '<div class="vivo"></div>' : ''}</div>`;
@@ -64,7 +64,7 @@ ${recursos(i)}
       case 'ritmos': return `<ul class="l rit">${[['reel', 'cd029c'], ['jig', 'cd084c'], ['slip jig', 'cd155a'], ['hornpipe', 'cd054c'], ['polka', 'cd107b'], ['slide', 'cd097a'], ['waltz', 'cd146a']].map(([r, f]) => { const o = mejor(f), m = o.m, n = Abc.meterLen(m), be = Abc.beatLen(m); return `<li><div class="cu"><span class="nom">${esc(D.tipo(r))}</span><span class="pul" aria-hidden="true">${[...Array(n)].map((_, j) => `<i class="${j % be === 0 ? 'f' : ''}"></i>`).join('')}</span><small>${esc(m)}, ${n / be} beats per bar. Playing ${esc(o.t)}</small></div><div class="dosb">${icono('oyelec', 'play', 'Listen ' + D.tipo(r), `data-id="${o.id}"`)}</div></li>`; }).join('')}</ul>`;
       case 'labo': EJ.set(q, { q, t: 'Workbench', m: b[2], k: b[3], cuerpo: b[1], bpm: 96, r: 'polka', x: 1, labo: 1 }); return `<div class="ejer" data-q="${q}"><h3>Workbench</h3><p>Change letters and numbers and see what happens.</p><label class="sr" for="labo">ABC</label><textarea id="labo" class="abc" rows="3" spellcheck="false" autocapitalize="off">${esc(b[1])}</textarea><div class="papel"></div><p class="nota" id="labe" role="status"></p>${mando(q)}</div>`;
       case 'opc': return `<ul class="l opc">${b[1].map(p => { const O = X.opciones(dig, p); return `<li><div class="cu"><span class="nom">${X.nombre(p)}</span><small>${O.map(o => esc((o.b.m ? (o.b.m === 'izquierda' ? 'left hand, ' : 'right hand, ') : '') + X.fila(o.b.f) + ', button ' + o.b.i + ', ' + (o.d === 'e' ? 'push' : 'pull'))).join('<br>')}</small></div><div class="opm">${X.mini(dig, p)}</div></li>`; }).join('')}</ul>`;
-      case 'tunes': return `<h3>Tunes for this lesson</h3>${b[2] ? `<p>${esc(b[2])}</p>` : ''}<ul class="l">${b[1].map(f => mejor(f, id === 'whistle')).filter(Boolean).map(filaT).join('')}</ul>`;
+      case 'tunes': return `<h3>Tunes for this lesson</h3>${b[2] ? `<p>${esc(b[2])}</p>` : ''}<ul class="l">${b[1].map(f => mejor(f, D8.has(id))).filter(Boolean).map(filaT).join('')}</ul>`;
       case 'lista': return `<h3>Before you go on</h3><div class="chks">${b[1].map(t => `<label class="chk"><input type="checkbox"${h ? ' checked' : ''}> ${esc(t)}</label>`).join('')}</div>`;
     } return ''; }).join('\n');
     Z.innerHTML = `<div class="hoja lec"><p class="sub"><a href="#curso-${id}">${esc(i.n)}</a> · lesson ${n} of ${i.lec.length}</p><h2>${esc(l.t)}</h2><p class="obj">${esc(l.o)}</p>${B}
@@ -76,7 +76,7 @@ ${recursos(i)}
   const mando = q => `<div class="fila-b man"><button type="button" class="b p" data-a="ejtoca" data-q="${q}">${ic('play')}<span>Listen</span></button><button type="button" class="b mini" data-a="ejvel" data-q="${q}" data-v="-1" aria-label="Slower">${ic('menos')}</button><output class="vel"></output><button type="button" class="b mini" data-a="ejvel" data-q="${q}" data-v="1" aria-label="Faster">${ic('mas')}</button></div>`;
   const caja = q => $(`.ejer[data-q="${q}"]`), pinV = e => { const o = $('.vel', caja(e.q)); if (o) o.textContent = e.bpm; };
   /* 24 notas como mucho: una o dos octavas según lo que dé el instrumento */
-  const RANGO = { whistle: [62, 83], fiddle: [55, 83], accordion: [60, 83], concertina: [60, 83], harp: [60, 86], bouzouki: [55, 81], '': [60, 81] };
+  const RANGO = { whistle: [62, 83], fiddle: [55, 83], accordion: [60, 83], concertina: [60, 83], harp: [60, 86], pipes: [62, 83], bouzouki: [55, 81], '': [60, 81] };
   function abcEscala(k, r) {
     const K = Abc.parseKey(k), sm = Abc.sigMap(K.sig), L = 'CDEFGAB'; let li = L.indexOf(K.tonic[0]), oc = 3; const pi = (l, o) => 12 * (o + 1) + Abc.NAT[l] + (sm[l] || 0), txt = (l, o) => o >= 5 ? l.toLowerCase() + "'".repeat(o - 5) : l + ','.repeat(4 - o);
     while (pi(L[li], oc) < r[0]) oc++; const N = [], t0 = pi(L[li], oc), oct = t0 + 24 <= r[1] ? 2 : 1; for (let j = 0; j <= 7 * oct; j++) { const q = li + j; N.push(txt(L[q % 7], oc + Math.floor(q / 7))); }
@@ -86,14 +86,17 @@ ${recursos(i)}
     const c = caja(e.q); if (!c) return; if (e.juego) return juego(e, dig);
     if (e.esc) { const k = e.esc[e.sel]; Object.assign(e, { t: 'Scale of ' + D.tono(k), m: '4/4', k, abc: abcEscala(k, RANGO[dig || '']), bpm: e.bpm || 100, r: 'reel', x: 1 }); $('[data-esc]', c).innerHTML = e.esc.map((x, j) => `<button type="button" class="chip" data-a="ejesc" data-q="${e.q}" data-v="${j}" aria-pressed="${j === e.sel}">${App.tono(x)}</button>`).join(''); }
     if (e.labo) { e.abc = cab(e.m, e.k) + e.cuerpo; const R = Abc.parse(e.abc), w = Abc.check(R); $('#labe').textContent = R.err.length ? 'There is a symbol I do not understand: ' + R.err[0].t + '.' : w.length ? `Bar ${w[0].no} adds up to ${Abc.frac(w[0].d)} eighth notes and should have ${Abc.frac(w[0].e)}.` : `It all adds up: ${R.bars.filter(b => b.d > 1).length} bars.`; }
-    const p = $('.papel', c); if (p) { e.H = P.dibuja(p, e.abc, { ancho: p.clientWidth - 6, zoom: (G.prefs.zoom || 1) * 0.95, acordes: true, latino: G.prefs.latino, letras: G.prefs.letras, toca: k => { const ev = e.H.R.ev[k]; if (ev && !ev.rest) { S.nota(S.op.inst, Math.max(...ev.p), 0.8); vivo(e, Math.max(...ev.p)); } } }); }
+    const p = $('.papel', c); if (p) { e.H = P.dibuja(p, e.abc, { ancho: p.clientWidth - 6, zoom: (G.prefs.zoom || 1) * 0.95, acordes: true, latino: G.prefs.latino, letras: G.prefs.letras, toca: k => { const ev = e.H.R.ev[k]; if (ev && !ev.rest) { S.nota(SUENA[C.inst] || S.op.inst, Math.max(...ev.p), 0.8); vivo(e, Math.max(...ev.p)); } } }); }
     const r = $('.rejx', c); if (r) { r.innerHTML = App.rejilla(Acordes.partes(Abc.parse(e.abc)), G.prefs.latino, true); e.rej = r; }
     if (e.p) celdas(e); pinV(e);
   }
   const CIC = '-GgAar', SIM = Ritmo.SIM, NOMB = Ritmo.NOMBRE;
   function celdas(e) { const c = $('.celdas', caja(e.q)), be = Abc.beatLen(e.m); c.innerHTML = e.p.map((x, j) => `<button type="button" class="k${x === '-' ? '0' : x} ${j % be === 0 ? 'pu' : ''}" data-a="bodc" data-q="${e.q}" data-v="${j}" aria-label="Eighth note ${j + 1}: ${NOMB[x]}. Change"><b>${'GgAa'.includes(x) ? '<i></i>' : SIM[x]}</b><small>${j % 2 ? '↑' : '↓'}</small></button>`).join(''); }
   const golpes = p => Ritmo.golpes(p.join(''));
-  function cola(e) {
+  /* con qué suena cada curso */
+  const SUENA = { accordion: 'accordion', concertina: 'accordion', whistle: 'whistle', fiddle: 'fiddle', bouzouki: 'guitar', harp: 'harp', pipes: 'pipes' };
+  function cola(e) { const s = SUENA[C.inst]; return colaDe(e).map(x => s && !e.p ? Object.assign(x, { inst: s }, s === 'pipes' ? { acomp: 'pipes' } : {}) : x); }
+  function colaDe(e) {
     if (e.p) { const o = e.tune && e.con !== false && mejor(e.tune); if (o && o.m && Abc.meterLen(o.m) === Abc.meterLen(e.m)) return [Object.assign(App.itemDe(o, 1, e.bpm), { id: 'lec-' + e.q, t: e.t + ' with ' + o.t, bod: golpes(e.p) })]; return [{ id: 'lec-' + e.q, t: e.t, abc: cab(e.m, 'D') + ('z' + Abc.meterLen(e.m) + '|').repeat(4), m: e.m, r: e.r, x: e.x, bpm: e.bpm, bod: golpes(e.p) }]; }
     return [{ id: 'lec-' + e.q, t: e.t, abc: e.abc, m: e.m, r: e.r, x: e.x, bpm: e.bpm, pat: e.pat }];
   }
@@ -133,7 +136,7 @@ ${recursos(i)}
   Object.assign(A, {
     ejtoca: b => { const e = EJ.get(b.dataset.q); if (S.sonando && S.cola[0] && S.cola[0].id === 'lec-' + e.q) return S.pausa(); if (act && act !== e && act.V) { act.V.el.textContent = ''; act.V = null; } act = e; App.tocaCola(cola(e), location.hash.slice(1)); if (C.inst && $('.vivo', caja(e.q))) vivo(e, null); },
     ejvel: b => { const e = EJ.get(b.dataset.q), s = S.sonando && S.cola[0] && S.cola[0].id === 'lec-' + e.q; e.bpm = Math.max(30, Math.min(260, e.bpm + b.dataset.v * 6)); pinV(e); if (s) S.tempo(e.bpm / S.cola[0].bpm); },
-    ejesc: b => { const e = EJ.get(b.dataset.q); e.sel = +b.dataset.v; S.pausa(); prepara(e, C.inst); }, suena: b => S.nota(b.dataset.s || { accordion: 'accordion', concertina: 'accordion', whistle: 'whistle', fiddle: 'fiddle', bouzouki: 'guitar', harp: 'harp' }[C.inst] || S.op.inst, +b.dataset.p, 1.4, 0.7),
+    ejesc: b => { const e = EJ.get(b.dataset.q); e.sel = +b.dataset.v; S.pausa(); prepara(e, C.inst); }, suena: b => S.nota(b.dataset.s || SUENA[C.inst] || S.op.inst, +b.dataset.p, 1.4, 0.7),
     bodc: b => { const e = EJ.get(b.dataset.q), j = +b.dataset.v, s = S.sonando && act === e; const i = CIC.indexOf(e.p[j] === 't' ? '-' : e.p[j]); e.p[j] = CIC[(i + 1) % CIC.length]; celdas(e); const n = e.p[j]; if (n !== '-') S.golpe(n.toLowerCase(), n === 'g' || n === 'a' ? 0.45 : 0.9); if (s) { const p = S.ahora(), z = S.op.escala, en = S.op.entrada; S.pausa(); S.preparar(cola(e)); S.op.escala = z; S.op.entrada = 0; S.play(p % S.len); S.op.entrada = en; } },
     resp: b => { const f = b.closest('.quiz'), ok = +f.dataset.ok; for (const x of $$('[data-a=resp]', f)) { x.disabled = true; x.classList.toggle('bien', +x.dataset.v === ok); x.classList.toggle('malo', x === b && +b.dataset.v !== ok); } const p = $('p', f); p.hidden = false; p.textContent = (+b.dataset.v === ok ? 'That\'s it. ' : 'No. ') + p.textContent; },
     jug: b => { const e = EJ.get(b.dataset.q), J = e.J, bien = +b.dataset.v === J.ok, c = caja(e.q); J.tot++; if (bien) { J.bien++; J.racha++; } else J.racha = 0; for (const x of $$('[data-a=jug]', c)) { x.disabled = true; x.classList.toggle('bien', +x.dataset.v === J.ok); x.classList.toggle('malo', x === b && !bien); } $('.jres', c).innerHTML = `<p>${bien ? 'Good.' : 'It was the marked one.'}${J.o ? ` That was <a href="#t-${J.o.id}">${esc(J.o.t)}</a>.` : J.p ? ' ' + esc(X.nombre(J.p) + ': ' + X.texto(C.inst, J.p)) + '.' : ''}</p><button type="button" class="b" data-a="jugotra" data-q="${e.q}">Another</button>`; if (J.p) A.suena({ dataset: { p: J.p } }); },

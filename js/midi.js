@@ -4,7 +4,7 @@
   'use strict';
   const Abc = root.Abc || require('./abc.js'), M = {}, PPN = 480, U = PPN / 2;
   /* programa General MIDI, contando desde 0 */
-  M.GM = { fiddle: 40, whistle: 78, flute: 73, accordion: 21, banjo: 105, piano: 0, guitar: 25, harp: 46 };
+  M.GM = { fiddle: 40, whistle: 78, flute: 73, accordion: 21, banjo: 105, piano: 0, guitar: 25, harp: 46, pipes: 109 };
   const vlq = n => { const b = [n & 127]; while ((n >>= 7)) b.unshift((n & 127) | 128); return b; };
   const txt = s => [...new TextEncoder().encode(String(s))];
   const meta = (k, d) => [0xff, k, ...vlq(d.length), ...d], u16 = n => [n >> 8 & 255, n & 255], u32 = n => [n >>> 24 & 255, n >> 16 & 255, n >> 8 & 255, n & 255];
@@ -25,7 +25,8 @@
     if (T.V && T.V.length) { can(V2, 2, M.GM[op.iv || inst], 'Segunda voz'); for (const n of T.V) nota(V2, 2, q(n.t), q(n.d) - 6, n.p, 50 + 34 * n.v); P.push(V2); }
     if (ac && T.A.length && op.voces) {
       can(A, 1, M.GM[ac], 'Acordes');
-      for (const a of T.A) { const V = op.voces(a.c), d = q(a.d); if (a.q === 'b' || a.q === 'q') { nota(A, 1, q(a.t), Math.min(d * 1.5, 700), a.q === 'b' ? V.bajo : V.quinta, 88 * a.v); if (ac === 'guitar') for (const p of V.v.slice(0, 3)) nota(A, 1, q(a.t), d * 0.9, p, 44 * a.v); } else for (const p of V.v) nota(A, 1, q(a.t), d * 0.9, p, 66 * a.v); }
+      if (ac === 'pipes') { for (const a of T.A) if (a.cam) { for (const p of op.regula(a.c)) nota(A, 1, q(a.t), q(a.dc) * 0.92, p, 60); for (const p of op.bordon(T.seg[a.x].R)) nota(A, 1, q(a.t), q(a.dc), p, 40); } }
+      else for (const a of T.A) { const V = op.voces(a.c), d = q(a.d); if (a.q === 'b' || a.q === 'q') { nota(A, 1, q(a.t), Math.min(d * 1.5, 700), a.q === 'b' ? V.bajo : V.quinta, 88 * a.v); if (ac === 'guitar') for (const p of V.v.slice(0, 3)) nota(A, 1, q(a.t), d * 0.9, p, 44 * a.v); } else for (const p of V.v) nota(A, 1, q(a.t), d * 0.9, p, 66 * a.v); }
       P.push(A);
     }
     if (op.bodhran && T.E.length) { can(D, 9, -1, 'Bodhran'); for (const e of T.E) nota(D, 9, q(e.t), 60, e.q === 'g' ? 64 : e.q === 'a' ? 63 : 37, 100 * e.v); P.push(D); }

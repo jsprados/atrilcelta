@@ -21,18 +21,12 @@
       const b = U.$('.otras', el); if (b) b.onclick = e => { e.stopPropagation(); if (ab) abiertas.delete(clave); else abiertas.add(clave); pinta(); }; if (ac) { const f = U.$(`[data-i="${ac}"]`, el); if (f) f.focus(); }
     }; el.className = 'casillas'; el._casillas = pinta; pinta();
   };
-  /* enlaces de ancho libre: se ven enteros los que caben en «max» renglones y el resto sale al tocar el último */
-  U.renglones = function (el, max, clave) {
-    if (!el) return; const H = [...el.children], b = document.createElement('button'), n = k => '+' + U.n(k, 'version', 'versions'); b.type = 'button'; b.className = 'chip mas-v'; el.append(b);
-    const cabe = (A, W) => { let x = 0, r = 1; for (const a of A) { if (x && x + 7 + a > W) { r++; x = 0; } x += (x ? 7 : 0) + a; } return r <= max; };
-    const pinta = () => {
-      const ab = abiertas.has(clave); H.forEach(h => { h.hidden = false; }); b.hidden = false; b.setAttribute('aria-expanded', ab); b.textContent = ab ? 'Fewer' : n(H.length);
-      const s = getComputedStyle(el), W = el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight), A = H.map(h => h.getBoundingClientRect().width), z = b.getBoundingClientRect().width, ac = H.findIndex(h => h.hasAttribute('aria-current'));
-      if (!W || cabe(A, W)) { b.hidden = true; return; } if (ab) return;
-      let S = []; for (let k = H.length - 1; k > 0; k--) { S = H.map((h, i) => i).filter(i => i < k || i === ac); if (cabe(S.map(i => A[i]).concat(z), W)) break; }
-      H.forEach((h, i) => { h.hidden = !S.includes(i); }); b.textContent = n(H.length - S.length);
-    };
-    b.onclick = e => { e.stopPropagation(); if (abiertas.has(clave)) abiertas.delete(clave); else abiertas.add(clave); pinta(); }; el._casillas = pinta; pinta();
+  /* tira que se desliza de lado, en un solo renglón: enseña el elemento actual y difumina el borde por el que sigue */
+  U.tira = function (el) {
+    if (!el) return; const mide = () => { const r = el.scrollWidth - el.clientWidth, x = el.scrollLeft; el.classList.toggle('iz', x > 4); el.classList.toggle('de', x < r - 4); }, a = U.$('[aria-current]', el);
+    if (a && a.offsetLeft + a.offsetWidth > el.clientWidth - 30) el.scrollLeft = a.offsetLeft - Math.max(16, (el.clientWidth - a.offsetWidth) / 2); el.addEventListener('scroll', mide, { passive: true }); el._casillas = mide; mide();
+    /* con ratón, la rueda la mueve de lado mientras quede tira; al llegar al final, sigue la página */
+    el.addEventListener('wheel', e => { if (e.shiftKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; const x = el.scrollLeft; el.scrollLeft += e.deltaY; if (el.scrollLeft !== x) e.preventDefault(); }, { passive: false });
   };
   const remide = q => { for (const e of U.$$(q)) if (e._casillas) e._casillas(); }; let ancho = innerWidth; addEventListener('resize', () => { if (innerWidth === ancho) return; ancho = innerWidth; remide('.casillas,.vers'); });
   if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => remide('.vers')); /* con la letra definitiva cambian los anchos */

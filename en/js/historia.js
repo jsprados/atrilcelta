@@ -40,7 +40,7 @@
     const L = []; L.push(`${P.length} ${P.length === 1 ? 'part' : 'parts'}: ${P.map(p => p.l + ', ' + compases(p) + ' bars' + (p.x > 1 ? ', repeated' : '')).slice(0, 8).join('; ')}.`);
     L.push(`It goes from ${nota(mn)} to ${nota(mx)} and uses ${pc.length} different notes${pc.length === 5 ? ': it is pentatonic, very easy to ornament and vary' : pc.length === 6 ? ': one note of the scale is missing, and that gap allows chords with no third' : ''}.`);
     if (pc.includes(0) && pc.includes(1)) L.push('Both C natural and C# appear: watch which one is played where. On the whistle, C natural is oxxooo.'); if (pc.includes(5) && pc.includes(6)) L.push('It mixes F natural and F#.');
-    L.push(o.wh ? 'It fits completely on a D whistle.' : mn < 62 ? 'It goes below low D: on a D whistle some notes have to change octave.' : mx > 83 ? 'It goes above high B: it has to be adapted for the whistle and for first position on the fiddle.' : 'It has a note that needs a half-hole on a D whistle.');
+    L.push(o.wh ? 'All of it fits a D whistle and the uilleann pipes chanter.' + (mx === 84 ? ' On the pipes, high C natural needs a key.' : '') : mn < 62 ? 'It goes below low D: on a D whistle some notes have to change octave.' : mx > 83 ? 'It goes above high B: it has to be adapted for the whistle and for first position on the fiddle.' : 'It has a note that needs a half-hole on a D whistle.');
     if (mn >= 62 && mx <= 83) L.push('On the fiddle it is played in first position without using the G string.'); if (sal / E.length > 0.12) L.push(`It has many big leaps, of up to ${may} semitones: practise the string or octave changes separately.`); return { L, ni: o.ni };
   };
   /* el mismo título en otros sitios, en otra pestaña */

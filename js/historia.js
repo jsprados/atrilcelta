@@ -40,7 +40,7 @@
     const L = []; L.push(`${P.length} ${P.length === 1 ? 'parte' : 'partes'}: ${P.map(p => p.l + ' de ' + compases(p) + (p.x > 1 ? ', con repetición' : '')).slice(0, 8).join('; ')}.`);
     L.push(`Va de la ${nota(mn)} a la ${nota(mx)} y usa ${pc.length} notas distintas${pc.length === 5 ? ': es pentatónico, muy fácil de adornar y de variar' : pc.length === 6 ? ': le falta una nota de la escala, y ese hueco permite acordes sin tercera' : ''}.`);
     if (pc.includes(0) && pc.includes(1)) L.push('Aparecen C natural y C#: fíjate en cuál toca en cada sitio. En whistle, la C natural es oxxooo.'); if (pc.includes(5) && pc.includes(6)) L.push('Mezcla F natural y F#.');
-    L.push(o.wh ? 'Cabe entero en un whistle en D.' : mn < 62 ? 'Baja de la D grave: en whistle en D hay que cambiar de octava alguna nota.' : mx > 83 ? 'Pasa de la B aguda: en whistle y en primera posición de violín hay que adaptarlo.' : 'Lleva alguna nota que en whistle en D pide medio agujero.');
+    L.push(o.wh ? 'Cabe entero en un whistle en D y en el chanter de la gaita irlandesa.' + (mx === 84 ? ' En la gaita, la C natural aguda pide llave.' : '') : mn < 62 ? 'Baja de la D grave: en whistle en D hay que cambiar de octava alguna nota.' : mx > 83 ? 'Pasa de la B aguda: en whistle y en primera posición de violín hay que adaptarlo.' : 'Lleva alguna nota que en whistle en D pide medio agujero.');
     if (mn >= 62 && mx <= 83) L.push('En violín se toca en primera posición y sin la cuerda de G.'); if (sal / E.length > 0.12) L.push(`Tiene muchos saltos grandes, hasta de ${may} semitonos: estudia los cambios de cuerda o de octava por separado.`); return { L, ni: o.ni };
   };
   /* el mismo título en otros sitios, en otra pestaña */
