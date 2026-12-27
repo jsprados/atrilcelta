@@ -51,6 +51,7 @@
     BE: ['The Best Irish Songs in the World, by Peter Evans and Paul Honey', 'lyrics, melody and piano arrangement, with chords'], FAM: ['Famous Irish Songs, by Armin Woods and Stefan Kohl', 'lyrics, melody and chords'],
     EMI: ['The Ernest Newton Community Song Book', 'lyrics, melody and piano arrangement'],
     JOA: ['P. W. Joyce, Ancient Irish Music (1873)', 'melody with piano arrangement, some with words'], JOF: ['P. W. Joyce, Old Irish Folk Music and Songs (1909)', 'words and melody, no chords'],
+    HRD: ['David Herd, The Ancient and Modern Scots Songs (1769)', 'lyrics only'], SHI: ['Hugh Shields, Narrative Singing in Ireland (1993)'],
     SITM: ['Aloys Fleischmann (ed.), Sources of Irish Traditional Music, c. 1600-1855, volume II', 'melody from the old edition'],
     300: ['Grey Larsen, 300 Gems of Irish Music for All Instruments'], MII: ['Mark Fitzgerald and John O\'Flynn (eds.), Music and Identity in Ireland and Beyond (2014)'], MCN: ['Richard Parfitt, Musical Culture and the Spirit of Irish Nationalism, 1848-1972'],
     GTS: ['Susan H. Motherway, The Globalization of Irish Traditional Song Performance (2013)'], OTA: ['Rosemary Day, On the Air: 100 Years of Irish Radio (2026)']
