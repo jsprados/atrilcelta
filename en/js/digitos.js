@@ -4,7 +4,7 @@
   'use strict';
   const X = {}, NOM = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'B♭', 'B'], esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   X.nombre = p => NOM[((p % 12) + 12) % 12];
-  X.INST = { whistle: 'D whistle', fiddle: 'Fiddle', accordion: 'B/C accordion', concertina: 'Concertina C/G', mandolina: 'Mandolin or tenor banjo GDAE', bouzouki: 'Bouzouki GDAD', harp: 'Irish lever harp', pipes: 'Uilleann pipes in D' };
+  X.INST = { whistle: 'D whistle', fiddle: 'Fiddle', accordion: 'B/C accordion', concertina: 'Concertina C/G', mandolina: 'Irish mandolin or GDAE tenor banjo', bouzouki: 'Bouzouki GDAD', harp: 'Irish lever harp', pipes: 'Uilleann pipes in D' };
   /* x tapado, o abierto, h medio agujero; de arriba abajo */
   const W = { 62: 'xxxxxx', 63: 'xxxxxh', 64: 'xxxxxo', 65: 'xxxxho', 66: 'xxxxoo', 67: 'xxxooo', 68: 'xxhooo', 69: 'xxoooo', 70: 'xhoooo', 71: 'xooooo', 72: 'oxxooo', 73: 'oooooo', 74: 'oxxxxx', 75: 'xxxxxh', 76: 'xxxxxo', 77: 'xxxxho', 78: 'xxxxoo', 79: 'xxxooo', 80: 'xxhooo', 81: 'xxoooo', 82: 'xhoooo', 83: 'xooooo', 84: 'oxxxoo', 85: 'oooooo', 86: 'oxxxxx' };
   /* chanter de la gaita irlandesa en D, digitación cerrada: pulgar, tres agujeros de la mano de arriba, cuatro de la de abajo y el extremo (x sobre la rodilla, o levantado); después, la llave.
@@ -45,7 +45,7 @@
     if (inst === 'harp') { const a = X.arpa(p); if (!a) return 'outside the harp\'s range'; const q = 'string ' + X.nombre(a.b), col = a.b % 12 === 0 ? ', red' : a.b % 12 === 5 ? ', blue' : ''; return q + col + (a.pal ? ', lever up' : ''); }
     if (inst === 'fiddle') { const q = X.cuerda(inst, p); if (!q || q.s > 8) return q ? q.n + ' string, change position' : 'not on the fiddle'; return q.n + ' string, ' + (q.s ? (q.s === 1 || q.s === 3 ? 'low ' : q.s === 6 ? 'high ' : '') + 'finger ' + DEDO[q.s] : 'open'); }
     if (inst === 'accordion' || inst === 'concertina') { const o = X.opciones(inst, p)[0]; if (!o) return 'not on this instrument'; return (o.b.m ? (o.b.m === 'izquierda' ? 'left hand, ' : 'right hand, ') : '') + X.fila(o.b.f) + ', button ' + o.b.i + ', ' + (o.d === 'e' ? 'push' : 'pull'); }
-    const q = X.cuerda(inst, p); return q ? q.n + ' string, ' + (q.s ? 'fret ' + q.s : 'open') : 'off the fingerboard';
+    const q = X.cuerda(inst, p); return q ? q.n + ' string, ' + (q.s ? 'fret ' + q.s + (inst === 'mandolina' && q.s < 8 ? ', finger ' + Math.ceil(q.s / 2) : '') : 'open') : 'off the fingerboard';
   };
   X.tiene = (inst, p) => inst === 'whistle' ? !!W[p] : inst === 'pipes' ? !!G[p] : inst === 'harp' ? !!X.arpa(p) : inst === 'accordion' || inst === 'concertina' ? !!X.opciones(inst, p).length : (q => !!q && (inst !== 'fiddle' || q.s <= 8))(X.cuerda(inst, p));
 

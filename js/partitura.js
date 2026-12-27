@@ -23,6 +23,10 @@
   /* quita del texto lo que la página ya muestra fuera (títulos, tipo) */
   const soloMusica = t => t.replace(/^(T|C|S|B|R|O|A|H|N|Z|D|F|G|Q):.*\n/gm, '');
 
+  /* tablatura de abcjs, debajo de cada pentagrama: la línea de arriba es la cuerda más aguda */
+  const TAB = { mandolin: { instrument: 'mandolin', label: '', tuning: ['G,', 'D', 'A', 'e'] }, guitar: { instrument: 'guitar', label: '', tuning: ['E,', 'A,', 'D', 'G', 'B', 'e'] } };
+  P.tabla = k => TAB[k] ? [Object.assign({ hideTabSymbol: false }, TAB[k])] : undefined;
+
   P.dibuja = function (el, abc, o) {
     o = o || {}; const W = Math.max(220, o.ancho || el.clientWidth || 340), z = (o.zoom || 1) * (o.sy && W < 480 ? 0.9 : 1); let t = soloMusica(abc);
     if (o.acordes === false) t = Abc.stripChords(t);
@@ -33,7 +37,7 @@
     el.textContent = '';
     const caja = document.createElement('div'); el.append(caja);
     const V = ABCJS.renderAbc(caja, P.entra(Z2 ? Z2.txt : t), {
-      staffwidth: W - 3 * z, scale: z, add_classes: true, foregroundColor: 'currentColor', selectionColor: 'currentColor', paddingleft: 1, paddingright: 2, paddingtop: 2, paddingbottom: o.pie || 6, ...(o.sy ? { minPadding: 5 } : {}),
+      staffwidth: W - 3 * z, scale: z, add_classes: true, foregroundColor: 'currentColor', selectionColor: 'currentColor', paddingleft: 1, paddingright: 2, paddingtop: 2, paddingbottom: o.pie || 6, ...(o.sy ? { minPadding: 5 } : {}), ...(o.tab && !Z2 && !o.sy ? { tablature: P.tabla(o.tab) } : {}),
       clickListener: o.toca ? (e, n, c) => { const k = e && e.startChar >= off ? evento(e.startChar - off, e.endChar - off) : -1; if (k >= 0) o.toca(k, e.startChar); } : undefined, selectTypes: o.toca ? ['note', 'gracenotes'] : [],
       format: { gchordfont: 'Helvetica ' + (o.fuente || 15) + ' bold', vocalfont: 'Helvetica ' + (o.sy ? 11 : 12), partsfont: 'Helvetica 14 bold', annotationfont: 'Helvetica 12', repeatfont: 'Helvetica 12', wordsfont: 'Helvetica 12', stretchlast: 0.55 }
     })[0];

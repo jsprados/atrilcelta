@@ -5,7 +5,7 @@
   const { $, $$, esc, ic, boton } = UI, S = Sonido, G = Guardar, M = {};
   M.PISTAS = { mel: 'Melodía', ac: 'Acordes', v2: 'Segunda voz', bo: 'Bodhrán', me: 'Metrónomo' };
   const VOL = { mel: 'vm', ac: 'va', v2: 'vv', bo: 'vb', me: 'vc' }, LADO = { mel: 'pm', v2: 'pv' };
-  M.ACOMP = { guitar: 'Guitarra', piano: 'Piano', harp: 'Arpa', accordion: 'Acordeón, notas largas', pipes: 'Gaita: bordones y reguladores' };
+  M.ACOMP = { guitar: 'Guitarra', mandolin: 'Mandolina', piano: 'Piano', harp: 'Arpa', accordion: 'Acordeón, notas largas', pipes: 'Gaita: bordones y reguladores' };
   M.on = k => k === 'mel' ? !S.op.mm : k === 'ac' ? !S.op.ma && !!S.op.acomp : k === 'v2' ? App.v2on() && !S.op.m2 : k === 'bo' ? !S.op.mb : !S.op.mc;
   /* lo guardado por versiones anteriores: allí el volumen a cero o «Ninguno» querían decir apagado */
   M.lee = s => { s = Object.assign({}, s); if (s.mb === undefined) { s.mb = !(s.vb > 0); if (s.mb) delete s.vb; s.mc = !(s.vc > 0); if (s.mc) delete s.vc; if (s.acomp === '') { s.ma = true; s.acomp = 'guitar'; } } return s; };

@@ -12,7 +12,7 @@
   W.AFIN = {
     guitar: { n: 'Guitarra', s: 'guitar', a: { std: ['Estándar, EADGBE', [40, 45, 50, 55, 59, 64]], dropd: ['Drop D, DADGBE', [38, 45, 50, 55, 59, 64]], dadgad: ['DADGAD', [38, 45, 50, 55, 57, 62]] } },
     fiddle: { n: 'Violín', s: 'fiddle', a: { std: ['GDAE', [55, 62, 69, 76]], aeae: ['AEAE, para tunes en A', [57, 64, 69, 76]] } },
-    mandolin: { n: 'Mandolina', s: 'banjo', dos: 1, a: { std: ['GDAE', [55, 62, 69, 76]] } },
+    mandolin: { n: 'Mandolina irlandesa', s: 'mandolin', dos: 1, a: { std: ['GDAE, como el violín', [55, 62, 69, 76]], gdad: ['GDAD, abierta', [55, 62, 69, 74]], aeae: ['AEAE, para tunes en A', [57, 64, 69, 76]], octava: ['Mandolina de octava, GDAE', [43, 50, 57, 64]] } },
     tenor: { n: 'Banjo tenor', s: 'banjo', a: { std: ['GDAE irlandés, una octava bajo el violín', [43, 50, 57, 64]], cgda: ['CGDA', [48, 55, 62, 69]] } },
     bouzouki: { n: 'Bouzouki', s: 'guitar', dos: 1, a: { gdad: ['GDAD', [43, 50, 57, 62]], gdae: ['GDAE', [43, 50, 57, 64]], adad: ['ADAD', [45, 50, 57, 62]] } },
     banjo5: { n: 'Banjo de cinco cuerdas', s: 'banjo', a: { g: ['Sol abierto, gDGBD', [67, 50, 55, 59, 62]] } },

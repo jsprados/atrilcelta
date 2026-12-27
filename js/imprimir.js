@@ -1,4 +1,4 @@
-/* Impresión: compone un PDF en A4 con partituras, chuletas de primeros compases, rejillas o lista de temas. */
+/* Impresión: compone un PDF en A4 con partituras, chuletas de primeros compases, rejillas o lista de temas. La vista previa enseña ese mismo PDF y deja cambiar tamaño, márgenes y saltos de página. */
 (function (root) {
   'use strict';
   const { $, esc, ic, hoja, aviso, dur } = UI, D = Datos, G = Guardar; const I = {}; let libs = null;
@@ -6,11 +6,12 @@
   const cargar = () => libs || (libs = (async () => { await guion('lib/jspdf.umd.min.js'); await guion('lib/svg2pdf.umd.min.js'); if (root.Compartir) await guion('lib/qrcode.min.js'); })().catch(e => { libs = null; throw e; }));
   /* las fuentes propias del PDF solo cubren el alfabeto latino occidental */
   const lat = s => String(s || '').replace(/♭/g, 'b').replace(/♯/g, '#').replace(/→/g, '>').replace(/×/g, 'x').replace(/[“”]/g, '"').replace(/[’‘]/g, "'").replace(/[\u2010\u2011]/g, '-').replace(/…/g, '...').replace(/[^\u0000-\u00ff]/g, c => { const n = c.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); return /^[\u0000-\u00ff]+$/.test(n) ? n : ''; });
-  const MG = 14, AN = 182, ALTO = 283;
+  /* márgenes: el lateral lo elige quien imprime. Abajo quedan siempre 14 mm para el pie */
+  let MG = 14, AN = 182, ALTO = 283, SUP = 18; const margen = m => { MG = m; AN = 210 - 2 * m; SUP = m + 4; ALTO = Math.min(283, 297 - m); };
   /* en la web propia, la dirección va al pie de cada página y un QR en la primera abre lo mismo que se imprime */
   const WEB = root.Compartir ? location.host + location.pathname.replace(/(index\.html)?$/, '').replace(/\/$/, '') : '', dirT = async o => root.Compartir ? Compartir.deTune(o) : '', dirS = async (s, t) => root.Compartir ? Compartir.de(s, t) : '';
   class Hoja {
-    constructor(pie, p, url) { this.p = p || new root.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true }); this.y = MG + 4; this.pie = pie; this.C = new Map(); this.Y = new Map(); this.qs = this.qb = 0; if (url) this.qr(url); this.p.setTextColor(20); }
+    constructor(pie, p, url) { this.p = p || new root.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true }); this.y = SUP; this.pie = pie; this.marcas = []; this.C = new Map(); this.Y = new Map(); this.qs = this.qb = 0; if (url) this.qr(url); this.p.setTextColor(20); }
     /* arriba a la derecha. Cuanto más largo el enlace, más grande; si no cabe en 36 mm, se queda solo la dirección del pie */
     qr(u) {
       if (u.length > 850) return; const p = this.p, c = root.qrcode(0, u.length > 90 ? 'L' : 'M'); c.addData(u, 'Byte'); c.make(); const n = c.getModuleCount(), m = n < 34 ? 0.6 : n < 60 ? 0.5 : 36 / n, s = n * m, x = MG + AN - s, y = 9; p.setFillColor(0);
@@ -19,16 +20,16 @@
     }
     /* lo que no es texto empieza por debajo del QR; los renglones de texto se quedan a su izquierda */
     get junto() { return this.y < this.qb && this.p.getNumberOfPages() === 1; } libra() { if (this.junto) this.y = this.qb; }
-    hueco(h) { if (this.y + h > ALTO) this.salta(); } salta() { this.Y.set(this.p.getNumberOfPages(), this.y); this.p.addPage(); this.y = MG + 4; }
+    hueco(h) { if (this.y + h > ALTO) this.salta(); } salta() { this.Y.set(this.p.getNumberOfPages(), this.y); this.p.addPage(); this.y = SUP; }
     /* procedencia y licencia de lo que hay en esta página */
     usa(o) { const t = D.credito(o), n = this.p.getNumberOfPages(); if (t) (this.C.get(n) || this.C.set(n, new Set()).get(n)).add(t); }
     txt(t, z, o) { o = o || {}; const p = this.p; p.setFont(o.f || 'helvetica', o.e || 'normal'); p.setFontSize(z); p.setTextColor(o.g || 20); const L = p.splitTextToSize(lat(t), Math.min(o.w || AN, this.junto ? AN - this.qs - 5 : AN)), h = z * 0.3528 * 1.22; for (const l of L) { this.hueco(h); p.text(l, (o.x || MG), this.y + z * 0.3); this.y += h; } }
-    titulo(t, sub, min) { this.hueco(min || 44); this.txt(t, 19, { f: 'times', e: 'bold' }); if (sub) this.txt(sub, 9.5, { g: 90 }); this.y += 2; }
+    titulo(t, sub, min, z) { z = Math.max(0.62, Math.min(1.25, z || 1)); this.hueco((min || 44) * z); this.txt(t, 19 * z, { f: 'times', e: 'bold' }); if (sub) this.txt(sub, 9.5 * Math.max(0.8, z), { g: 90 }); this.y += 2 * z; }
     talla(s) { const v = (s.getAttribute('viewBox') || '').split(/\s+/).map(Number); return v.length === 4 ? [v[2], v[3], true] : [+s.getAttribute('width') || s.getBoundingClientRect().width, +s.getAttribute('height') || s.getBoundingClientRect().height, false]; }
     async svg(s, k, x) { this.libra(); const [w, h, vb] = this.talla(s); if (w * k > AN) k = AN / w; this.hueco(h * k); if (!vb) s.setAttribute('viewBox', `0 0 ${w} ${h}`); await this.p.svg(s, { x: x || MG, y: this.y, width: w * k, height: h * k }); this.y += h * k; }
-    rejilla(P, latino) {
-      this.libra(); const p = this.p, n = 8, cw = (AN - 13) / n, h = 9.5; p.setTextColor(20);
-      for (const q of P) { let c = 0; while (c < q.c.length) { const f = q.c.slice(c, c + n); this.hueco(h + 1); const y = this.y; if (!c) { p.setFont('times', 'bold'); p.setFontSize(15); p.text(lat(q.l).slice(0, 7), MG, y + 6.4); if (q.x > 1) { p.setFont('helvetica', 'normal'); p.setFontSize(8); p.text('x' + q.x, MG, y + 9.4); } } p.setDrawColor(60); p.setLineWidth(0.5); p.line(MG + 13, y, MG + 13, y + h); f.forEach((b, i) => { const x = MG + 13 + i * cw; p.setLineWidth(i % 4 === 3 || i === f.length - 1 ? 0.5 : 0.2); p.line(x + cw, y, x + cw, y + h); const t = b.ch.map(a => a.t === '·' ? '.' : lat(Partitura.nombre(a.t, latino))); if (b.sigue !== undefined && b.sigue !== null && b.ch.length) t.unshift('.'); if (!t.length) t.push(b.sigue ? '.' : ''); if (b.v) { p.setFont('helvetica', 'normal'); p.setFontSize(7); p.text(b.v + '.', x + 0.8, y + 2.6); } p.setFont('helvetica', 'bold'); let z = 12; const s = t.join('  '); p.setFontSize(z); while (p.getTextWidth(s) > cw - 2 && z > 6) p.setFontSize(z -= 0.5); p.text(s, x + cw / 2, y + 6.3, { align: 'center' }); }); this.y += h + 1; c += n; } this.y += 1.5; }
+    rejilla(P, latino, g) {
+      g = g || 1; this.libra(); const p = this.p, n = g > 1.15 ? 4 : 8, cw = (AN - 13) / n * (g < 1 ? Math.max(g, 0.6) : 1), h = 9.5 * g; p.setTextColor(20);
+      for (const q of P) { let c = 0; while (c < q.c.length) { const f = q.c.slice(c, c + n); this.hueco(h + g); const y = this.y; if (!c) { p.setFont('times', 'bold'); p.setFontSize(15 * Math.min(g, 1.1)); p.text(lat(q.l).slice(0, 7), MG, y + 6.4 * g); if (q.x > 1) { p.setFont('helvetica', 'normal'); p.setFontSize(8 * Math.min(g, 1.1)); p.text('x' + q.x, MG, y + 9.4 * g); } } p.setDrawColor(60); p.setLineWidth(0.5); p.line(MG + 13, y, MG + 13, y + h); f.forEach((b, i) => { const x = MG + 13 + i * cw; p.setLineWidth(i % 4 === 3 || i === f.length - 1 ? 0.5 : 0.2); p.line(x + cw, y, x + cw, y + h); const t = b.ch.map(a => a.t === '·' ? '.' : lat(Partitura.nombre(a.t, latino))); if (b.sigue !== undefined && b.sigue !== null && b.ch.length) t.unshift('.'); if (!t.length) t.push(b.sigue ? '.' : ''); if (b.v) { p.setFont('helvetica', 'normal'); p.setFontSize(7 * g); p.text(b.v + '.', x + 0.8, y + 2.6 * g); } p.setFont('helvetica', 'bold'); let z = 12 * g; const s = t.join('  '); p.setFontSize(z); while (p.getTextWidth(s) > cw - 2 && z > 5) p.setFontSize(z -= 0.5); p.text(s, x + cw / 2, y + 6.3 * g, { align: 'center' }); }); this.y += h + g; c += n; } this.y += 1.5 * g; }
     }
     /* letra por estrofas, con los acordes encima. Prueba a una columna, a dos y con letra algo menor hasta que cabe en la página; si no hay manera, sigue en la siguiente */
     planLetra(E, o) {
@@ -48,10 +49,10 @@
     }
     letra(E, o) {
       this.libra(); const p = this.p, { plan, prueba, base, sg, sep, w2 } = this.planLetra(E, o); let P = null, nueva = false;
-      P = prueba(this.y); if (!P && o.desde) { P = prueba(MG + 4); nueva = true; } if (nueva) this.salta(); if (!P) { const q = plan(base, this.y, true); P = q.largo < (w2 - sg) * 1.3 ? q : plan(base, this.y, false); }
+      P = prueba(this.y); if (!P && o.desde) { P = prueba(SUP); nueva = true; } if (nueva) this.salta(); if (!P) { const q = plan(base, this.y, true); P = q.largo < (w2 - sg) * 1.3 ? q : plan(base, this.y, false); }
       const { z, hl, dos, B, hueco } = P; let col = 0, y0 = this.y, bajo = y0; const otra = () => { bajo = Math.max(bajo, this.y); if (dos && !col) { col = 1; this.y = y0; } else { this.salta(); y0 = bajo = this.y; col = 0; } };
       B.forEach((b, i) => {
-        if (i === P.corte) otra(); else if (!P.cabe && this.y > y0 && this.y + b.h > ALTO && b.h < ALTO - MG - 4) otra();
+        if (i === P.corte) otra(); else if (!P.cabe && this.y > y0 && this.y + b.h > ALTO && b.h < ALTO - SUP) otra();
         for (const l of b.L) {
           if (this.y + l.h > ALTO + 0.01) otra();
           const xx = MG + (col ? w2 + sep : 0) + sg; if (l.es) { p.setDrawColor(10, 96, 112); p.setLineWidth(0.7); p.line(xx - 4, this.y, xx - 4, this.y + l.h); }
@@ -66,61 +67,106 @@
       const p = this.p, corta = S => { p.setFont('helvetica', 'normal'); p.setFontSize(6); return [...S].flatMap(t => p.splitTextToSize(lat(t), AN)); }, cabe = (i, R) => 287.4 - R.length * 2.4 > (this.Y.get(i) || 0); p.setPage(p.getNumberOfPages()); this.Y.set(p.getNumberOfPages(), this.y);
       /* al pie de cada página si cabe; si en alguna no cabe, además todas juntas al final */
       if ([...this.C].some(([i, S]) => !cabe(i, corta(S)))) { const T = [...new Set([...this.C.values()].flatMap(S => [...S]))]; this.y += 3; this.hueco(8 + T.length * 6); this.txt('Fuentes y licencias', 9, { e: 'bold' }); for (const t of T) this.txt(t, 7, { g: 90 }); this.Y.set(p.getNumberOfPages(), this.y); }
-      const n = p.getNumberOfPages(); for (let i = 1; i <= n; i++) { p.setPage(i); const R = corta(this.C.get(i) || []); if (cabe(i, R)) { p.setTextColor(110); R.forEach((t, j) => p.text(t, MG, 287.4 - (R.length - 1 - j) * 2.4)); } p.setPage(i); p.setFont('helvetica', 'normal'); p.setFontSize(8); p.setTextColor(110); const d = (WEB ? WEB + '  ·  ' : '') + i + ' / ' + n, w = p.getTextWidth(d); p.text(d, MG + AN, 291, { align: 'right' }); if (WEB) p.link(MG + AN - w, 288, w, 4, { url: Compartir.base() }); const T = p.splitTextToSize(lat(this.pie), AN - w - 6); p.text(T[0] + (T.length > 1 ? '...' : ''), MG, 291); } return { blob: p.output('blob'), n, nombre }; }
+      const n = p.getNumberOfPages(); for (let i = 1; i <= n; i++) { p.setPage(i); const R = corta(this.C.get(i) || []); if (cabe(i, R)) { p.setTextColor(110); R.forEach((t, j) => p.text(t, MG, 287.4 - (R.length - 1 - j) * 2.4)); } p.setPage(i); p.setFont('helvetica', 'normal'); p.setFontSize(8); p.setTextColor(110); const d = (WEB ? WEB + '  ·  ' : '') + i + ' / ' + n, w = p.getTextWidth(d); p.text(d, MG + AN, 291, { align: 'right' }); if (WEB) p.link(MG + AN - w, 288, w, 4, { url: Compartir.base() }); const T = p.splitTextToSize(lat(this.pie), AN - w - 6); p.text(T[0] + (T.length > 1 ? '...' : ''), MG, 291); } return { blob: p.output('blob'), n, nombre, marcas: this.marcas }; }
   }
   /* hoja de ensayo: ocupa lo mismo, pero no dibuja. Sirve para saber si un set cabe en una página */
   class Ensayo extends Hoja {
-    constructor(H) { super('', H.p); this.y = H.y; } hueco() { } salta() { } usa() { }
-    txt(t, z, o) { o = o || {}; const p = this.p; p.setFont(o.f || 'helvetica', o.e || 'normal'); p.setFontSize(z); this.y += p.splitTextToSize(lat(t), o.w || AN).length * z * 0.3528 * 1.22; }
-    async svg(s, k) { const [w, h] = this.talla(s); this.y += h * Math.min(k, AN / w); }
-    rejilla(P) { for (const q of P) this.y += Math.ceil(q.c.length / 8) * 10.5 + 1.5; }
-    letra(E, o) { const { plan, prueba, base } = this.planLetra(E, o); this.y += (prueba(this.y) || plan(base, this.y, false)).alto; }
+    constructor(H) { super('', H.p); this.y = H.y; this.qs = H.qs; this.qb = H.qb; } hueco() { } salta() { } usa() { }
+    txt(t, z, o) { o = o || {}; const p = this.p; p.setFont(o.f || 'helvetica', o.e || 'normal'); p.setFontSize(z); this.y += p.splitTextToSize(lat(t), Math.min(o.w || AN, this.junto ? AN - this.qs - 5 : AN)).length * z * 0.3528 * 1.22; }
+    async svg(s, k) { this.libra(); const [w, h] = this.talla(s); this.y += h * Math.min(k, AN / w); }
+    rejilla(P, l, g) { this.libra(); g = g || 1; const n = g > 1.15 ? 4 : 8; for (const q of P) this.y += (Math.ceil(q.c.length / n) * 10.5 + 1.5) * g; }
+    letra(E, o) { this.libra(); const { plan, prueba, base } = this.planLetra(E, o); this.y += (prueba(this.y) || plan(base, this.y, false)).alto; }
   }
   /* dibuja fuera de la pantalla y pasa cada pentagrama al PDF, para poder cortar la página entre líneas */
+  const YA = new Map(), suelta = () => { for (const x of YA.values()) x.c.remove(); YA.clear(); };
   async function musica(H, abc, o) {
+    const clave = JSON.stringify([abc, o, AN]); let x = YA.get(clave); if (!x) { x = dibuja(abc, o); YA.set(clave, x); if (YA.size > 400) { const k = YA.keys().next().value; YA.get(k).c.remove(); YA.delete(k); } }
+    for (const s of x.S) await H.svg(s, x.k); H.y += 2;
+  }
+  function dibuja(abc, o) {
     const c = document.createElement('div'); c.style.cssText = 'position:fixed;left:-4000px;top:0;width:900px;color:#111;background:#fff'; document.body.append(c); const k = 0.238 * (o.z || 1), w = AN / k;
-    try {
+    {
       let t = abc.replace(/^(T|C|S|B|R):.*\n/gm, ''); if (o.sin) t = Abc.stripChords(t); t = o.rec ? Partitura.recorte(t, o.rec).replace(/\[P:[^\]]*\]/g, '') : Abc.reflow(t, { width: o.zr ? AN / 0.238 / o.zr : w, chords: !o.sin, sy: o.sy }); if (o.sy && !o.rec) t = Abc.words(t, o.sy);
       if (o.rec) { const z = Abc.splitHeader(t).bodyAt; t = t.slice(0, z) + t.slice(z).replace(/\n/g, ' ') + '\n'; }
       const z2 = o.v2 && !o.rec ? Voz2.junta(t, Abc.parse(t), o.v2.op, o.v2.partes) : null; if (z2) t = z2.txt;
-      ABCJS.renderAbc(c, Partitura.entra(t), { staffwidth: w - 3, scale: 1, oneSvgPerLine: true, paddingleft: 1, paddingright: 2, paddingtop: 0, paddingbottom: 0, foregroundColor: '#111', ...(o.sy ? { minPadding: 5 } : {}), format: { gchordfont: 'Helvetica 15 bold', vocalfont: 'Helvetica 11', partsfont: 'Helvetica 14 bold', repeatfont: 'Helvetica 12', annotationfont: 'Helvetica 12', stretchlast: o.rec ? true : 0.55 } });
+      ABCJS.renderAbc(c, Partitura.entra(t), { staffwidth: w - 3, scale: 1, oneSvgPerLine: true, paddingleft: 1, paddingright: 2, paddingtop: 0, paddingbottom: 0, foregroundColor: '#111', ...(o.sy ? { minPadding: 5 } : {}), ...(o.tab && !z2 && !o.sy && !o.rec ? { tablature: Partitura.tabla(o.tab) } : {}), format: { gchordfont: 'Helvetica 15 bold', vocalfont: 'Helvetica 11', partsfont: 'Helvetica 14 bold', repeatfont: 'Helvetica 12', annotationfont: 'Helvetica 12', stretchlast: o.rec ? true : 0.55 } });
       Partitura.sale(c); if (o.latino && !o.sin) for (const q of c.querySelectorAll('.abcjs-chord tspan, text')) if (Abc.parseChord(q.textContent.trim()) && !q.children.length) q.textContent = lat(Partitura.nombre(q.textContent.trim(), true));
       /* las fuentes del PDF no tienen sostenido, bemol ni comillas curvas: se escriben con letras que sí tienen */
       for (const q of c.querySelectorAll('text, tspan')) if (!q.children.length && /[^\u0000-\u00ff]/.test(q.textContent)) q.textContent = lat(q.textContent);
       for (const q of c.querySelectorAll('[font-family]')) q.setAttribute('font-family', q.getAttribute('font-family').replace(/["']/g, '').toLowerCase());
-      for (const s of [...c.querySelectorAll('svg')]) await H.svg(s, k); H.y += 2;
-    } finally { c.remove(); }
+    }
+    return { c, k, S: [...c.querySelectorAll('svg')] };
   }
   const sub = (o, k, x) => [D.tipo(o.r), o.m, k ? D.tono(k) : '', o.tp ? 'negra = ' + o.tp : '', o.c, '[' + D.cita(o) + ']', x].filter(Boolean).join(' · ');
   async function tune(H, o, abc, op, x) {
     const tr = (x && x.tr) || 0, le = Canciones.letraDe(o), nada = !o.abc && !o.g, R = abc && Abc.parse(abc), k = R ? Abc.keyName(R.key) : o.k && tr ? Abc.keyName(Abc.newKey(Abc.parseKey(o.k), tr)) : o.k, ac = R && R.bars.some(b => b.chords.length);
-    H.titulo((x && x.num ? x.num + '. ' : '') + o.t, sub(o, o.k ? k : '', nada ? '' : x && x.x), op.tipo === 'chuleta' ? 40 : 48); H.usa(o);
+    H.titulo((x && x.num ? x.num + '. ' : '') + o.t, sub(o, o.k ? k : '', nada ? '' : x && x.x), op.tipo === 'chuleta' ? 40 : 48, op.z); H.usa(o);
     /* lo que solo tiene letra sale con su letra, sea cual sea lo que se imprima */
     if (le && (op.tipo === 'letra' || nada)) H.letra(op.tipo === 'chuleta' ? [[le[0][0].slice(0, 5)]] : le, { z: op.z, tr, K: o.k, latino: op.latino, sin: op.sin });
-    else if (op.tipo === 'acordes' || !o.abc) { if (o.g) H.rejilla(App.rejFicha(o.g), op.latino); else if (ac) H.rejilla(Acordes.partes(R), op.latino); else H.txt(nada ? 'Sin partitura en Atril. Está en [' + D.cita(o) + '].' : (o.n || []).join(' ') || 'Sin acordes en la fuente.', 10, { g: 60 }); }
-    else await musica(H, abc, { z: op.z, zr: op.zr, sin: op.sin, latino: op.latino, rec: op.tipo === 'chuleta' ? 4 : 0, v2: op.v2 && op.tipo === 'partitura' ? App.v2de(o.r, abc) : null, sy: op.tipo === 'chuleta' ? null : o.sy });
+    else if (op.tipo === 'acordes' || !o.abc) { if (o.g) H.rejilla(App.rejFicha(o.g), op.latino, op.z); else if (ac) H.rejilla(Acordes.partes(R), op.latino, op.z); else H.txt(nada ? 'Sin partitura en Atril. Está en [' + D.cita(o) + '].' : (o.n || []).join(' ') || 'Sin acordes en la fuente.', 10, { g: 60 }); }
+    else await musica(H, abc, { z: op.z, zr: op.zr, sin: op.sin, tab: op.tab, latino: op.latino, rec: op.tipo === 'chuleta' ? 4 : 0, v2: op.v2 && op.tipo === 'partitura' ? App.v2de(o.r, abc) : null, sy: op.tipo === 'chuleta' ? null : o.sy });
     if (op.tipo === 'partitura' && o.abc && le && le.length > 1) { H.y += 2; H.letra(le.slice(1), { z: (op.z || 1) * 0.92, sin: 1, desde: 1 }); }
-    if (op.tipo !== 'chuleta' && o.w && o.w.length) H.txt(o.w.map(([n, d, e]) => `Compás ${n}: suma ${d} corcheas de ${e}, como en ${o.b === 'll' ? 'el PDF' : 'el libro'}.`).join(' '), 8, { g: 110 }); H.usa(o); H.y += 3;
+    if (op.tipo !== 'chuleta' && o.w && o.w.length) H.txt(o.w.map(([n, d, e]) => `Compás ${n}: suma ${d} corcheas de ${e}, como en ${o.b === 'll' ? 'el PDF' : 'el libro'}.`).join(' '), 8, { g: 110 }); H.usa(o); H.y += 3 * Math.min(1, op.z || 1);
   }
-  function ventana(tit, tipos, hacer, nombre) {
-    const op = I.op || (I.op = { z: 1, sin: false, v2: true }); if (!tipos.some(t => t[0] === op.tipo)) op.tipo = tipos[0][0]; let listo = null;
-    const d = hoja(tit, `<div class="chips w">${tipos.map(([k, t]) => `<button type="button" class="chip" data-k="${k}" aria-pressed="${op.tipo === k}">${t}</button>`).join('')}</div><p class="nota" id="ixp"></p><label class="c">Tamaño<select id="iz"><option value="1">Normal</option><option value="1.25"${op.z === 1.25 ? ' selected' : ''}>Grande</option><option value="0.82"${op.z === 0.82 ? ' selected' : ''}>Pequeño, más música por página</option></select></label>${tipos[0][3] ? '' : `<label class="chk"><input type="checkbox" id="isin"${op.sin ? ' checked' : ''}> Sin acordes en la partitura</label>${App.v2on() ? `<label class="chk"><input type="checkbox" id="iv2"${op.v2 ? ' checked' : ''}> Con la segunda voz en otro pentagrama</label>` : ''}`}<div class="fila-b"><button type="button" class="b p" id="iya">${ic('impresora')}Crear PDF</button></div><div id="iest" role="status"></div><p class="nota">Se descarga un PDF en A4. Para imprimirlo, ábrelo y usa la opción de imprimir del móvil o del ordenador.</p>`);
-    const ex = () => { $('#ixp', d).textContent = (tipos.find(t => t[0] === op.tipo) || [])[2] || ''; }; ex(); let para = false; d.addEventListener('close', () => { para = true; });
+  /* visor del propio PDF, para enseñarlo antes de guardarlo. Solo se pide al abrir esta ventana */
+  let visor = null; const cargaVisor = () => visor || (visor = guion('lib/pdf.min.js').then(() => { root.pdfjsLib.GlobalWorkerOptions.workerSrc = Primero.ver('lib/pdf.worker.min.js'); return root.pdfjsLib; }).catch(e => { visor = null; throw e; }));
+  const MARG = [[6, 'Mínimos, 6 mm'], [10, 'Estrechos, 10 mm'], [14, 'Normales, 14 mm'], [20, 'Anchos, 20 mm'], [25, 'Para encuadernar, 25 mm']], TAM = [50, 60, 70, 82, 90, 100, 110, 125, 140];
+  function ventana(tit, tipos, hacer, nombre, conSets) {
+    const op = I.op || (I.op = { z: 1, mg: 14, sal: 'auto', sin: false, v2: true }); if (!tipos.some(t => t[0] === op.tipo)) op.tipo = tipos[0][0]; op.cortes = new Map(); op.tab = G.prefs.tab || ''; let listo = null, turno = 0, reloj = 0, curso = null, doc = null, vig = null, para = false, foco = null;
+    const SAL = [['auto', 'Donde haga falta, sin partir ningún tune'], ...(conSets ? [['set', 'Cada set en hoja nueva']] : []), ...(conSets !== undefined ? [['tune', 'Cada tune en hoja nueva']] : [])];
+    const d = hoja(tit, `<div class="chips w">${tipos.map(([k, t]) => `<button type="button" class="chip" data-k="${k}" aria-pressed="${op.tipo === k}">${t}</button>`).join('')}</div><p class="nota" id="ixp"></p>
+<div class="dos"><label class="c">Tamaño<select id="iz">${TAM.map(n => `<option value="${n / 100}"${Math.round(op.z * 100) === n ? ' selected' : ''}>${n} %${n === 100 ? ', normal' : n === 82 ? ', pequeño' : n === 125 ? ', grande' : ''}</option>`).join('')}</select></label><label class="c">Márgenes<select id="img">${MARG.map(([n, x]) => `<option value="${n}"${op.mg === n ? ' selected' : ''}>${x}</option>`).join('')}</select></label></div>
+${SAL.length > 1 ? `<label class="c" id="isalc">Saltos de página<select id="isal">${SAL.map(([k, x]) => `<option value="${k}">${x}</option>`).join('')}</select></label>` : ''}${tipos[0][3] ? '' : `<label class="chk"><input type="checkbox" id="isin"${op.sin ? ' checked' : ''}> Sin acordes en la partitura</label><label class="chk"><input type="checkbox" id="itab"${op.tab ? ' checked' : ''}> Con tablatura de mandolina</label>${App.v2on() ? `<label class="chk"><input type="checkbox" id="iv2"${op.v2 ? ' checked' : ''}> Con la segunda voz en otro pentagrama</label>` : ''}`}<div class="fila-b"><button type="button" class="b p" id="iya">${ic('impresora')}Crear PDF</button></div><div id="iest" role="status"></div><h3>Vista previa</h3><p class="nota" id="ivn"></p><div id="iprev"></div><p class="nota">Se descarga un PDF en A4. Para imprimirlo, ábrelo y usa la opción de imprimir del móvil o del ordenador, con la escala al 100 %.</p>`);
+    d.classList.add('previa-pdf');
+    const ex = () => { $('#ixp', d).textContent = (tipos.find(t => t[0] === op.tipo) || [])[2] || ''; const s = $('#isalc', d); if (s) { s.hidden = op.tipo === 'lista'; const v = op.tipo === 'cuaderno' && !op.saltoPuesto ? 'set' : op.sal; $('#isal', d).value = SAL.some(x => x[0] === v) ? v : 'auto'; } }; ex();
+    d.addEventListener('close', () => { para = true; turno++; clearTimeout(reloj); if (vig) vig.disconnect(); if (doc) doc.destroy(); suelta(); });
+    const est = h => { $('#iest', d).innerHTML = h; };
+    /* compone con lo que hay puesto; si cambia algo a mitad, se deja y se empieza otra vez */
+    function compone() {
+      const yo = ++turno, antes = curso; listo = null; return curso = (async () => {
+        await antes; if (yo !== turno || para) return null;
+        est('<div class="lin"><i></i></div><p class="nota">Preparando…</p>');
+        try {
+          await cargar(); await document.fonts.ready; if (yo !== turno) return null; margen(op.mg);
+          const r = await hacer(Object.assign({}, op, { sal: ($('#isal', d) || {}).value || 'auto', latino: !!G.prefs.latino }), async (n, t) => { const l = $('#iest .lin i', d); if (l) l.style.width = n / t * 100 + '%'; const p = $('#iest p', d); if (p) p.textContent = `Componiendo ${n} de ${t}…`; await new Promise(q => setTimeout(q)); if (yo !== turno || para) throw new Error('cancelado'); });
+          if (yo !== turno || para) return null; r.nombre = nombre(op) + '.pdf'; listo = r; est(`<p class="nota">${UI.n(r.n, 'página', 'páginas')}.${r.marcas.some(m => m.chico) ? ' Algún tune más largo que una hoja se ha encogido para no partirlo.' : ''}${r.marcas.some(m => m.parte) ? ' Hay un tune que no cabe en una hoja ni encogido: sigue en la siguiente.' : ''}</p>`); ensena(r, yo); return r;
+        } catch (err) { if (yo !== turno || para) return null; est(`<p class="nota">${/jspdf|svg2pdf/.test(err.message) ? 'No se han podido cargar las herramientas de PDF. Comprueba la conexión.' : 'No se ha podido componer el PDF.'}</p>`); console.error(err); return null; } finally { margen(14); }
+      })();
+    }
+    const cambia = ms => { listo = null; turno++; clearTimeout(reloj); reloj = setTimeout(compone, ms === undefined ? 250 : ms); };
+    /* una página por hoja, dibujada al acercarse; encima, un botón por tune para poner o quitar el salto */
+    async function ensena(r, yo) {
+      const z = $('#iprev', d), nota = $('#ivn', d), arriba = z.scrollTop; let L; try { L = await cargaVisor(); } catch (e) { nota.textContent = 'No se ha podido cargar la vista previa. El PDF sí se puede crear.'; return; }
+      const nuevo = await L.getDocument({ data: new Uint8Array(await r.blob.arrayBuffer()), isEvalSupported: false }).promise; if (yo !== turno || para) { nuevo.destroy(); return; } if (doc) doc.destroy(); doc = nuevo; if (vig) vig.disconnect();
+      nota.textContent = r.marcas.length > 1 ? 'Cada tune lleva su botón: pulsa para que empiece en hoja nueva, o para juntarlo con el anterior.' : '';
+      z.innerHTML = Array.from({ length: r.n }, (_, i) => `<figure class="pg"><div class="ho"><canvas data-pg="${i + 1}" role="img" aria-label="Página ${i + 1} de ${r.n}"></canvas>${r.marcas.map((m, j) => [m, j]).filter(([m, j]) => m.pg === i + 1 && j).map(([m]) => `<button type="button" class="salto${m.mano !== undefined ? ' mano' : ''}" data-salto="${esc(m.k)}" data-v="${m.salto ? 0 : 1}" style="top:${(m.y / 297 * 100).toFixed(2)}%" aria-label="${esc((m.salto ? 'Juntar con el anterior: ' : 'Empezar en hoja nueva: ') + m.n)}">${m.salto ? 'Juntar' : 'Salto'}</button>`).join('')}</div><figcaption>${i + 1} / ${r.n}</figcaption></figure>`).join('');
+      z.scrollTop = arriba; if (foco) { const n = [...z.querySelectorAll('[data-salto]')].find(x => x.dataset.salto === foco); foco = null; if (n) n.focus({ preventScroll: true }); } vig = new IntersectionObserver(E => { for (const e of E) if (e.isIntersecting) { vig.unobserve(e.target); pinta(e.target); } }, { root: z, rootMargin: '700px' }); for (const c of z.querySelectorAll('canvas')) vig.observe(c);
+      async function pinta(c) { try { const p = await nuevo.getPage(+c.dataset.pg), w = c.parentElement.clientWidth || 300, v0 = p.getViewport({ scale: 1 }), v = p.getViewport({ scale: w / v0.width * Math.min(2, devicePixelRatio || 1) }); c.width = Math.round(v.width); c.height = Math.round(v.height); await p.render({ canvasContext: c.getContext('2d'), viewport: v }).promise; c.dataset.ya = 1; } catch (e) { if (yo === turno && !para) console.error(e); } }
+    }
     d.addEventListener('click', async e => {
-      const c = e.target.closest('[data-k]'); if (c) { op.tipo = c.dataset.k; for (const x of d.querySelectorAll('[data-k]')) x.setAttribute('aria-pressed', x === c); ex(); listo = null; $('#iest', d).textContent = ''; }
-      if (e.target.closest('#iotra') && listo) UI.baja(listo.nombre, listo.blob);
+      const c = e.target.closest('[data-k]'); if (c && !c.dataset.salto) { op.tipo = c.dataset.k; op.cortes.clear(); for (const x of d.querySelectorAll('.chips [data-k]')) x.setAttribute('aria-pressed', x === c); ex(); cambia(0); }
+      const s = e.target.closest('[data-salto]'); if (s) { const k = s.dataset.salto, v = s.dataset.v === '1'; op.cortes.set(k, v); foco = k; cambia(0); }
       if (e.target.closest('#iya')) {
-        const b = $('#iya', d), s = $('#iest', d); if (b.disabled) return; b.disabled = true; s.innerHTML = '<div class="lin"><i></i></div><p class="nota">Preparando…</p>';
-        try { await cargar(); await document.fonts.ready; listo = await hacer(Object.assign({}, op, { latino: !!G.prefs.latino }), async (n, t) => { const l = $('.lin i', s); if (l) l.style.width = n / t * 100 + '%'; const p = $('p', s); if (p) p.textContent = `Componiendo ${n} de ${t}…`; await new Promise(r => setTimeout(r)); if (para) throw new Error('cancelado'); }); listo.nombre = nombre(op) + '.pdf'; const ok = await UI.baja(listo.nombre, listo.blob); s.innerHTML = `<p class="nota">${ok ? 'Hecho' : 'El PDF está preparado'}: ${UI.n(listo.n, 'página', 'páginas')}.</p><button type="button" class="b" id="iotra">${ok ? 'Descargar otra vez' : 'Descargar'}</button>`; }
-        catch (err) { if (!para) s.innerHTML = `<p class="nota">${/jspdf|svg2pdf/.test(err.message) ? 'No se han podido cargar las herramientas de PDF. Comprueba la conexión.' : 'No se ha podido componer el PDF.'}</p>`; if (!para) console.error(err); } b.disabled = false;
+        const b = $('#iya', d); if (b.disabled) return; b.disabled = true; if (!listo) { clearTimeout(reloj); await compone(); } const r = listo; if (r && !para) { const ok = await UI.baja(r.nombre, r.blob); est(`<p class="nota">${ok ? 'Hecho' : 'El PDF está preparado'}: ${UI.n(r.n, 'página', 'páginas')}.</p>`); } b.disabled = false;
       }
-    }); d.addEventListener('change', e => { if (e.target.id === 'iz') op.z = +e.target.value; if (e.target.id === 'isin') op.sin = e.target.checked; if (e.target.id === 'iv2') op.v2 = e.target.checked; });
+    });
+    d.addEventListener('change', e => { const x = e.target; if (x.id === 'iz') op.z = +x.value; if (x.id === 'img') op.mg = +x.value; if (x.id === 'isal') { op.sal = x.value; op.saltoPuesto = true; op.cortes.clear(); } if (x.id === 'isin') op.sin = x.checked; if (x.id === 'iv2') op.v2 = x.checked; if (x.id === 'itab') { op.tab = x.checked ? 'mandolin' : ''; if (op.tab) op.v2 = false; const v = $('#iv2', d); if (v) v.checked = op.v2; } cambia(); });
+    cambia(0);
+  }
+  /* coloca un tune. Nunca lo parte si cabe en una página: pasa a la siguiente o, si es más largo que una hoja entera, se encoge hasta el 60 %. Los saltos puestos a mano mandan */
+  async function bloque(H, op, clave, nombre, haz, sal) {
+    const c = op.cortes && op.cortes.get(clave), vacia = () => H.y <= SUP + 0.5; let z = op.z, chico = false;
+    if (c === true || c === undefined && sal) { if (!vacia()) H.salta(); }
+    const mide = async (y, k) => { const e = new Ensayo(H); if (y !== H.y) e.qb = 0; e.y = y; await haz(e, Object.assign({}, op, { z: k })); return e.y - 5 * Math.min(1, k); };
+    let fin = await mide(H.y, z); if (fin > ALTO && !vacia() && c !== false) { const f2 = await mide(SUP, z); if (f2 <= ALTO || fin - H.y > (ALTO - SUP) * 0.6 || ALTO - H.y < (ALTO - SUP) * 0.4) { H.salta(); fin = f2; } }
+    if (fin > ALTO) for (const k of [0.94, 0.88, 0.82, 0.76, 0.7, 0.65, 0.6]) { if (await mide(H.y, op.z * k) <= ALTO) { z = op.z * k; chico = true; break; } }
+    H.marcas.push({ k: clave, n: nombre, pg: H.p.getNumberOfPages(), y: H.y, salto: vacia(), mano: c, chico, parte: fin > ALTO && !chico }); await haz(H, Object.assign({}, op, { z }));
   }
   const PIE = (root.ATRIL ? ATRIL.nombre : 'Atril de música celta') + ' · ' + new Date().toLocaleDateString('es-ES');
   const TT = o => Canciones.letraDe(o) ? [D.conAc(o, Canciones.letraDe(o)) ? ['letra', 'Letra y acordes', 'La letra entera, con cada acorde encima de su sílaba.'] : ['letra', 'Letra', 'La letra entera, estrofa a estrofa.', 1], ...(o.abc ? [['partitura', 'Partitura con letra', 'La melodía con la primera estrofa debajo y las demás al final.']] : []), ...(o.abc || o.g ? [['acordes', 'Solo acordes', 'La rejilla por partes, para acompañar.']] : [])] : [['partitura', 'Partitura', 'Toda la melodía, con sus acordes si los tiene.'], ['acordes', 'Solo acordes', 'La rejilla por partes, para acompañar.']];
-  I.hojaTune = (o, tr) => ventana('Imprimir', TT(o), async op => { const H = new Hoja(o.t + ' [' + D.cita(o) + '] · ' + PIE, null, await dirT(o)); let t = o.abc ? D.abcCorto(o) : null; if (t && tr) t = Abc.transpose(t, tr); await tune(H, o, t, op, { tr }); return H.fin(); }, op => UI.fichero(o.t + (op.tipo === 'acordes' ? ' acordes' : op.tipo === 'letra' ? ' letra' : '')));
+  I.hojaTune = (o, tr) => ventana('Imprimir', TT(o), async op => { const H = new Hoja(o.t + ' [' + D.cita(o) + '] · ' + PIE, null, await dirT(o)); let t = o.abc ? D.abcCorto(o) : null; if (t && tr) t = Abc.transpose(t, tr); await bloque(H, op, 't', o.t, (h, q) => tune(h, o, t, q, { tr })); return H.fin(); }, op => UI.fichero(o.t + (op.tipo === 'acordes' ? ' acordes' : op.tipo === 'letra' ? ' letra' : '')));
   const TS = [['partitura', 'Partituras', 'Cada tune completo.'], ['chuleta', 'Chuleta', 'Los cuatro primeros compases de cada tune, para recordar cómo empieza.'], ['acordes', 'Acordes', 'Rejillas por partes, para acompañar.']];
-  I.hojaSet = s => ventana('Imprimir el set', TS, async (op, av) => { const H = new Hoja(s.n + ' · ' + PIE, null, await dirS(s, 'set')); H.txt(s.n, 24, { f: 'times', e: 'bold' }); H.txt(Sets.tipo(s) + ' · ' + s.T.map(x => Partitura.nombre(Sets.tono(x) || '?', false)).join(' > ') + ' · ' + dur(Sets.dur(s)) + (s.cita ? ' · [' + s.cita + ']' : ''), 10, { g: 90 }); H.y += 4; if (s.nota) { H.txt(s.nota, 10); H.y += 3; } const L = s.T.filter(x => x.o); for (let i = 0; i < L.length; i++) { await av(i + 1, L.length); const x = L[i]; await tune(H, x.o, abcDe(x), op, { num: i + 1, x: 'x' + x.x, tr: x.tr }); } return H.fin(); }, op => UI.fichero(s.n + ' ' + op.tipo));
+  I.hojaSet = s => ventana('Imprimir el set', TS, async (op, av) => { const H = new Hoja(s.n + ' · ' + PIE, null, await dirS(s, 'set')); H.txt(s.n, 24, { f: 'times', e: 'bold' }); H.txt(Sets.tipo(s) + ' · ' + s.T.map(x => Partitura.nombre(Sets.tono(x) || '?', false)).join(' > ') + ' · ' + dur(Sets.dur(s)) + (s.cita ? ' · [' + s.cita + ']' : ''), 10, { g: 90 }); H.y += 4; if (s.nota) { H.txt(s.nota, 10); H.y += 3; } const L = s.T.filter(x => x.o); for (let i = 0; i < L.length; i++) { await av(i + 1, L.length); const x = L[i]; await bloque(H, op, String(i), x.o.t, (h, q) => tune(h, x.o, abcDe(x), q, { num: i + 1, x: 'x' + x.x, tr: x.tr }), op.sal === 'tune' && i); } return H.fin(); }, op => UI.fichero(s.n + ' ' + op.tipo), false);
   /* el orden de la sesión; devuelve dónde ha quedado cada número, para apuntar después su página */
   function lista(H, s, op, cuad) {
     H.libra(); const p = H.p, sitio = []; let ac = 0;
@@ -135,22 +181,20 @@
     return sitio;
   }
   const abcDe = x => { const t = x.o.abc ? D.abcCorto(x.o) : null; return t && x.tr ? Abc.transpose(t, x.tr) : t; };
-  /* un set por hoja. Si no cabe, primero se encoge sin tocar los cortes de línea y después se meten más compases por línea; si ni así, ocupa dos hojas */
+  /* el cuaderno: cabecera del set y sus tunes. Con un set por hoja, primero se encoge sin tocar los cortes de línea y después se meten más compases por línea; si ni así, ocupa dos hojas sin partir ningún tune */
   const TALLAS = [[1, 1], [0.96, 1], [0.92, 1], [0.88, 1], [0.84, 1], [0.8, 1], [0.76, 1], [0.72, 1], [0.84], [0.8], [0.76], [0.72]];
   async function hojaDe(H, q, i, op) {
-    const T = q.set.T.filter(x => x.o), monta = async (h, [z, r]) => {
-      h.txt((q.num || i + 1) + '. ' + Sets.nomP(q, i), 24, { f: 'times', e: 'bold' }); h.txt([T.map(x => Partitura.nombre(Sets.tono(x) || '?', false)).join(' > '), dur(Sets.dur(q.set)), q.quien ? 'arranca ' + q.quien : ''].filter(Boolean).join(' · '), 10, { g: 90 }); if (q.set.nota) h.txt(q.set.nota, 9.5); h.y += 3;
-      for (const x of T) await tune(h, x.o, abcDe(x), Object.assign({}, op, { tipo: 'partitura', z: z * op.z, zr: r ? op.z : 0 }), { x: 'x' + x.x, tr: x.tr });
-    };
-    for (const z of TALLAS) { const e = new Ensayo(H); await monta(e, z); if (e.y - 5 <= ALTO) { await monta(H, z); return z; } }
-    await monta(H, TALLAS[0]); return null;
+    const T = q.set.T.filter(x => x.o), kz = Math.max(0.65, Math.min(1.15, op.z)), cab = h => { h.txt((q.num || i + 1) + '. ' + Sets.nomP(q, i), 24 * kz, { f: 'times', e: 'bold' }); h.txt([T.map(x => Partitura.nombre(Sets.tono(x) || '?', false)).join(' > '), dur(Sets.dur(q.set)), q.quien ? 'arranca ' + q.quien : ''].filter(Boolean).join(' · '), 10 * Math.max(0.85, kz), { g: 90 }); if (q.set.nota) h.txt(q.set.nota, 9.5); h.y += 3 * kz; };
+    const de = (x, j, z, r) => (h, o) => { if (!j) cab(h); return tune(h, x.o, abcDe(x), Object.assign({}, o, { tipo: 'partitura', z: (o.z || 1) * z, zr: r ? op.z : 0 }), { x: 'x' + x.x, tr: x.tr }); }, toca = T.some((x, j) => j && op.cortes.has(i + '-' + j)), nueva = op.sal !== 'auto'; let t = [1, 0];
+    if (op.sal === 'set' && !toca) { if (op.cortes.get(i + '-0') !== false && H.y > SUP + 0.5) H.salta(); for (const z of TALLAS) { const e = new Ensayo(H); for (const [j, x] of T.entries()) await de(x, j, z[0], z[1])(e, op); if (e.y - 5 <= ALTO) { t = z; break; } } }
+    let pg = 0; for (const [j, x] of T.entries()) { const n = H.marcas.length; await bloque(H, op, i + '-' + j, x.o.t, de(x, j, t[0], t[1]), j ? op.sal === 'tune' : nueva); if (!j) pg = H.marcas[n].pg; } return pg;
   }
   I.hojaSesion = s => ventana('Imprimir la sesión', [['lista', 'Lista', 'El orden con duraciones, tonalidades y quién arranca. Ideal para el suelo o el atril.'], ['cuaderno', 'Cuaderno', 'Índice con páginas y cada set en su hoja, con las partituras.'], ...TS], async (op, av) => {
     const H = new Hoja(s.n + ' · ' + PIE, null, await dirS(s, 'ses')), cu = op.tipo === 'cuaderno'; H.txt(s.n, 26, { f: 'times', e: 'bold' }); H.txt([s.fecha ? UI.fecha(s.fecha) : '', s.lugar, UI.n(s.I.length, 'número', 'números'), dur(Sets.durSes(s)) + ' en total'].filter(Boolean).join(' · '), 10.5, { g: 90 }); H.y += 5;
-    if (op.tipo === 'lista' || cu) { if (s.nota) { H.txt(s.nota, 10); H.y += 3; } const sitio = lista(H, s, cu ? Object.assign({}, op, { z: 1 }) : op, cu); if (!cu) return H.fin(); const pg = [];
-      for (let i = 0; i < s.I.length; i++) { await av(i + 1, s.I.length); const q = s.I[i]; if (!q.set || !q.set.T.some(x => x.o)) continue; H.salta(); pg[i] = H.p.getNumberOfPages(); await hojaDe(H, q, i, op); }
+    if (op.tipo === 'lista' || cu) { if (s.nota) { H.txt(s.nota, 10); H.y += 3; } const sitio = lista(H, s, cu ? Object.assign({}, op, { z: Math.max(0.7, Math.min(1.1, op.z)) }) : op, cu); if (!cu) return H.fin(); const pg = [];
+      for (let i = 0; i < s.I.length; i++) { await av(i + 1, s.I.length); const q = s.I[i]; if (!q.set || !q.set.T.some(x => x.o)) continue; if (!pg.length) H.salta(); pg[i] = await hojaDe(H, q, i, op); }
       pg.forEach((n, i) => { H.p.setPage(sitio[i][0]); H.p.setFont('helvetica', 'bold'); H.p.setFontSize(11); H.p.setTextColor(20); H.p.text('p. ' + n, MG + AN, sitio[i][1] + 5, { align: 'right' }); }); return H.fin(); }
-    const L = s.I.flatMap((q, i) => q.set ? q.set.T.filter(x => x.o).map((x, j) => ({ x, num: (q.num || i + 1) + (q.set.T.length > 1 ? (/[a-z]$/.test(q.num || '') ? '-' + (j + 1) : 'abcdefgh'[j]) : '') })) : []); for (let i = 0; i < L.length; i++) { await av(i + 1, L.length); const { x, num } = L[i]; await tune(H, x.o, abcDe(x), op, { num, x: 'x' + x.x, tr: x.tr }); } return H.fin();
-  }, op => UI.fichero(s.n + ' ' + op.tipo));
-  I._ = { Hoja, tune, cargar }; root.Imprimir = I; void esc; void aviso;
+    const L = s.I.flatMap((q, i) => q.set ? q.set.T.filter(x => x.o).map((x, j) => ({ x, i, j, num: (q.num || i + 1) + (q.set.T.length > 1 ? (/[a-z]$/.test(q.num || '') ? '-' + (j + 1) : 'abcdefgh'[j]) : '') })) : []); for (let i = 0; i < L.length; i++) { await av(i + 1, L.length); const { x, num, j } = L[i]; await bloque(H, op, L[i].i + '-' + j, x.o.t, (h, q) => tune(h, x.o, abcDe(x), q, { num, x: 'x' + x.x, tr: x.tr }), i && (op.sal === 'tune' || op.sal === 'set' && !j)); } return H.fin();
+  }, op => UI.fichero(s.n + ' ' + op.tipo), true);
+  I._ = { Hoja, tune, cargar, margen, suelta }; root.Imprimir = I; void esc; void aviso;
 })(self);

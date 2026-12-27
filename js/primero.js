@@ -19,7 +19,7 @@
 
   /* El principio de la lista viene ya escrito en la página, para que se vea al momento. No vale si se entra por otra dirección o si la lista está puesta de otra manera. */
   P.sinPrevia = () => H.classList.add('sinprevia');
-  if (!/^#?(tunes)?$/.test(location.hash) || guardado && (guardado.sininc || guardado.orden && guardado.orden !== 'libros')) P.sinPrevia(); else addEventListener('hashchange', P.sinPrevia, { once: true });
+  if (!/^#?(tunes)?$/.test(location.hash) || guardado && (guardado.sininc || guardado.orden && guardado.orden !== 'titulo')) P.sinPrevia(); else addEventListener('hashchange', P.sinPrevia, { once: true });
 
   /* dirección con su versión: así nunca se mezclan ficheros de dos versiones */
   P.ver = u => u + (root.ATRIL && root.ATRIL.v ? '?v=' + root.ATRIL.v : '');

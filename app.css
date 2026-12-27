@@ -28,6 +28,7 @@ svg.i.lleno{fill:currentColor;stroke:none}
 /* cabecera y navegación */
 #cab{background:var(--rojo);color:#fff;display:flex;align-items:center;gap:4px;min-height:calc(50px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) max(6px,env(safe-area-inset-right,0px)) 0 max(6px,env(safe-area-inset-left,0px));flex:none}
 #cab h1{font-size:25px;flex:1;padding-left:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#marca{display:flex;align-items:center;gap:9px;color:inherit;text-decoration:none;min-height:44px;width:fit-content;max-width:100%}#marca svg{width:36px;height:36px;flex:none}#marca span{overflow:hidden;text-overflow:ellipsis}
 #cab .ic{color:#fff}#cab .ic[aria-pressed=true] svg{fill:currentColor}
 #cab :focus-visible{outline-color:#fff}#idioma{font-weight:700;font-size:16px}
 #nav{display:grid;grid-template-columns:repeat(6,1fr);background:var(--bg);border-top:1px solid var(--linea);padding-bottom:env(safe-area-inset-bottom,0px);flex:none}
@@ -227,7 +228,7 @@ dialog{margin:auto;border-radius:16px}#aviso{bottom:96px}#rep .fila{padding:8px 
 }
 @media(max-width:430px){.tabs button{padding:10px 6px}.acc .b{padding:8px 12px}}
 @media(max-width:389px){#nav a{font-size:12px}}
-@media(max-width:359px){#cab h1{font-size:20px}.tabs button{padding:10px 5px;font-size:15px}#nav a{font-size:11px}.b{padding:8px 11px}}
+@media(max-width:359px){#cab h1{font-size:20px;padding-left:4px}#marca{gap:6px}#marca svg{width:30px;height:30px}.tabs button{padding:10px 5px;font-size:15px}#nav a{font-size:11px}.b{padding:8px 11px}}
 @media(min-width:900px) and (max-width:1139px){#nav a{padding:0 9px;font-size:15px}#nav a svg{display:none}#cab h1{font-size:27px}}
 
 /* imprimir desde el navegador: papel blanco, sin barras ni botones, y el contenido entero en vez de lo que cabe en pantalla */
@@ -242,6 +243,13 @@ body.det #lista,body:not(.det) #ficha,#cab,#nav,#rep,#aviso,#atril,.tabs,.vers,.
 [data-web] #ficha .hoja::after{content:"www.atrilcelta.es";display:block;margin-top:5mm;font-size:9pt;color:var(--tenue)}
 }
 
+.tses{list-style:none;margin:4px 0 0;padding:0;font-size:15px}.tses li{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;border:0;padding:0}.tses li+li{border-top:1px solid var(--linea)}
+select.vu{width:auto;min-width:64px;min-height:40px;padding:4px 6px;margin:0;flex:none}.vut{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 4px;font-weight:600}
+/* vista previa de la impresión */
+#iprev{max-height:72vh;overflow:auto;background:var(--pan);border-radius:12px;padding:10px;display:grid;gap:14px;overscroll-behavior:contain}#iprev:empty{display:none}
+.pg{margin:0 auto;width:100%;max-width:560px}.pg .ho{position:relative;aspect-ratio:210/297;background:#fff;box-shadow:0 1px 6px #0004}.pg canvas{display:block;width:100%;height:100%}.pg figcaption{text-align:center;font-size:13px;color:var(--tenue);padding-top:4px}
+.salto{position:absolute;right:0;transform:translateY(-30%);min-height:32px;padding:3px 10px;border:1px solid #0a6070;border-right:0;border-radius:16px 0 0 16px;background:#e2f0f1;color:#0a4a57;font:600 13px/1.2 'Atkinson Hyperlegible Next',sans-serif;cursor:pointer}.salto.mano{background:#0a6070;color:#fff}
+@media(min-width:900px){dialog.previa-pdf{width:min(760px,94vw);max-width:none}}
 /* afinador y metrónomo */
 .taller .fila-b{margin:12px 0}.afi{text-align:center;background:var(--pan);border-radius:14px;padding:18px 14px 14px;margin:14px 0}.afi .no{font:700 84px/1 var(--tit);min-height:84px;color:var(--tenue)}.afi .no small{font-size:30px;vertical-align:super}.afi[data-e=ok] .no{color:var(--acc)}.afi[data-e=bajo] .no,.afi[data-e=alto] .no{color:var(--ink)}.afi .di{min-height:1.5em;font-weight:700}.afi .da{min-height:1.4em;color:var(--tenue);font-size:15px}
 .regla{position:relative;height:56px;margin:10px auto 6px;max-width:460px}.regla i{position:absolute;bottom:14px;width:2px;height:14px;background:var(--linea);transform:translateX(-1px)}.regla i.g{height:24px;background:var(--tenue)}.regla i.c{height:32px;width:4px;background:var(--acc);transform:translateX(-2px)}.regla u{position:absolute;bottom:8px;left:50%;width:6px;height:44px;border-radius:3px;background:var(--suena);transform:translateX(-3px);transition:left .09s linear;opacity:0}.afi[data-e] .regla u{opacity:1}.afi[data-e=ok] .regla u{background:var(--acc)}.regla span{position:absolute;bottom:-6px;font-size:12px;color:var(--tenue);transform:translateX(-50%)}

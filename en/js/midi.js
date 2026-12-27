@@ -4,7 +4,7 @@
   'use strict';
   const Abc = root.Abc || require('./abc.js'), M = {}, PPN = 480, U = PPN / 2;
   /* programa General MIDI, contando desde 0 */
-  M.GM = { fiddle: 40, whistle: 78, flute: 73, accordion: 21, banjo: 105, piano: 0, guitar: 25, harp: 46, pipes: 109 };
+  M.GM = { fiddle: 40, whistle: 78, flute: 73, accordion: 21, banjo: 105, mandolin: 25, piano: 0, guitar: 25, harp: 46, pipes: 109 };
   const vlq = n => { const b = [n & 127]; while ((n >>= 7)) b.unshift((n & 127) | 128); return b; };
   const txt = s => [...new TextEncoder().encode(String(s))];
   const meta = (k, d) => [0xff, k, ...vlq(d.length), ...d], u16 = n => [n >> 8 & 255, n & 255], u32 = n => [n >>> 24 & 255, n >> 16 & 255, n >> 8 & 255, n & 255];

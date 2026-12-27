@@ -448,3 +448,15 @@ Las colecciones de 1903 y 1883 (Ryan), Northumbrian Minstrelsy y Aird se han tom
 que reparte music21, de Michael Scott Asato Cuthbert, con permiso de quienes las hicieron:
 https://github.com/cuthbertLab/music21
 Las demás, de la web de John Chambers: https://trillian.mit.edu/~jc/music/book/
+
+
+======================================================================
+pdf.js 3.11.174, enseña el PDF antes de guardarlo
+======================================================================
+
+Copyright 2023 Mozilla Foundation
+
+Licencia Apache, versión 2.0. El texto entero está en APACHE-2.0.txt.
+https://github.com/mozilla/pdf.js
+
+Sonido de la mandolina: calculado aquí con el modelo de cuerda pulsada de Karplus y Strong (1983). No es una grabación.
