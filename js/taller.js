@@ -20,6 +20,8 @@
     whistle: { n: 'Whistle en D', s: 'whistle', tubo: 1, a: { d: ['Las notas para comprobar', [74, 78, 81, 86]] } },
     flute: { n: 'Flauta en D', s: 'flute', tubo: 1, a: { d: ['Las notas para comprobar', [62, 66, 69, 74, 81]] } },
     /* chanter: el orden en que se comprueba. Bordones y reguladores: Crowley (1936), pp. 15 y 19 */
+    /* nombres y alturas relativas de las cuerdas: Wikipedia, Hurdy-gurdy. La de una cantante por octava, Nowotnik (2016), p. 11 */
+    hurdy: { n: 'Zanfona en G y C', s: 'hurdy', a: { octavas: ['Cantantes en G, a una octava', [43, 48, 55, 60, 55, 67]], unisono: ['Cantantes en G, al unísono', [43, 48, 55, 60, 67, 67]] } },
     pipes: { n: 'Gaita irlandesa', s: 'pipes', tubo: 1, a: { chanter: ['Chanter en D', [62, 64, 66, 67, 69, 71, 72, 73, 74, 76, 78, 79, 81, 83]], bordones: ['Bordones en D: bajo, barítono y tenor', [38, 50, 62]], reguladores: ['Reguladores en D', [55, 57, 59, 60, 62, 66, 67, 69, 71, 72]], c: ['Chanter en C', [60, 62, 64, 65, 67, 69, 70, 71, 72, 74, 76, 77, 79, 81]], b: ['Chanter en B', [59, 61, 63, 64, 66, 68, 69, 70, 71, 73, 75, 76, 78, 80]], bb: ['Chanter en B bemol', [58, 60, 62, 63, 65, 67, 68, 69, 70, 72, 74, 75, 77, 79]] } }
   };
   /* [SKY] Patrick Sky, The Chanter Reed (2003); [CRO] Tadhg Crowley, How to Play the Irish Uilleann Pipes (1936) */

@@ -5,7 +5,7 @@
   const { $, $$, esc, ic, boton } = UI, S = Sonido, G = Guardar, M = {};
   M.PISTAS = { mel: 'Melody', ac: 'Chords', v2: 'Second voice', bo: 'Bodhrán', me: 'Metronome' };
   const VOL = { mel: 'vm', ac: 'va', v2: 'vv', bo: 'vb', me: 'vc' }, LADO = { mel: 'pm', v2: 'pv' };
-  M.ACOMP = { guitar: 'Guitar', mandolin: 'Mandolin', piano: 'Piano', harp: 'Harp', accordion: 'Accordion, long notes', pipes: 'Pipes: drones and regulators' };
+  M.ACOMP = { guitar: 'Guitar', mandolin: 'Mandolin', piano: 'Piano', harp: 'Harp', accordion: 'Accordion, long notes', pipes: 'Pipes: drones and regulators', hurdy: 'Hurdy-gurdy: drones' };
   M.on = k => k === 'mel' ? !S.op.mm : k === 'ac' ? !S.op.ma && !!S.op.acomp : k === 'v2' ? App.v2on() && !S.op.m2 : k === 'bo' ? !S.op.mb : !S.op.mc;
   /* lo guardado por versiones anteriores: allí el volumen a cero o «Ninguno» querían decir apagado */
   M.lee = s => { s = Object.assign({}, s); if (s.mb === undefined) { s.mb = !(s.vb > 0); if (s.mb) delete s.vb; s.mc = !(s.vc > 0); if (s.mc) delete s.vc; if (s.acomp === '') { s.ma = true; s.acomp = 'guitar'; } } return s; };
@@ -29,6 +29,7 @@
   const op = (L, v) => Object.entries(L).map(([k, n]) => `<option value="${k}"${v === k ? ' selected' : ''}>${esc(n)}</option>`).join('');
   M.mesa = function () {
     const o = S.op, el = { mel: `<select data-mz="inst" aria-label="Melody instrument">${op(S.INST, o.inst)}</select>`, ac: `<select data-mz="acomp" aria-label="Chord instrument">${op(M.ACOMP, o.acomp)}</select>`, v2: `<select data-mz="iv" aria-label="Second voice instrument"><option value="">Same as the melody</option>${op(S.INST, o.iv)}</select>`, bo: `<select data-mz="nb" aria-label="Bodhrán level">${niveles()}</select>`, me: '' };
+    if (o.acomp === 'hurdy') el.ac += '<p class="nota">The drones give the tonic and the fifth, without changing chord. They only sound in tunes in C, G, D and A.</p>';
     if (o.acomp === 'pipes') el.ac += '<p class="nota">The drones give D and sound only in tunes in D, in G and in A. In other keys only the regulators are left.</p>';
     return `<div class="mesa"><div class="fila-b"><button type="button" class="b mini" data-mz="todas">Everything but the metronome</button></div>${Object.entries(M.PISTAS).map(([k, n]) => `<div class="pista${LADO[k] ? '' : ' a'}${M.on(k) ? '' : ' muda'}" role="group" aria-label="${n}"><button type="button" class="b" data-mz="on" data-k="${k}" aria-pressed="${M.on(k)}">${n}</button><button type="button" class="b mini" data-mz="sola" data-k="${k}" aria-label="${n}, solo">Solo</button>${el[k]}<label><span>Volume</span><input type="range" data-mz="vol" data-k="${k}" min="0" max="1.4" step="0.05" value="${o[VOL[k]]}" aria-label="Volume: ${n}"></label>${LADO[k] ? `<label><span>Side, left to right</span><input type="range" data-mz="lado" data-k="${k}" min="-1" max="1" step="0.05" value="${o[LADO[k]] || 0}" aria-label="Side: ${n}"></label>` : ''}</div>`).join('')}<p class="nota">To practise, leave only the bodhrán, or remove the track you are going to play. ${Ritmo.QUE[(o.nb || 2) - 1]} The rhythm alone, with no tune, is in the <a href="#metronomo-${M.tipo()}">metronome</a>.</p></div>`;
   };
