@@ -12,6 +12,7 @@
     /* lic: libros cuyo editor deja copiarlos sin venderlos. z: la nota que lleva el ABC exportado */
     ks: { c: 'KSS', n: 'King Street Sessions Tunebook (Michael D. Long, 2000)', abc: 'ABC literal del libro', z: 'King Street Sessions Tunebook, copyright 2002 Michael D. Long; se puede distribuir, no vender' },
     ki: { c: 'KIS', n: 'Kingston Irish Slow Session Tune Book (Harp of Tara, 2013)', abc: 'ABC leído del grabado por programa', z: 'Kingston Irish Slow Session Tune Book, CCE Harp of Tara, 2013; CC BY-NC 3.0; pasado a ABC por Atril en 2026' },
+    fs: { c: 'FSN', n: 'Foinn Seisiún 1, 2 y 3 (Comhaltas Ceoltóirí Éireann, 2007)', abc: 'ABC leído del grabado por programa', z: 'Foinn Seisiún, Comhaltas Ceoltóirí Éireann, 2007; CC BY-NC-SA 3.0; pasado a ABC por Atril en 2026' },
     nd: { c: 'NMD', n: 'Nottingham Music Database (Eric Foxley)', abc: 'ABC de la base de datos', z: 'Nottingham Music Database, de Eric Foxley; ABC de James Allwright y Seymour Shlien, revisado por Jukedeck; GNU GPL 3; adaptado por Atril en 2026' },
     ph: { c: 'PHS', n: "Paul Hardy's Session Tunebook 2026", abc: 'ABC del propio autor', z: "Paul Hardy's Session Tunebook 2026 (pghardy.net); CC BY-NC-SA 4.0; adaptado por Atril en 2026" },
     /* partituras sueltas, para tunes que no tenían ninguna o que no traían acordes: cada una con el permiso de quien la publica y el enlace a su sitio */
@@ -57,7 +58,7 @@
     300: ['Grey Larsen, 300 Gems of Irish Music for All Instruments'], MII: ["Mark Fitzgerald y John O'Flynn (eds.), Music and Identity in Ireland and Beyond (2014)"], MCN: ['Richard Parfitt, Musical Culture and the Spirit of Irish Nationalism, 1848-1972'],
     GTS: ['Susan H. Motherway, The Globalization of Irish Traditional Song Performance (2013)'], OTA: ['Rosemary Day, On the Air: 100 Years of Irish Radio (2026)']
   };
-  const ORDEN = ['yo', 'll', 's', 'tt', 'cd', 'rb', 'nh', 'ks', 'ki', 'ph', 'px', 'pp', 'jw', 'fc', 'nd', 'on', 'ry', 'od', 'ws', 'of', 'ke', 'ko', 'at', 'nm', 'ai', 'xm', 'co', 'nc', 'pc', 'ca'];
+  const ORDEN = ['yo', 'll', 's', 'tt', 'cd', 'rb', 'nh', 'ks', 'ki', 'ph', 'fs', 'px', 'pp', 'jw', 'fc', 'nd', 'on', 'ry', 'od', 'ws', 'of', 'ke', 'ko', 'at', 'nm', 'ai', 'xm', 'co', 'nc', 'pc', 'ca'];
   const TIPOS = {
     reel: 'Reel', jig: 'Jig', 'slip jig': 'Slip jig', hornpipe: 'Hornpipe', polka: 'Polka', slide: 'Slide', waltz: 'Vals', march: 'Marcha',
     air: 'Air', mazurka: 'Mazurka', schottische: 'Schottische', 'two-step': 'Two-step', polska: 'Polska', barndance: 'Barndance', strathspey: 'Strathspey',
@@ -82,7 +83,7 @@
     ['data/sets.json', 'sets'], ['data/programas.json', 'programas'], ['data/rejillas.json', 'rejillas'], ['data/relaciones.json', 'rel'], ['data/kss-datos.json', 'kss'], ['data/orden.json', 'orden'], ['data/comun.json', 'comun']];
 
   /* estos libros son la mayor parte de la biblioteca: llegan con la página ya abierta */
-  const FONDO = ['data/kss.json', 'data/kingston.json', 'data/nottingham.json', 'data/hardy.json', 'data/sueltas.json', 'data/oneill.json', 'data/ryan.json', 'data/antiguos.json', 'data/cancionero-mas.json', 'data/propuestas.json', 'data/relaciones-antiguos.json'];
+  const FONDO = ['data/kss.json', 'data/kingston.json', 'data/foinn.json', 'data/nottingham.json', 'data/hardy.json', 'data/sueltas.json', 'data/oneill.json', 'data/ryan.json', 'data/antiguos.json', 'data/cancionero-mas.json', 'data/propuestas.json', 'data/relaciones-antiguos.json'];
 
   async function traer(url, sube) {
     const r = await fetch(root.Primero.ver(url)); if (!r.ok) throw new Error(url + ': ' + r.status);
@@ -193,7 +194,7 @@
   D.abcCorto = o => `X:1\nM:${o.m || '4/4'}\nL:${o.l || '1/8'}\nK:${o.k || 'C'}\n${o.abc || ''}\n`;
 
   const PAG = o => o.pg ? (o.b === 'nd' ? ' ' : o.b === 'jw' ? ' n.º ' : ' p. ') + o.pg : '';
-  D.clave = o => o.b === 's' ? 'S' + o.vol : FUENTES[o.b].c;
+  D.clave = o => o.b === 's' ? 'S' + o.vol : o.b === 'fs' ? 'FSN' + o.vol : FUENTES[o.b].c;
   D.cita = function (o) {
     if (o.b === 'yo') { const b = o.base && D.id.get(o.base); return b ? 'versión propia de ' + D.corta(b) : 'tune propio'; } if (o.b === 'co') return 'Concierto, n.º ' + o.pg;
     if (o.b === 'cd') { const s = (D.enSets.get(o.id) || []).find(x => D.setId.get(x[0]).b === 'cd'); return 'CD ' + (s ? 'set «' + D.setId.get(s[0]).n + '», ' : '') + 'p. ' + o.pg; }
@@ -203,7 +204,7 @@
   };
   D.citaLib = ([b, p]) => b === 'SITM' ? 'SITM n.º ' + p : p ? b + ' p. ' + p : b;
   D.corta = o => o.b === 'ca' ? D.citaLib(o.li[0]) + (o.li.length > 1 ? ' y ' + (o.li.length - 1) + ' más' : '') : o.b === 'yo' ? 'versión propia' : o.b === 'co' ? 'Concierto, n.º ' + o.pg : FUENTES[o.b].dp ? D.cita(o) : D.clave(o) + PAG(o);
-  D.citaSet = s => s.b === 'yo' ? 'set propio' : (s.b === 's' ? 'S' + s.vol : FUENTES[s.b].c) + (s.b === 'cd' || s.b === 'ki' ? ' set «' + s.n + '»,' : '') + ' p. ' + s.pg;
+  D.citaSet = s => s.b === 'yo' ? 'set propio' : (s.b === 's' ? 'S' + s.vol : s.b === 'fs' ? 'FSN' + s.vol : FUENTES[s.b].c) + (s.b === 'cd' || s.b === 'ki' ? ' set «' + s.n + '»,' : '') + ' p. ' + s.pg;
   D.tono = function (k) { if (!k) return ''; const x = Abc.parseKey(k); return x.ok ? x.tonic + ' ' + MODOS[x.mode] : k; };
   D.tipo = r => TIPOS[r] || r || '';
   D.pulso = m => Abc.beatLen(m) === 3 ? 'negras con puntillo' : 'negras';
