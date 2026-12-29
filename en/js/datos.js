@@ -39,6 +39,7 @@
     pt: { c: 'PET', n: 'The Complete Collection of Irish Music, by George Petrie (London, 1902-1905)', abc: 'public domain, read from the facsimile by a program', dp: [1902, '1902-05', 'The Complete Collection of Irish Music, by George Petrie'], om: 1 },
     jy: { c: 'JOY', n: 'Ancient Irish Music, by P. W. Joyce (Dublin, 1873)', abc: 'public domain, read from the facsimile by a program', dp: [1873, '1873', 'Ancient Irish Music, by P. W. Joyce'], om: 1 },
     hb: { c: 'HIB', n: 'The Hibernia Collection, by Patrick O\'Flannagan (Boston, 1860)', abc: 'public domain, read from the facsimile by a program', dp: [1860, '1860', 'The Hibernia Collection, from Boston'], om: 1 },
+    bf: { c: 'BFD', n: 'British Folk Database (Adam Deedman and Mathieu Barthet, 2025)', abc: 'ABC by volunteers, taken from the database', dp: [1651, '1651-1910', 'the British Folk Database'], lic: 'CC BY-NC 4.0' },
     xm: { c: 'NAV', n: 'Tune Time, Christmas Tune Book', abc: 'ABC exactly as in the book' },
     co: { c: 'CO', n: 'Concert, playlist and chords (version 3)', abc: 'chords only' },
     nc: { c: 'NHC', n: 'New Hampshire Country Dance Chord Book 4.0', abc: 'chords only' },
@@ -65,7 +66,7 @@
     300: ['Grey Larsen, 300 Gems of Irish Music for All Instruments'], MII: ['Mark Fitzgerald and John O\'Flynn (eds.), Music and Identity in Ireland and Beyond (2014)'], MCN: ['Richard Parfitt, Musical Culture and the Spirit of Irish Nationalism, 1848-1972'],
     GTS: ['Susan H. Motherway, The Globalization of Irish Traditional Song Performance (2013)'], OTA: ['Rosemary Day, On the Air: 100 Years of Irish Radio (2026)']
   };
-  const ORDEN = ['yo', 'll', 's', 'tt', 'cd', 'rb', 'nh', 'ks', 'ki', 'ph', 'fs', 'px', 'pp', 'ps', 'pm', 'jw', 'fc', 'nd', 'on', 'ry', 'od', 'ws', 'of', 'ke', 'ko', 'at', 'nm', 'ai', 'lv', 'hy', 'pt', 'jy', 'hb', 'xm', 'co', 'nc', 'pc', 'ca'];
+  const ORDEN = ['yo', 'll', 's', 'tt', 'cd', 'rb', 'nh', 'ks', 'ki', 'ph', 'fs', 'px', 'pp', 'ps', 'pm', 'jw', 'fc', 'nd', 'on', 'ry', 'od', 'ws', 'of', 'ke', 'ko', 'at', 'nm', 'ai', 'lv', 'hy', 'pt', 'jy', 'hb', 'bf', 'xm', 'co', 'nc', 'pc', 'ca'];
   const TIPOS = {
     reel: 'Reel', jig: 'Jig', 'slip jig': 'Slip jig', hornpipe: 'Hornpipe', polka: 'Polka', slide: 'Slide', waltz: 'Waltz', march: 'March',
     air: 'Air', mazurka: 'Mazurka', schottische: 'Schottische', 'two-step': 'Two-step', polska: 'Polska', barndance: 'Barndance', strathspey: 'Strathspey',
@@ -171,12 +172,108 @@
   D.esComun = o => { const C = D.comun[D.familia(o)]; return !!C && C.length > 2 && !(D.comun._acordes || {})[D.familia(o)] && C.find(i => D.id.has(i) && (D.id.get(i).abc0 || D.id.get(i).abc)) === o.id; };
   D.parecido = (a, b) => { const r = (D.rel.get(a.base || a.id) || []).find(x => x.id === (b.base || b.id)); return r ? r.s : null; };
 
+  /* cuadernos y libros de la British Folk Database */
+  D.BFD = {
+    PLA: "Playford, The English Dancing Master",
+    HA: 'Henry Atkinson, manuscript, Northumberland',
+    BRAY: "Thomas Bray, Country Dances",
+    PFD: "Playford's Dancing Master, vol. 2",
+    TBE: 'Thomas Bennet, manuscript',
+    WRI3: "D. Wright, An Extraordinary Collection",
+    MAR: "T. Marsden, A Collection of Original Lancashire Hornpipes",
+    WAL3: "J. Walsh, Third Book of the Most Celebrated Jiggs",
+    WRI: "Wright's Compleat Collection of Celebrated Country Dances",
+    KBR: "Kitty Bridges, A Collection of Country Dances",
+    WCD: "Walsh, The Compleat Country Dancing Master",
+    JJ1: "J. Johnson, Choice Collection, vol. 1",
+    JJ2: "J. Johnson, Choice Collection, vol. 2",
+    JJ3: "J. Johnson, Choice Collection, vol. 3",
+    JJ4: "J. Johnson, Choice Collection, vol. 4",
+    JJ5: "J. Johnson, Choice Collection, vol. 5",
+    JJ6: "J. Johnson, Choice Collection, vol. 6",
+    JJ8: "J. Johnson, Choice Collection, vol. 8",
+    RU1: "Rutherford, Country Dances, vol. 1",
+    RU2: "Rutherford, Country Dances, vol. 2",
+    RUS: "Rutherford, Select Country Dances",
+    CAH58: "Cahusac, 24 Country Dances (1758)",
+    CAH09: "Cahusac, 24 Country Dances (1809)",
+    PRE03: "Preston's 24 Country Dances (1803)",
+    PRE01: "Preston's 24 Country Dances (1801)",
+    ALX: "Alexander's 50 New Scotch and Irish Reels and Hornpipes",
+    SEN: 'Humphrey Senhouse, manuscript, Cumberland',
+    THF: "Thompson, The Compleat Tutor for the Fife",
+    T92: "Thompson, 24 Country Dances (1792)",
+    THO: "Thompson's Compleat Collection of 200 Country Dances",
+    ASH: 'Ashover manuscript, Derbyshire',
+    BAR: 'Joseph Barnes, manuscript, Carlisle',
+    COW: 'T. Cowper, manuscript, Westmorland',
+    CLK: 'William Clarke, manuscript, Lincoln',
+    COO: 'Benjamin Cooke, manuscript',
+    BIG: 'James Biggins, manuscript, Leeds',
+    RAN: "W. Randall, Country Dances (1776)",
+    VWM: 'Anonymous manuscript, Vaughan Williams Memorial Library',
+    YAR: 'Yarker, manuscript, Cumbria',
+    DIX: 'T. J. Dixon, manuscript, Lincolnshire',
+    JMP: 'John Miller, manuscript for the fife, Perth',
+    MIT: 'William Mittell, manuscript, Kent',
+    LIT: 'William Litten, manuscript',
+    SHR: 'Shropshire manuscripts',
+    BLW: 'Bland and Weller, 24 Country Dances (1803)',
+    GOU: "Goulding, 24 Country Dances",
+    HAR: 'R. Harrison, manuscript, Cumbria',
+    SAN: 'Thomas Sands, manuscript, Lincolnshire',
+    CAL: 'William Calvert, manuscript, Yorkshire',
+    CAR: 'Anonymous manuscript, Carlisle',
+    BET: 'Matthew Betham, manuscript, Cumbria',
+    TWC: "Thomas Wilson, Companion to the Ball Room",
+    SUR: 'C. J. Surtees, manuscript, Durham',
+    BLK: "Blackman, A Selection of the Most Favourite Hornpipes",
+    STA: 'Anonymous manuscript, Staffordshire',
+    COC: 'Anonymous manuscript, Northumberland, Cocks Collection',
+    BRO: 'Browne family, manuscripts, Lake District',
+    BUT: 'John Buttrey, manuscript, Lincolnshire',
+    TAI: 'T. Tait, manuscript, Lincolnshire',
+    CLA: 'John Clare, manuscripts, Helpston',
+    FOX: 'C. J. Fox, manuscript, Yorkshire',
+    SAI: 'James Sailes, manuscript, Lincolnshire',
+    SPE: 'George Spencer, manuscript, Leeds',
+    WIS: 'Lionel Winship, manuscript, Northumberland',
+    BUR: 'Joshua Burnett, manuscript, Yorkshire',
+    WIN: 'Winder family, manuscripts, Lancashire',
+    IRW: 'William Irwin, manuscripts, Lake District',
+    DAL: 'R. Dalton, manuscript, Sheffield',
+    HOL: 'Edward Holmes, manuscript, Yorkshire',
+    BAT: 'John Baty, manuscript, Northumberland',
+    LEA: 'Lawrence Leadley, manuscript, Yorkshire',
+    LIS: 'W. H. Lister, manuscript, Durham',
+    NIC: 'John Nichol, manuscript, Northumberland',
+    GRE: 'W. T. Green, manuscript, Morpeth',
+    TIL: 'William Tildesley, manuscript, Lancashire',
+    WES: "T. Westrop, 120 Country Dances",
+    STB: 'Henry Stables, manuscript, Cumbria',
+    WAT: 'George Watson, manuscript, Norfolk',
+    CRA: "Craig's Empire Collection of Hornpipes",
+    KID: 'Frank Kidson\'s hornpipe collection',
+    MAL: 'John Malchair, manuscript, Oxford',
+    MOO: 'John Moore, manuscripts, Shropshire',
+    URB: 'Urbani and Liston, A Selection of Scotch, English, Irish and Foreign Airs',
+    TH24: "Thompson, 24 Country Dances",
+    ST24: 'Straight and Skillern, 24 Country Dances',
+    SK24: "Skillern, 24 Country Dances",
+    PR24: "Preston, 24 Country Dances",
+    BTN: 'Button and Whitaker, 24 Country Dances',
+    SBG: 'Sabine Baring-Gould, manuscripts, Devon and Cornwall',
+    HAM: 'Hammond brothers, manuscripts, Dorset',
+    RVW: 'Ralph Vaughan Williams, collecting notebooks'
+  };
+  D.libroBfd = o => D.BFD[o.col] || '';
   /* de quién es la edición de una partitura y con qué condiciones: va al pie de todo lo que se descarga */
   D.credito = function (o) {
     if (o && o.b === 'ca') return o.le && o.mu ? [...new Set([...o.mu, ...(o.dl ? [o.dl] : [])].map(x => x[0]))].map(b => b + ': ' + LIB[b][0]).join('; ') + (o.abc ? '; lyrics and melody only, public domain' : '; words only, public domain') + (!D.conAc(o) ? '' : D.acordesAqui(o) ? '; chords by Atril [Suggestion]' : '; chords simplified') : '';
     if (!o || !o.abc) return ''; if (o.b === 'yo') { const b = o.base && D.id.get(o.base), t = b ? D.credito(b) : ''; return t ? t + '; changed version' : ''; }
     if (D.propuesta(o)) return D.credito(D.crudo(o)) + '; chords suggested by a program';
     const F = FUENTES[o.b], de = F.c + ': '; if (F.z) return de + F.z; if (!F.dp) return de + F.n;
+    if (o.b === 'bf') return de + 'British Folk Database, by Adam Deedman and Mathieu Barthet (doi.org/10.5281/zenodo.14692025), CC BY-NC 4.0; ' + D.libroBfd(o) + '; ABC by ' + (o.z || 'volunteers') + '; adapted by Atril in 2026';
     return de + F.n + (F.om ? ', public domain; ABC read from the facsimile by a program, for Atril, in 2026' : ', public domain; ABC by ' + (o.z || 'volunteers')) + (o.b === 'on' ? ', O\'Neill\'s Project, GNU GPL 2 or later; adapted by Atril in 2026' : o.b === 'ws' ? ', GNU GPL; adapted by Atril in 2026' : '');
   };
   D.creditos = L => [...new Set(L.map(D.credito).filter(Boolean))];
@@ -193,7 +290,7 @@
   D.abc = function (o, x) {
     x = x || 1; const h = ['X:' + x, 'T:' + o.t]; for (const a of o.alt || []) h.push('T:' + a);
     if (D.propuesta(o)) h.push('N:Chords suggested by a program [Suggestion]; not from the source');
-    if (o.c) h.push('C:' + o.c); if (o.or) h.push('O:' + o.or.join(', ')); if (o.fu) h.push('S:' + o.fu.join('; ')); if (o.src) h.push('S:' + o.src.replace(/\n/g, ' ')); if (o.b !== 'yo') h.push('B:' + D.cita(o)); if (o.b === 'll') for (const a of o.n || []) h.push('N:' + a); if (o.b === 'ca' && o.abc) h.push('N:' + D.deAcordes(o)); if (o.r && o.r !== 'otro') h.push('R:' + o.r); if (o.b === 'on') h.push('Z:' + (o.z ? o.z + ', ' : '') + 'O\'Neill\'s Project, 1997-2000, GNU GPL 2 or later; adapted by Atril in 2026'); else { if (o.z) h.push('Z:' + o.z + (o.b === 'ws' ? ', GNU GPL; adapted by Atril in 2026' : '')); if (FUENTES[o.b] && FUENTES[o.b].z) h.push('Z:' + FUENTES[o.b].z); if (o.u) h.push('F:' + o.u); }
+    if (o.c) h.push('C:' + o.c); if (o.or) h.push('O:' + o.or.join(', ')); if (o.fu) h.push('S:' + o.fu.join('; ')); if (o.src) h.push('S:' + o.src.replace(/\n/g, ' ')); if (o.b !== 'yo') h.push('B:' + D.cita(o)); if (o.b === 'll') for (const a of o.n || []) h.push('N:' + a); if (o.b === 'ca' && o.abc) h.push('N:' + D.deAcordes(o)); if (o.r && o.r !== 'otro') h.push('R:' + o.r); if (o.b === 'on') h.push('Z:' + (o.z ? o.z + ', ' : '') + 'O\'Neill\'s Project, 1997-2000, GNU GPL 2 or later; adapted by Atril in 2026'); else { if (o.z) h.push('Z:' + o.z + (o.b === 'ws' ? ', GNU GPL; adapted by Atril in 2026' : '')); if (FUENTES[o.b] && FUENTES[o.b].z) h.push('Z:' + FUENTES[o.b].z); if (o.b === 'bf') { h.push('S:' + D.libroBfd(o) + ', ' + o.an); h.push('Z:British Folk Database, by Adam Deedman and Mathieu Barthet, 2025, CC BY-NC 4.0; adapted by Atril in 2026'); h.push('F:https://doi.org/10.5281/zenodo.14692025'); } if (o.u) h.push('F:' + o.u); }
     h.push('M:' + (o.m || '4/4'), 'L:' + (o.l || '1/8'), ...(o.tp ? ['Q:1/4=' + o.tp] : []), 'K:' + (o.k || 'C'));
     const t = h.join('\n') + '\n' + (o.abc || '') + '\n'; if (!o.sy) return t;
     /* con su letra: la primera estrofa bajo las notas y las demás al final */
@@ -211,7 +308,7 @@
   D.cita = function (o) {
     if (o.b === 'yo') { const b = o.base && D.id.get(o.base); return b ? 'my own version of ' + D.corta(b) : 'my own tune'; } if (o.b === 'co') return 'Concert, no. ' + o.pg;
     if (o.b === 'cd') { const s = (D.enSets.get(o.id) || []).find(x => D.setId.get(x[0]).b === 'cd'); return 'CD ' + (s ? 'set “' + D.setId.get(s[0]).n + '”, ' : '') + 'p. ' + o.pg; }
-    if (o.b === 'll') return 'LL set #' + o.set + ', p. ' + o.pg; const F = FUENTES[o.b]; if (F && F.dp) return F.c + (o.vol ? ' vol. ' + o.vol + (o.pg ? ',' : '') : '') + (!o.pg ? '' : (/^(on|od|ws|ai|pt|jo)$/.test(o.b) ? ' no. ' : ' p. ') + o.pg);
+    if (o.b === 'll') return 'LL set #' + o.set + ', p. ' + o.pg; const F = FUENTES[o.b]; if (o.b === 'bf') return F.c + ' ' + o.an + (o.pg ? ', ' + o.pg : ''); if (F && F.dp) return F.c + (o.vol ? ' vol. ' + o.vol + (o.pg ? ',' : '') : '') + (!o.pg ? '' : (/^(on|od|ws|ai|pt|jo)$/.test(o.b) ? ' no. ' : ' p. ') + o.pg);
     if (o.b === 'ca') return o.li.map(D.citaLib).join('; ');
     return D.clave(o) + PAG(o);
   };

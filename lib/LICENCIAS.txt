@@ -460,3 +460,22 @@ Licencia Apache, versión 2.0. El texto entero está en APACHE-2.0.txt.
 https://github.com/mozilla/pdf.js
 
 Sonido de la mandolina: calculado aquí con el modelo de cuerda pulsada de Karplus y Strong (1983). No es una grabación.
+
+
+======================================================================
+British Folk Database, partituras [BFD]
+======================================================================
+
+BFDB: A dataset of British Folk melodies in ABC Format, version 1.
+Adam Deedman y Mathieu Barthet, 2025. https://doi.org/10.5281/zenodo.14692025
+Licencia Creative Commons Attribution-NonCommercial 4.0 International:
+https://creativecommons.org/licenses/by-nc/4.0/
+
+Las transcripciones son de los voluntarios del Village Music Project
+(https://www.village-music-project.org.uk/) y de otras personas. Cada tune dice quién.
+
+Qué se ha cambiado: se eligen 1.302 de las 13.835 melodías; se han quitado arcos,
+trinos y otros adornos escritos, dinámicas, textos y códigos de los títulos; el emoji
+que ocupaba el lugar de los signos de repetición en 1.102 ficheros vuelve a ser «:|»;
+el modo se ha deducido con un programa cuando la fuente solo pone la armadura; y los
+acordes son propuestos por un programa. No se ha cambiado ninguna nota ni su duración.
