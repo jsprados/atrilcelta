@@ -213,7 +213,7 @@
         }
         i++; continue;
       }
-      if (c === 'z' || c === 'x') { const z = dur(i + 1); push([], z[0], true, i, z[1]); i = z[1]; continue; }
+      if (c === 'z' || c === 'x') { const z = dur(i + 1), e = push([], z[0], true, i, z[1]); i = after(e, z[1]); e.tie = false; continue; } /* también el puntillo detrás de un silencio, «z>g» */
       if (c === 'Z' || c === 'X') { const z = dur(i + 1); push([], z[0] * meterLen(meter) / unit, true, i, z[1]); i = z[1]; continue; }
       reNote.lastIndex = i;
       const m = reNote.exec(src);
@@ -283,6 +283,7 @@
       const b = B[i];
       if (i !== start && isStart(b.left) && !b.volta) { start = i; pass = 1; group = inV = false; }
       if (b.volta) {
+        if (b.volta.includes(1) && !b.volta.includes(pass)) otraParte(i);
         group = inV = true;
         if (!b.volta.includes(pass)) {
           const j = nextVolta(i + 1, pass);
@@ -308,6 +309,13 @@
       i++;
     }
     return out;
+    /* casillas de una parte que no trae signo de principio, «…:|2 … | … |1 … :|2 … |»: la parte empieza donde acaba la casilla 2 de la anterior, que mide lo mismo que su casilla 1 */
+    function otraParte(at) {
+      let a = -1, u = -1; for (let j = start; j < at; j++) if (B[j].volta) { if (a < 0) a = j; u = j; }
+      if (u < 0 || !B[u].volta.includes(pass)) return;
+      let e = a; while (e < u && !isEnd(B[e].right)) e++; if (e >= u) return; /* la casilla 1 tiene que acabar en «:|» */
+      start = Math.min(u + e - a + 1, at); pass = 1;
+    }
     /* casillas a mitad de parte: ninguna lleva signo de repetición y la repetición llega después */
     function inner(at) {
       let a = at; while (a > start && !(B[a].volta && B[a].volta.includes(1))) a--;
@@ -399,6 +407,7 @@
     B.forEach((b, i) => { if (b.d > EPS) idx.push(i); });
     const eq = (a, b) => Math.abs(a - b) < 1e-4, open = s => isStart(s) || isDouble(s) || isEnd(s);
     const main = meterLen(R.meter) || 8;
+    const suena = new Set(R.ev.filter(e => !e.rest).map(e => e.bar)), calla = (i, d, e) => d > e && !suena.has(i) && eq(d / e, Math.round(d / e)); // «Z7»: siete compases de silencio en uno
     const info = idx.map((i, k) => {
       const b = B[i], p = k ? B[idx[k - 1]] : null, q = k + 1 < idx.length ? B[idx[k + 1]] : null;
       const st = !p || open(b.left) || open(p.right) || !!b.volta, en = !q || open(b.right) || !!q.volta || open(q.left);
@@ -410,7 +419,7 @@
       const b = B[i], { st, en, e } = info[k], d = b.d;
       if (!(st && d < e - EPS && !(en && d >= e / 2)) || (k > 0 && eq(d, e))) no++;
       b.no = Math.max(no, 1);
-      if (eq(d, e) || eq(d, main)) return;
+      if (eq(d, e) || eq(d, main) || calla(i, d, e)) return;
       if (d < e && st) return;
       if (d < e && en && (picks.some(p => eq(p, e - d)) || k === idx.length - 1)) return;
       if (k + 1 < idx.length && eq(d + B[idx[k + 1]].d, e)) return;
