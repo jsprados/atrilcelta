@@ -19,6 +19,8 @@
     px: { c: 'PHN', n: "Paul Hardy's Xmas Tunebook 2019", abc: 'ABC del propio autor', z: "Paul Hardy's Xmas Tunebook 2019 (pghardy.net); CC BY-NC-SA 3.0; adaptado por Atril en 2026", su: 1 },
     pp: { c: 'PHP', n: "Paul Hardy's Possible Tunebook 2026", abc: 'ABC del propio autor', z: "Paul Hardy's Possible Tunebook 2026 (pghardy.net); CC BY-NC-SA 4.0; adaptado por Atril en 2026", su: 1 },
     /* el aviso de Walsh va entero y en su idioma porque pide que acompañe a cada copia */
+    pm: { c: 'PMT', n: 'Pete Mac Tunebook 2023, editado por Paul Hardy', abc: 'ABC del propio autor', z: 'Pete Mac Tunebook 2023, tunes de Pete Mac editados por Paul Hardy (pghardy.net); CC0 1.0, dominio público', su: 1 },
+    ps: { c: 'PHC', n: "Paul Hardy's Songs Tunebook 2026", abc: 'ABC del propio autor, sin la letra', z: "Paul Hardy's Songs Tunebook 2026 (pghardy.net); CC BY-NC-SA 4.0; adaptado por Atril en 2026", su: 1 },
     jw: { c: 'JBW', n: 'Tunes de sesión de John B. Walsh (Vancouver, 1994)', abc: 'ABC del propio autor', z: 'Copyright John B. Walsh, January 1994 (ceolas.org). It may be freely used, copied and distributed, as long as this notice is included with the copy. It may not be sold, or used to make hard copies for sale, without express permission of the author', su: 1 },
     fc: { c: 'TFC', n: "The Fiddler's Companion (Andrew Kuntz)", abc: 'ABC citado de la obra, con sus créditos', z: "The Fiddler's Companion, copyright Andrew Kuntz (ibiblio.org/fiddlers); fragmento citado con sus créditos", su: 1 },
     /* libros de dominio público. dp: año para ordenar, fecha y nombre para la historia */
@@ -43,7 +45,7 @@
     pc: { c: 'PC', n: 'Pete Cooper, Irish Fiddle Solos', abc: 'solo índice' },
     te: { c: 'TEX', n: 'Tune Explorers Tunebook 1 (Karen Dale, 2024)', abc: 'solo el orden de sus sets' },
     mo: { c: 'IST', n: 'The Irish Session Tunebook (John Mortensen, 2011)', abc: 'solo el orden de sus sets' },
-    ca: { c: 'CAN', n: 'Canciones, de dieciséis cancioneros', abc: 'letra y melodía solo de las de dominio público; de las demás, ficha' }
+    ca: { c: 'CAN', n: 'Canciones, de cancioneros y otros libros', abc: 'letra y melodía solo de las de dominio público; de las demás, ficha' }
   };
   /* libros de canciones y de lectura: abreviatura, título, qué trae de cada canción */
   const LIB = {
@@ -63,7 +65,7 @@
     300: ['Grey Larsen, 300 Gems of Irish Music for All Instruments'], MII: ["Mark Fitzgerald y John O'Flynn (eds.), Music and Identity in Ireland and Beyond (2014)"], MCN: ['Richard Parfitt, Musical Culture and the Spirit of Irish Nationalism, 1848-1972'],
     GTS: ['Susan H. Motherway, The Globalization of Irish Traditional Song Performance (2013)'], OTA: ['Rosemary Day, On the Air: 100 Years of Irish Radio (2026)']
   };
-  const ORDEN = ['yo', 'll', 's', 'tt', 'cd', 'rb', 'nh', 'ks', 'ki', 'ph', 'fs', 'px', 'pp', 'jw', 'fc', 'nd', 'on', 'ry', 'od', 'ws', 'of', 'ke', 'ko', 'at', 'nm', 'ai', 'lv', 'hy', 'pt', 'jy', 'hb', 'xm', 'co', 'nc', 'pc', 'ca'];
+  const ORDEN = ['yo', 'll', 's', 'tt', 'cd', 'rb', 'nh', 'ks', 'ki', 'ph', 'fs', 'px', 'pp', 'ps', 'pm', 'jw', 'fc', 'nd', 'on', 'ry', 'od', 'ws', 'of', 'ke', 'ko', 'at', 'nm', 'ai', 'lv', 'hy', 'pt', 'jy', 'hb', 'xm', 'co', 'nc', 'pc', 'ca'];
   const TIPOS = {
     reel: 'Reel', jig: 'Jig', 'slip jig': 'Slip jig', hornpipe: 'Hornpipe', polka: 'Polka', slide: 'Slide', waltz: 'Vals', march: 'Marcha',
     air: 'Air', mazurka: 'Mazurka', schottische: 'Schottische', 'two-step': 'Two-step', polska: 'Polska', barndance: 'Barndance', strathspey: 'Strathspey',
@@ -88,7 +90,7 @@
     ['data/sets.json', 'sets'], ['data/programas.json', 'programas'], ['data/rejillas.json', 'rejillas'], ['data/relaciones.json', 'rel'], ['data/kss-datos.json', 'kss'], ['data/orden.json', 'orden'], ['data/comun.json', 'comun']];
 
   /* estos libros son la mayor parte de la biblioteca: llegan con la página ya abierta */
-  const FONDO = ['data/kss.json', 'data/kingston.json', 'data/foinn.json', 'data/nottingham.json', 'data/hardy.json', 'data/sueltas.json', 'data/oneill.json', 'data/ryan.json', 'data/antiguos.json', 'data/cancionero-mas.json', 'data/propuestas.json', 'data/relaciones-antiguos.json'];
+  const FONDO = ['data/kss.json', 'data/kingston.json', 'data/foinn.json', 'data/nottingham.json', 'data/hardy.json', 'data/sueltas.json', 'data/oneill.json', 'data/ryan.json', 'data/antiguos.json', 'data/cancionero-mas.json', 'data/propuestas.json', 'data/relaciones-antiguos.json', 'data/facetas.json'];
 
   async function traer(url, sube) {
     const r = await fetch(root.Primero.ver(url)); if (!r.ok) throw new Error(url + ': ' + r.status);
@@ -109,14 +111,20 @@
     ponLetra(); await respira();
     D.listo = true;
   };
+  /* de dónde y de qué siglo es cada tune según las fuentes (facetas.json, lo calcula node/facetas.js). Llega con el resto de la biblioteca */
+  D.facetas = {};
+  D.PAISES = { ie: 'Irlanda', sc: 'Escocia', en: 'Inglaterra', wa: 'Gales', bz: 'Bretaña', fr: 'Francia', us: 'Estados Unidos', ca: 'Canadá', no: 'Países nórdicos', ot: 'Otros lugares', x: 'Sin dato' };
+  D.SIGLOS = { 17: 'Siglo XVII o antes', 18: 'Siglo XVIII', 19: 'Siglo XIX', 20: 'Siglo XX', 21: 'Siglo XXI', 0: 'Sin fecha' };
+  D.paises = o => { const v = D.facetas[D.familia(o)]; return v && v[0] ? v[0].split(' ') : ['x']; };
+  D.siglo = o => { const v = D.facetas[D.familia(o)]; return String(v && v[1] || 0); };
   /* qué canciones se cantan con la melodía de cada tune */
   const ponLetra = () => { D.letra.clear(); for (const c of D.tunes) if (c.b === 'ca' && c.mel) for (const f of new Set(c.mel.filter(i => D.id.has(i)).map(i => D.familia(D.id.get(i))))) en(D.letra, f).push(c.id); };
   D.completo = false;
   D.cargarFondo = async function () {
-    const R = await Promise.all(FONDO.map(u => traer(u, () => { }))), L = R.pop(), PR = R.pop(); if (root.I18N) R.forEach(x => root.I18N.datos(x));
+    const R = await Promise.all(FONDO.map(u => traer(u, () => { }))), FA = R.pop(), L = R.pop(), PR = R.pop(); if (root.I18N) R.forEach(x => root.I18N.datos(x));
     let t = performance.now(); for (const x of R) for (const o of x) { if (D.id.has(o.id)) continue; D.tunes.push(o); meter(o); if (performance.now() - t > 12) { await respira(); t = performance.now(); } }
     for (const [a, z, s, k] of L) { en(D.rel, a).push({ id: z, s, t: k }); en(D.rel, z).push({ id: a, s, t: k }); }
-    D.ponPropuestas(PR); ponLetra(); D.melodias = null; D.completo = true;
+    D.ponPropuestas(PR); ponLetra(); D.facetas = FA; D.melodias = null; D.completo = true;
   };
   /* acordes propuestos para las partituras que no los traen (armonia/propone.js). Se escriben en el ABC solo al abrir el tune; `abc0` guarda la música tal como viene */
   D.sinProp = false;
@@ -160,7 +168,7 @@
   const puesto = o => { if (o.b === 'yo') return 0.5; const C = D.comun[D.familia(o)], i = C ? C.indexOf(o.id) : -1; return i >= 0 ? i : (o.abc0 || o.abc) && o.b !== 'ca' ? 50 : 100; };
   D.versiones = function (o) { return (D.fam.get(D.familia(o)) || [o.id]).map(i => D.id.get(i)).filter(Boolean).map(v => [puesto(v), v]).sort(([p, a], [q, b]) => p - q || ORDEN.indexOf(a.b) - ORDEN.indexOf(b.b) || (a.vol || 0) - (b.vol || 0) || (a.pg > b.pg ? 1 : -1)).map(x => x[1]); };
   /* solo se puede hablar de «la más común» donde hay tres partituras o más: con dos no hay mayoría */
-  D.esComun = o => { const C = D.comun[D.familia(o)]; return !!C && C.length > 2 && C.find(i => D.id.has(i) && (D.id.get(i).abc0 || D.id.get(i).abc)) === o.id; };
+  D.esComun = o => { const C = D.comun[D.familia(o)]; return !!C && C.length > 2 && !(D.comun._acordes || {})[D.familia(o)] && C.find(i => D.id.has(i) && (D.id.get(i).abc0 || D.id.get(i).abc)) === o.id; };
   D.parecido = (a, b) => { const r = (D.rel.get(a.base || a.id) || []).find(x => x.id === (b.base || b.id)); return r ? r.s : null; };
 
   /* de quién es la edición de una partitura y con qué condiciones: va al pie de todo lo que se descarga */
@@ -209,7 +217,7 @@
   };
   D.citaLib = ([b, p]) => b === 'SITM' ? 'SITM n.º ' + p : p ? b + ' p. ' + p : b;
   D.corta = o => o.b === 'ca' ? D.citaLib(o.li[0]) + (o.li.length > 1 ? ' y ' + (o.li.length - 1) + ' más' : '') : o.b === 'yo' ? 'versión propia' : o.b === 'co' ? 'Concierto, n.º ' + o.pg : FUENTES[o.b].dp ? D.cita(o) : D.clave(o) + PAG(o);
-  D.citaSet = s => s.b === 'yo' ? 'set propio' : (s.b === 's' ? 'S' + s.vol : s.b === 'fs' ? 'FSN' + s.vol : FUENTES[s.b].c) + (s.b === 'cd' || s.b === 'ki' ? ' set «' + s.n + '»,' : '') + ' p. ' + s.pg;
+  D.citaSet = s => s.b === 'yo' ? 'set propio' : s.b === 'ph' ? 'Paul Hardy, Sets Tunebook' : (s.b === 's' ? 'S' + s.vol : s.b === 'fs' ? 'FSN' + s.vol : FUENTES[s.b].c) + (s.b === 'cd' || s.b === 'ki' ? ' set «' + s.n + '»,' : '') + ' p. ' + s.pg;
   D.tono = function (k) { if (!k) return ''; const x = Abc.parseKey(k); return x.ok ? x.tonic + ' ' + MODOS[x.mode] : k; };
   D.tipo = r => TIPOS[r] || r || '';
   D.pulso = m => Abc.beatLen(m) === 3 ? 'negras con puntillo' : 'negras';
@@ -227,6 +235,8 @@
       if (f.tonos && f.tonos.size && !f.tonos.has(o.k || '')) continue;
       if (f.fuentes && f.fuentes.size && !f.fuentes.has(o.b)) continue;
       if (f.niveles && f.niveles.size && !f.niveles.has(String(o.ni))) continue;
+      if (f.paises && f.paises.size && !D.paises(o).some(x => f.paises.has(x))) continue;
+      if (f.siglos && f.siglos.size && !f.siglos.has(D.siglo(o))) continue;
       if (f.marcas && f.marcas.size && !pasa(o, f.marcas, f.estado)) continue;
       let p = 0;
       if (pal.length) {

@@ -100,7 +100,7 @@ ${o.le ? '' : `<h3>Mi letra</h3><p class="nota">Pega la letra con los acordes en
   }
   function chips() {
     const T = todas(), n = t => T.filter(o => vale(o) && (o.tm || []).includes(t)).length;
-    UI.casillas($('#cch'), [{ t: 'Con letra', n: T.filter(o => o.le || C.mia(o)).length, on: C.con === '1', d: 'data-a="cancon" data-v="1"' }, { t: 'Con partitura', n: T.filter(o => o.abc).length, on: C.con === 'p', d: 'data-a="cancon" data-v="p"' }, { t: 'Todas', n: T.length, on: !C.con, d: 'data-a="cancon" data-v=""' }].concat(Object.keys(TEMAS).filter(t => n(t) || C.tema === t).map(t => ({ t: TEMAS[t], n: n(t), on: C.tema === t, d: `data-a="cantema" data-v="${t}"` }))), 'temas', 'Más temas');
+    UI.casillas($('#cch'), [{ t: 'Con letra', n: T.filter(o => o.le || C.mia(o)).length, on: C.con === '1', d: 'data-a="cancon" data-v="1"' }, { t: 'Con partitura', n: T.filter(o => o.abc).length, on: C.con === 'p', d: 'data-a="cancon" data-v="p"' }, { t: 'Todas', n: T.length, on: !C.con, d: 'data-a="cancon" data-v=""' }].concat(Object.keys(TEMAS).filter(t => n(t) || C.tema === t).sort((a, b) => n(b) - n(a)).map(t => ({ t: TEMAS[t], n: n(t), on: C.tema === t, d: `data-a="cantema" data-v="${t}"` }))), 'temas', 'Más temas', 3);
   }
   function lista() {
     const L = $('#lista'); L.classList.remove('sininc');

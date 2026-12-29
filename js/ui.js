@@ -9,15 +9,15 @@
   U.n = (n, uno, varios) => n + ' ' + (n === 1 ? uno : varios);
   U.boton = (act, icono, txt, x) => `<button type="button" class="b ${x && x.c || ''}" data-a="${act}"${x && x.d ? ' ' + x.d : ''}>${icono ? U.ic(icono) : ''}${txt ? `<span>${txt}</span>` : ''}</button>`;
   U.icono = (act, icono, eti, d) => `<button type="button" class="ic" data-a="${act}" aria-label="${U.esc(eti)}" title="${U.esc(eti)}"${d ? ' ' + d : ''}>${U.ic(icono)}</button>`;
-  /* menú en casillas: se ven enteras las que caben en dos filas y el resto sale al tocar «Más»; ninguna queda cortada.
+  /* menú en casillas: se ven las fijas (Todos, Con letra…) y las cinco primeras opciones; el resto sale al tocar «…», y las elegidas se ven siempre.
      L: [{ t: texto, n: número, on: elegida, d: atributos }] */
   const abiertas = new Set();
-  U.casillas = function (el, L, clave, mas) {
+  U.casillas = function (el, L, clave, mas, fijas = 1) {
     if (!el) return; const pinta = () => {
-      const s = getComputedStyle(el), W = (el.clientWidth || 390) - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight), col = Math.max(2, Math.floor((W + 7) / 111)), sitio = col * (col < 3 ? 3 : 2), ab = abiertas.has(clave), ac = el.contains(document.activeElement) ? document.activeElement.dataset.i : null; let V = L;
-      if (L.length > sitio && !ab) { V = L.slice(0, sitio - 1); const z = L.filter(x => x.on && !V.includes(x)).slice(0, sitio - 2); if (z.length) V = V.slice(0, sitio - 1 - z.length).concat(z); }
+      const s = getComputedStyle(el), W = (el.clientWidth || 390) - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight), col = Math.max(2, Math.floor((W + 7) / 111)), sitio = fijas + 5, ab = abiertas.has(clave), ac = el.contains(document.activeElement) ? document.activeElement.dataset.i : null; let V = L;
+      if (L.length > sitio && !ab) V = L.slice(0, sitio).concat(L.slice(sitio).filter(x => x.on));
       el.style.setProperty('--col', col);
-      el.innerHTML = V.map(x => `<button type="button" class="cas" data-i="${L.indexOf(x)}" ${x.d} aria-pressed="${!!x.on}"><span>${x.t}</span>${x.n === undefined ? '' : ` <small>${x.n}</small>`}</button>`).join('') + (L.length > sitio ? `<button type="button" class="cas otras" data-i="mas" aria-expanded="${ab}"><span>${ab ? 'Menos' : mas}</span></button>` : '');
+      el.innerHTML = V.map(x => `<button type="button" class="cas" data-i="${L.indexOf(x)}" ${x.d} aria-pressed="${!!x.on}"><span>${x.t}</span>${x.n === undefined ? '' : ` <small>${x.n}</small>`}</button>`).join('') + (L.length > sitio ? `<button type="button" class="cas otras${V.length % col ? '' : ' sola'}" data-i="mas" aria-expanded="${ab}"${ab ? '' : ` aria-label="${mas}"`}><span>${ab ? 'Menos' : '…'}</span></button>` : '');
       const b = U.$('.otras', el); if (b) b.onclick = e => { e.stopPropagation(); if (ab) abiertas.delete(clave); else abiertas.add(clave); pinta(); }; if (ac) { const f = U.$(`[data-i="${ac}"]`, el); if (f) f.focus(); }
     }; el.className = 'casillas'; el._casillas = pinta; pinta();
   };
