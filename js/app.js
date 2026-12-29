@@ -148,7 +148,7 @@ ${can ? '' : `<button type="button" class="b mini" data-a="veracordes" aria-pres
     if (o.k0) L.push(`${D.FUENTES[o.b].dp ? 'La transcripción' : o.b === 'cd' || o.b === 'ki' || o.b === 'fs' ? 'El libro' : 'El ABC del libro'} pone ${App.tono(o.k0)}. ${o.kv ? 'Por las notas, y como lo dan otros libros,' : 'Por las notas y el final'} es ${App.tono(o.k)}, con la misma armadura.`);
     for (const n of o.n || []) L.push(esc(n)); if (o.ly) L.push(`Tiene letra al final del libro [CD p. ${esc(o.ly)}].`); if (o.rk) L.push(`Número ${esc(o.rk)} en la lista de los más populares de The Session, según el libro.`);
     if (o.ind) L.push('Indicación del libro: «' + esc(o.ind) + '».');
-    if (D.FUENTES[o.b].om) L.push('Leído del facsímil con un programa que reconoce la partitura, y con cuenta de que cada compás sume. No se ha comparado a ojo con el libro, así que puede quedar alguna errata. El libro es de dominio público y aquí va solo la melodía' + (o.b === 'lv' ? ', sin el bajo de piano.' : o.b === 'hy' ? ', sin las arcadas ni las digitaciones que marca el libro.' : '.'));
+    if (D.FUENTES[o.b].om) L.push('Leído del facsímil con un programa que reconoce la partitura, y con cuenta de que cada compás sume. No se ha comparado a ojo con el libro, así que puede quedar alguna errata. El libro es de dominio público y aquí va solo la melodía' + (o.b === 'lv' || o.b === 'jy' ? ', sin el bajo de piano.' : o.b === 'hy' ? ', sin las arcadas ni las digitaciones que marca el libro.' : '.'));
     else if (D.FUENTES[o.b].dp) L.push((o.z ? 'Pasado a ABC por ' + esc(o.z) + ', voluntario.' : 'Pasado a ABC por voluntarios.') + (o.b === 'on' ? " Es del O'Neill's Project, con licencia GNU GPL, adaptado aquí." : o.b === 'ws' ? ' Lleva licencia GNU GPL y está adaptado aquí.' : '') + ' El libro es de dominio público. La transcripción no trae acordes y no se ha cotejado con el facsímil.' + (o.b === 'of' ? ' La página es la de la edición moderna de Patrick Sky.' : ''));
     if (o.b === 'ki' && o.fu) L.push('Fuente que da el libro: ' + esc(o.fu[0]) + '.');
     if (D.propuesta(o)) L.push('Los acordes los propone un programa [Propuesta]: el libro no los trae. Se quitan con el botón «Acordes», y del todo en la pestaña Acordes.');
@@ -484,7 +484,7 @@ ${dud.length ? `<h3>Título compartido, parentesco dudoso</h3><ul class="l">${du
   /* al imprimir, la partitura se dibuja al ancho del papel; después, al de la pantalla */
   addEventListener('beforeprint', () => { if (D.listo && $('#papel')) { App.hojaA4 = 690; dibuja(); } }); addEventListener('afterprint', () => { if (App.hojaA4) { App.hojaA4 = 0; dibuja(); } });
   let rz = 0, wAnt = innerWidth; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (innerWidth === wAnt) return; wAnt = innerWidth; if (!D.listo) return; if ($('#papel')) dibuja(); else if (App.sec === 'aprender') Aprender.redibuja(); for (const n of $$('.inc')) { n.textContent = ''; } P.vigila($$('.inc')); cab(); if (ancho() && !App.det) defecto(App.sec); }, 180); });
-  const PESO = 761473; /* bytes de los datos de arranque */
+  const PESO = 761819; /* bytes de los datos de arranque */
   App.iniciar = async function (guardado) {
     const b = $('#carga i'), t = $('#carga p');
     try { await D.cargar(n => { if (b) b.style.width = Math.min(98, n / PESO * 100) + '%'; }); } catch (e) { if (await Primero.arregla()) return; Primero.sinPrevia(); t.textContent = 'No se han podido cargar los tunes. Comprueba la conexión y vuelve a abrir la página.'; return; }

@@ -35,6 +35,8 @@
     lv: { c: 'LEV', n: 'The Dance Music of Ireland, de R. M. Levey (1858 y 1873)', abc: 'dominio público, leído del facsímil con un programa', dp: [1858, '1858-73', 'The Dance Music of Ireland, de R. M. Levey'], om: 1 },
     hy: { c: 'HON', n: 'The Strathspey, Reel and Hornpipe Tutor, de W. C. Honeyman (Edimburgo, 1898)', abc: 'dominio público, leído del facsímil con un programa', dp: [1898, '1898', 'The Strathspey, Reel and Hornpipe Tutor, de W. C. Honeyman'], om: 1 },
     pt: { c: 'PET', n: 'The Complete Collection of Irish Music, de George Petrie (Londres, 1902-1905)', abc: 'dominio público, leído del facsímil con un programa', dp: [1902, '1902-05', 'The Complete Collection of Irish Music, de George Petrie'], om: 1 },
+    jy: { c: 'JOY', n: 'Ancient Irish Music, de P. W. Joyce (Dublín, 1873)', abc: 'dominio público, leído del facsímil con un programa', dp: [1873, '1873', 'Ancient Irish Music, de P. W. Joyce'], om: 1 },
+    hb: { c: 'HIB', n: "The Hibernia Collection, de Patrick O'Flannagan (Boston, 1860)", abc: 'dominio público, leído del facsímil con un programa', dp: [1860, '1860', 'The Hibernia Collection, de Boston'], om: 1 },
     xm: { c: 'NAV', n: 'Tune Time, Christmas Tune Book', abc: 'ABC literal del libro' },
     co: { c: 'CO', n: 'Concierto, playlist y acordes (versión 3)', abc: 'solo acordes' },
     nc: { c: 'NHC', n: 'New Hampshire Country Dance Chord Book 4.0', abc: 'solo acordes' },
@@ -61,7 +63,7 @@
     300: ['Grey Larsen, 300 Gems of Irish Music for All Instruments'], MII: ["Mark Fitzgerald y John O'Flynn (eds.), Music and Identity in Ireland and Beyond (2014)"], MCN: ['Richard Parfitt, Musical Culture and the Spirit of Irish Nationalism, 1848-1972'],
     GTS: ['Susan H. Motherway, The Globalization of Irish Traditional Song Performance (2013)'], OTA: ['Rosemary Day, On the Air: 100 Years of Irish Radio (2026)']
   };
-  const ORDEN = ['yo', 'll', 's', 'tt', 'cd', 'rb', 'nh', 'ks', 'ki', 'ph', 'fs', 'px', 'pp', 'jw', 'fc', 'nd', 'on', 'ry', 'od', 'ws', 'of', 'ke', 'ko', 'at', 'nm', 'ai', 'lv', 'hy', 'pt', 'xm', 'co', 'nc', 'pc', 'ca'];
+  const ORDEN = ['yo', 'll', 's', 'tt', 'cd', 'rb', 'nh', 'ks', 'ki', 'ph', 'fs', 'px', 'pp', 'jw', 'fc', 'nd', 'on', 'ry', 'od', 'ws', 'of', 'ke', 'ko', 'at', 'nm', 'ai', 'lv', 'hy', 'pt', 'jy', 'hb', 'xm', 'co', 'nc', 'pc', 'ca'];
   const TIPOS = {
     reel: 'Reel', jig: 'Jig', 'slip jig': 'Slip jig', hornpipe: 'Hornpipe', polka: 'Polka', slide: 'Slide', waltz: 'Vals', march: 'Marcha',
     air: 'Air', mazurka: 'Mazurka', schottische: 'Schottische', 'two-step': 'Two-step', polska: 'Polska', barndance: 'Barndance', strathspey: 'Strathspey',
@@ -201,7 +203,7 @@
   D.cita = function (o) {
     if (o.b === 'yo') { const b = o.base && D.id.get(o.base); return b ? 'versión propia de ' + D.corta(b) : 'tune propio'; } if (o.b === 'co') return 'Concierto, n.º ' + o.pg;
     if (o.b === 'cd') { const s = (D.enSets.get(o.id) || []).find(x => D.setId.get(x[0]).b === 'cd'); return 'CD ' + (s ? 'set «' + D.setId.get(s[0]).n + '», ' : '') + 'p. ' + o.pg; }
-    if (o.b === 'll') return 'LL set #' + o.set + ', p. ' + o.pg; const F = FUENTES[o.b]; if (F && F.dp) return F.c + (o.vol ? ' vol. ' + o.vol + (o.pg ? ',' : '') : '') + (!o.pg ? '' : (/^(on|od|ws|ai|pt)$/.test(o.b) ? ' n.º ' : ' p. ') + o.pg);
+    if (o.b === 'll') return 'LL set #' + o.set + ', p. ' + o.pg; const F = FUENTES[o.b]; if (F && F.dp) return F.c + (o.vol ? ' vol. ' + o.vol + (o.pg ? ',' : '') : '') + (!o.pg ? '' : (/^(on|od|ws|ai|pt|jo)$/.test(o.b) ? ' n.º ' : ' p. ') + o.pg);
     if (o.b === 'ca') return o.li.map(D.citaLib).join('; ');
     return D.clave(o) + PAG(o);
   };
