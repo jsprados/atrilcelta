@@ -22,6 +22,10 @@
     pm: { c: 'PMT', n: 'Pete Mac Tunebook 2023, editado por Paul Hardy', abc: 'ABC del propio autor', z: 'Pete Mac Tunebook 2023, tunes de Pete Mac editados por Paul Hardy (pghardy.net); CC0 1.0, dominio público', su: 1 },
     ps: { c: 'PHC', n: "Paul Hardy's Songs Tunebook 2026", abc: 'ABC del propio autor, sin la letra', z: "Paul Hardy's Songs Tunebook 2026 (pghardy.net); CC BY-NC-SA 4.0; adaptado por Atril en 2026", su: 1 },
     jw: { c: 'JBW', n: 'Tunes de sesión de John B. Walsh (Vancouver, 1994)', abc: 'ABC del propio autor', z: 'Copyright John B. Walsh, January 1994 (ceolas.org). It may be freely used, copied and distributed, as long as this notice is included with the copy. It may not be sold, or used to make hard copies for sale, without express permission of the author', su: 1 },
+    /* de Ceolas, solo el índice y el orden de sus sets: no dan permiso para publicar la música */
+    ob: { c: 'POB', n: "Paddy O'Brien's Sets (Dave Gabol y John Walsh, Ceolas)", abc: 'solo índice y orden de sus sets' },
+    je: { c: 'JCE', n: 'Colección escocesa de John Chambers', abc: 'ABC de John Chambers', z: 'Melodía de dominio público; ABC de John Chambers, sin licencia escrita y sin sus acordes; adaptado por Atril en 2026', su: 1 },
+    ms: { c: 'TMR', n: "The Microphone's Rambles, libros 1 a 3 (Bernie Stocks, Ceolas)", abc: 'solo índice, con quién lo tocaba' },
     fc: { c: 'TFC', n: "The Fiddler's Companion (Andrew Kuntz)", abc: 'ABC citado de la obra, con sus créditos', z: "The Fiddler's Companion, copyright Andrew Kuntz (ibiblio.org/fiddlers); fragmento citado con sus créditos", su: 1 },
     /* libros de dominio público. dp: año para ordenar, fecha y nombre para la historia */
     on: { c: 'ONM', n: "O'Neill's Music of Ireland (Chicago, 1903)", abc: "dominio público, en ABC del O'Neill's Project", dp: [1903, '1903', "O'Neill's Music of Ireland, de Chicago"] },
@@ -66,7 +70,7 @@
     300: ['Grey Larsen, 300 Gems of Irish Music for All Instruments'], MII: ["Mark Fitzgerald y John O'Flynn (eds.), Music and Identity in Ireland and Beyond (2014)"], MCN: ['Richard Parfitt, Musical Culture and the Spirit of Irish Nationalism, 1848-1972'],
     GTS: ['Susan H. Motherway, The Globalization of Irish Traditional Song Performance (2013)'], OTA: ['Rosemary Day, On the Air: 100 Years of Irish Radio (2026)']
   };
-  const ORDEN = ['yo', 'll', 's', 'tt', 'cd', 'rb', 'nh', 'ks', 'ki', 'ph', 'fs', 'px', 'pp', 'ps', 'pm', 'jw', 'fc', 'nd', 'on', 'ry', 'od', 'ws', 'of', 'ke', 'ko', 'at', 'nm', 'ai', 'lv', 'hy', 'pt', 'jy', 'hb', 'bf', 'xm', 'co', 'nc', 'pc', 'ca'];
+  const ORDEN = ['yo', 'll', 's', 'tt', 'cd', 'rb', 'nh', 'ks', 'ki', 'ph', 'fs', 'px', 'pp', 'ps', 'pm', 'jw', 'fc', 'je', 'nd', 'ob', 'ms', 'on', 'ry', 'od', 'ws', 'of', 'ke', 'ko', 'at', 'nm', 'ai', 'lv', 'hy', 'pt', 'jy', 'hb', 'bf', 'xm', 'co', 'nc', 'pc', 'ca'];
   const TIPOS = {
     reel: 'Reel', jig: 'Jig', 'slip jig': 'Slip jig', hornpipe: 'Hornpipe', polka: 'Polka', slide: 'Slide', waltz: 'Vals', march: 'Marcha',
     air: 'Air', mazurka: 'Mazurka', schottische: 'Schottische', 'two-step': 'Two-step', polska: 'Polska', barndance: 'Barndance', strathspey: 'Strathspey',
@@ -303,8 +307,8 @@
   /* cabecera mínima: la que se dibuja y se reproduce */
   D.abcCorto = o => `X:1\nM:${o.m || '4/4'}\nL:${o.l || '1/8'}\nK:${o.k || 'C'}\n${o.abc || ''}\n`;
 
-  const PAG = o => o.pg ? (o.b === 'nd' ? ' ' : o.b === 'jw' ? ' n.º ' : ' p. ') + o.pg : '';
-  D.clave = o => o.b === 's' ? 'S' + o.vol : o.b === 'fs' ? 'FSN' + o.vol : FUENTES[o.b].c;
+  const PAG = o => o.pg ? (o.b === 'nd' ? ' ' : o.b === 'jw' || o.b === 'ms' ? ' n.º ' : ' p. ') + o.pg : '';
+  D.clave = o => o.b === 's' ? 'S' + o.vol : o.b === 'fs' ? 'FSN' + o.vol : o.b === 'ms' ? 'TMR' + o.vol : FUENTES[o.b].c;
   D.cita = function (o) {
     if (o.b === 'yo') { const b = o.base && D.id.get(o.base); return b ? 'versión propia de ' + D.corta(b) : 'tune propio'; } if (o.b === 'co') return 'Concierto, n.º ' + o.pg;
     if (o.b === 'cd') { const s = (D.enSets.get(o.id) || []).find(x => D.setId.get(x[0]).b === 'cd'); return 'CD ' + (s ? 'set «' + D.setId.get(s[0]).n + '», ' : '') + 'p. ' + o.pg; }
@@ -314,7 +318,7 @@
   };
   D.citaLib = ([b, p]) => b === 'SITM' ? 'SITM n.º ' + p : p ? b + ' p. ' + p : b;
   D.corta = o => o.b === 'ca' ? D.citaLib(o.li[0]) + (o.li.length > 1 ? ' y ' + (o.li.length - 1) + ' más' : '') : o.b === 'yo' ? 'versión propia' : o.b === 'co' ? 'Concierto, n.º ' + o.pg : FUENTES[o.b].dp ? D.cita(o) : D.clave(o) + PAG(o);
-  D.citaSet = s => s.b === 'yo' ? 'set propio' : s.b === 'ph' ? 'Paul Hardy, Sets Tunebook' : (s.b === 's' ? 'S' + s.vol : s.b === 'fs' ? 'FSN' + s.vol : FUENTES[s.b].c) + (s.b === 'cd' || s.b === 'ki' ? ' set «' + s.n + '»,' : '') + ' p. ' + s.pg;
+  D.citaSet = s => s.b === 'yo' ? 'set propio' : s.b === 'ph' ? 'Paul Hardy, Sets Tunebook' : s.b === 'ms' ? 'TMR' + s.vol + ' n.º ' + s.pg : (s.b === 's' ? 'S' + s.vol : s.b === 'fs' ? 'FSN' + s.vol : FUENTES[s.b].c) + (s.b === 'cd' || s.b === 'ki' ? ' set «' + s.n + '»,' : '') + ' p. ' + s.pg;
   D.tono = function (k) { if (!k) return ''; const x = Abc.parseKey(k); return x.ok ? x.tonic + ' ' + MODOS[x.mode] : k; };
   D.tipo = r => TIPOS[r] || r || '';
   D.pulso = m => Abc.beatLen(m) === 3 ? 'negras con puntillo' : 'negras';
