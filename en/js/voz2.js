@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   const Abc = root.Abc || require('./abc.js'), V = {}, EPS = 1e-4, LO = 55, HI = 88;
-  V.MODOS = { bordon: 'Drone', modal: 'Open modal', duo: 'Duet in thirds', contra: 'Countermelody', octava: 'Octava limpia' };
+  V.MODOS = { bordon: 'Drone', modal: 'Open modal', duo: 'Duet in thirds', contra: 'Countermelody', octava: 'Plain octave' };
   /* lo que mejor suele ir con cada tipo: [modo, ritmo] */
   const AUTO = { air: ['contra', 'strong'], song: ['contra', 'strong'], waltz: ['contra', 'strong'], carol: ['duo', 'todo'], reel: ['modal', 'strong'], hornpipe: ['modal', 'strong'], strathspey: ['modal', 'strong'], barndance: ['modal', 'strong'], fling: ['modal', 'strong'], clog: ['modal', 'strong'], jig: ['duo', 'strong'], 'slip jig': ['duo', 'strong'], slide: ['duo', 'strong'], march: ['duo', 'todo'], polka: ['duo', 'todo'], mazurka: ['duo', 'strong'] };
   const RIT = { bordon: 'strong', modal: 'strong', duo: 'todo', contra: 'strong', octava: 'todo' };

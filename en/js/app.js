@@ -89,7 +89,7 @@
 <h3>Only those that…</h3>${grupo('marcas', [['abc', 'Have a score'], ['acordes', 'Have chords'], ['comunes', 'Are in 3 books or more'], ['whistle', 'Fit a D whistle or pipes'], ['fav', 'Are favourites'], ['aprendo', 'I am learning'], ['se', 'I know'], ['avisos', 'Have reading notes']])}
 <h3>Order</h3><select id="forden" aria-label="Order">${[['titulo', 'By title'], ['libros', 'Those in most books first'], ['tipo', 'By type'], ['tono', 'By key'], ['pagina', 'By book and page']].map(([v, t]) => `<option value="${v}"${F.orden === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
 <label class="chk"><input type="checkbox" id="fagr"${F.agrupar ? ' checked' : ''}> One row per tune, with its versions inside</label>
-<div class="fila-b">${`<button type="button" class="b p" data-cierra>See ${D.buscar(Object.assign({ estado: G.marcas }, F)).length} results</button>`}<button type="button" class="b" id="flimpia">Clear filters</button><button type="button" class="b" id="fcsv">${ic('baja')}Lista en CSV</button></div>`;
+<div class="fila-b">${`<button type="button" class="b p" data-cierra>See ${D.buscar(Object.assign({ estado: G.marcas }, F)).length} results</button>`}<button type="button" class="b" id="flimpia">Clear filters</button><button type="button" class="b" id="fcsv">${ic('baja')}List as CSV</button></div>`;
     }; pinta();
     d.addEventListener('click', e => { const b = e.target.closest('[data-c]'), m = e.target.closest('[data-mas]'), y = d.scrollTop; if (b) { const s = F[b.dataset.c]; s.has(b.dataset.v) ? s.delete(b.dataset.v) : s.add(b.dataset.v); pinta(); d.scrollTop = y; } if (m) { const c = m.dataset.mas; abiertos.has(c) ? abiertos.delete(c) : abiertos.add(c); pinta(); d.scrollTop = y; const f = d.querySelector(`[data-mas="${c}"]`); if (f) f.focus({ preventScroll: true }); } if (e.target.closest('#flimpia')) { limpia(); pinta(); } if (e.target.closest('#fcsv')) bajaCsv(); });
     d.addEventListener('change', e => { if (e.target.id === 'forden') F.orden = e.target.value; if (e.target.id === 'fagr') F.agrupar = e.target.checked; pinta(); });
@@ -199,7 +199,7 @@ ${can ? '' : `<button type="button" class="b mini" data-a="veracordes" aria-pres
     const v = v2p(), c = Voz2.conf(v, r), M = Voz2.MODOS, bt = (k, x, t, on) => `<button type="button" class="b mini" data-v2="${k}" data-v="${x}" aria-pressed="${on}">${t}</button>`;
     return `<div class="v2"><label class="c">Second voice<select data-v2="m"><option value="">By tune type: ${esc(M[Voz2.auto(r)])}</option>${Object.entries(M).map(([k, n]) => `<option value="${k}"${v.m === k ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label><p class="nota">${V2T[c.m]} Computed here [Suggestion].</p>
 <div class="fila-b"><div class="fila-b" role="group" aria-label="Rhythm of the second voice">${bt('ri', 'todo', 'Full', c.ri === 'todo')}${bt('ri', 'strong', 'Strong beats only', c.ri === 'strong')}</div><div class="fila-b" role="group" aria-label="Position of the second voice">${bt('po', 'bajo', 'Below', c.po === 'bajo')}${bt('po', 'alto', 'Above', c.po === 'alto')}</div></div>
-<label class="c">When it plays<select data-v2="pa">${[['siempre', 'All the time'], ['rep', 'Solo al repetir cada parte'], ['b', 'From part B on']].map(([k, n]) => `<option value="${k}"${c.pa === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>`;
+<label class="c">When it plays<select data-v2="pa">${[['siempre', 'All the time'], ['rep', 'Only when each part repeats'], ['b', 'From part B on']].map(([k, n]) => `<option value="${k}"${c.pa === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>`;
   };
   const cajasV2 = () => { for (const c of $$('.v2caja')) c.innerHTML = v2on() ? App.v2html(c.dataset.r) : ''; for (const b of $$('[data-a=v2]')) b.setAttribute('aria-pressed', v2on()); Mezcla.repinta(); };
   /* vuelve a componer lo que hay en el reproductor sin perder el sitio, el tempo ni el bucle */
@@ -498,7 +498,7 @@ ${dud.length ? `<h3>Shared title, doubtful relationship</h3><ul class="l">${dud.
   /* al imprimir, la partitura se dibuja al ancho del papel; después, al de la pantalla */
   addEventListener('beforeprint', () => { if (D.listo && $('#papel')) { App.hojaA4 = 690; dibuja(); } }); addEventListener('afterprint', () => { if (App.hojaA4) { App.hojaA4 = 0; dibuja(); } });
   let rz = 0, wAnt = innerWidth; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (innerWidth === wAnt) return; wAnt = innerWidth; if (!D.listo) return; if ($('#papel')) dibuja(); else if (App.sec === 'aprender') Aprender.redibuja(); for (const n of $$('.inc')) { n.textContent = ''; } P.vigila($$('.inc')); cab(); if (ancho() && !App.det) defecto(App.sec); }, 180); });
-  const PESO = 790431; /* bytes de los datos de arranque */
+  const PESO = 794357; /* bytes de los datos de arranque */
   App.iniciar = async function (guardado) {
     const b = $('#carga i'), t = $('#carga p');
     try { await D.cargar(n => { if (b) b.style.width = Math.min(98, n / PESO * 100) + '%'; }); } catch (e) { if (await Primero.arregla()) return; Primero.sinPrevia(); t.textContent = 'The tunes could not be loaded. Check your connection and open the page again.'; return; }
