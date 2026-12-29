@@ -100,6 +100,9 @@
     const L = D.buscar(Object.assign({ estado: G.marcas }, F)).map(r => { const o = r.rep; return [o.t, D.tipo(o.r), o.m || '', D.tono(o.k), o.b === 'yo' ? 'My own version' : o.b === 's' ? 'Irish Session Tunes, Session ' + o.vol : D.FUENTES[o.b].n, o.pg || '', (D.enSets.get(o.id) || []).map(([i]) => D.setId.get(i).n).join(', '), G.marcas.nota[D.familia(o)] || ''].map(q).join(','); });
     UI.baja('tunes.csv', '\uFEFF' + ['Title,Type,Time signature,Key,Source,Page,Set,Notes', ...L].join('\r\n') + '\r\n');
   }
+  const deCero = () => { limpia(); if (root.ATRIL && root.ATRIL.publica) F.marcas.add('abc'); };
+  /* lo que se escribe en el buscador de la portada se busca en la lista. En pantalla ancha se puede seguir escribiendo allí; en el móvil no, para que el teclado no tape lo encontrado */
+  App.busca = q => { deCero(); F.q = q; App.sec = ''; addEventListener('hashchange', () => { if (ancho()) $('#q').focus(); }, { once: true }); location.hash = 'tunes'; };
   const limpia = () => { F.q = ''; F.orden = ORD(); F.agrupar = true; F.notas = false; for (const k of ['tipos', 'tonos', 'fuentes', 'marcas', 'niveles', 'paises', 'siglos']) F[k].clear(); };
 
   /* ---------- ficha ---------- */
@@ -411,7 +414,8 @@ ${dud.length ? `<h3>Shared title, doubtful relationship</h3><ul class="l">${dud.
     tipo: b => { const v = b.dataset.v; if (!v) F.tipos.clear(); else F.tipos.has(v) ? F.tipos.delete(v) : F.tipos.add(v); pintaChips(); buscaYpinta(); },
     filtros: hojaFiltros, limpiar: () => { limpia(); listaTunes(); }, masfilas: masFilas,
     notas: () => { F.notas = !F.notas; F.q = ''; listaTunes(); $('#q').focus(); if (F.notas) $('#cuantos').textContent = 'Find a tune from a fragment, in any key.'; },
-    inicio: () => { limpia(); if (root.ATRIL && root.ATRIL.publica) F.marcas.add('abc'); G.prefs.orden = F.orden = 'titulo'; G.guardaPrefs(); if (location.hash && location.hash !== '#tunes') location.hash = 'tunes'; if (App.sec === 'tunes') listaTunes(); $('#lista').scrollTop = 0; },
+    /* el logotipo lleva a la portada, y detrás deja la lista como al entrar: sin filtros y por orden alfabético */
+    inicio: () => { deCero(); G.prefs.orden = F.orden = 'titulo'; G.guardaPrefs(); if (App.sec === 'tunes') { listaTunes(); $('#lista').scrollTop = 0; } $('#pq').value = ''; if (App.por) $('#portada').scrollTop = 0; else location.hash = 'inicio'; },
     az: () => { G.prefs.orden = F.orden = F.orden === 'titulo' ? 'libros' : 'titulo'; G.guardaPrefs(); listaTunes(); const b = $('[data-a=az]'); if (b) b.focus(); },
     incipits: () => { G.prefs.sininc = !G.prefs.sininc; G.guardaPrefs(); listaTunes(); },
     fav: b => { const f = b.dataset.f; G.marca('fav', f, G.marcas.fav[f] ? null : 1); for (const x of $$('[data-a=fav]')) if (x.dataset.f === f) x.setAttribute('aria-pressed', !!G.marcas.fav[f]); },
@@ -463,22 +467,29 @@ ${dud.length ? `<h3>Shared title, doubtful relationship</h3><ul class="l">${dud.
   App.secciones.tunes = { t: 'Atril, Celtic music', lista: listaTunes };
   App.ruta0 = '';
   function ruta() {
-    if (!D.listo) return; let h = 'tunes'; try { h = decodeURIComponent(location.hash.slice(1)) || 'tunes'; } catch (e) { /* dirección mal escrita */ } const m = /^(t|set|ses|editar|curso|lec)-(.+)$/.exec(h), ab = root.Compartir && /^abre-([\w-]+)$/.exec(h), en = /^(enlaces|canales|gente|afinador|metronomo|pedales|practica)(-[a-z0-9-]+)?$/.test(h); let sec = App.sec, det = false;
+    if (!D.listo) return; let h = 'tunes'; try { h = decodeURIComponent(location.hash.slice(1)) || 'inicio'; } catch (e) { /* dirección mal escrita */ } const m = /^(t|set|ses|editar|curso|lec)-(.+)$/.exec(h), ab = root.Compartir && /^abre-([\w-]+)$/.exec(h), en = /^(enlaces|canales|gente|afinador|metronomo|pedales|practica)(-[a-z0-9-]+)?$/.test(h); let sec = App.sec, det = false;
     if (App.salta) { App.salta = false; App.det = true; App.ruta0 = h; cab(); return; }
     if (App.dejar && App.dejar(h) === false) return;
+    App.por = Primero.sitio(); if (App.por) h = 'tunes'; /* en la portada, la lista de tunes queda preparada detrás */
     if (ab) { Compartir.abre(ab[1]); return; }
     if (m) { det = true; sec = { t: !$('#lista').firstChild ? ((D.id.get(m[2]) || {}).b === 'ca' ? 'canciones' : 'tunes') : App.sec, set: 'sets', ses: 'sesiones', editar: 'tunes', curso: 'aprender', lec: 'aprender' }[m[1]]; if (m[1] === 't' && ancho() && App.sec !== 'tunes') sec = App.sec; } else if (h === 'nuevo') { det = true; sec = 'tunes'; } else if (en) { det = true; sec = 'mas'; } else sec = App.secciones[h] ? h : 'tunes';
     if (sec !== App.sec || !$('#lista').firstChild) { App.sec = sec; App.secciones[sec].lista(); $('#lista').scrollTop = 0; }
     App.det = det; document.body.classList.toggle('det', det); if (m || h === 'nuevo' || en) { App.atras = m && m[1] === 't' && /^(set|ses|curso|lec)-/.test(App.ruta0) ? App.ruta0 : m && m[1] === 'lec' ? 'curso-' + m[2].replace(/-\d+$/, '') : sec; }
     if (h !== 'nuevo' && !(m && m[1] === 'editar')) App.edit = null;
-    if (m && m[1] === 't') App.ver(m[2]); else if (m && m[1] === 'editar') Editor.abre(m[2]); else if (h === 'nuevo') Editor.abre(null); else if (m) App.secciones[sec].ver(m[2], m[1]); else if (en) h === 'gente' ? Historia.gente() : /^(afinador|metronomo)/.test(h) ? Taller.ver(h) : /^(pedales|practica)$/.test(h) ? Practica.ver(h) : Enlaces.ver(h); else if (ancho()) defecto(sec);
-    if (det) App.ruta0 = h; cab(); for (const a of $$('#nav a')) { if (a.hash.slice(1) === App.sec) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+    if (m && m[1] === 't') App.ver(m[2]); else if (m && m[1] === 'editar') Editor.abre(m[2]); else if (h === 'nuevo') Editor.abre(null); else if (m) App.secciones[sec].ver(m[2], m[1]); else if (en) h === 'gente' ? Historia.gente() : /^(afinador|metronomo)/.test(h) ? Taller.ver(h) : /^(pedales|practica)$/.test(h) ? Practica.ver(h) : Enlaces.ver(h); else if (App.por) portada(); else if (ancho()) defecto(sec);
+    if (det) App.ruta0 = h; cab(); for (const a of $$('#nav a')) { if (!App.por && a.hash.slice(1) === App.sec) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   }
   const ancho = () => matchMedia('(min-width:900px)').matches; App.ancho = ancho;
-  function defecto(sec) { const z = $('#ficha'); if (App.secciones[sec].defecto) App.secciones[sec].defecto(z); else if (filas[0]) App.ver((App.o && App.o.id) || (filas.find(f => f.rep.abc) || filas[0]).rep.id); }
+  /* sin haber elegido nada, al lado de la lista no se abre ningún tune */
+  function defecto(sec) { const z = $('#ficha'); if (App.secciones[sec].defecto) App.secciones[sec].defecto(z); else if (App.o) App.ver(App.o.id); else z.innerHTML = `<div class="vacio"><h2>Choose a tune</h2><p>Tap one on the list and its score will appear here, with its chords, its sound and its history.</p><div class="fila-b"><a class="b" href="#inicio">How it works</a></div></div>`; }
+  /* la portada está escrita en index.html. Las notas de sus compases son las primeras de un tune de verdad y se encienden cuando suena; en silencio queda encendida la 9, de muestra */
+  function portada() {
+    const Z = $('#portada'), b = $('[data-a=oyev]', Z), N = $$('.pent [data-e]', Z), ve = k => { for (const n of N) n.classList.toggle('suena', +n.dataset.e === (k < 0 ? 9 : k)); }; b.disabled = false;
+    App.vistas = App.vistas.filter(v => v.fija); App.vistas.push({ id: b.dataset.id, H: { act: -1, lin: [], marca(k) { if (k !== this.act) ve(this.act = k); } } });
+  }
   const SECN = { tunes: 'Tunes', canciones: 'Songs', sets: 'Sets', sesiones: 'Sessions', aprender: 'Learn', mas: 'More' };
   /* el título de la pestaña dice dónde se está: el tune, el set, la lección o el apartado. Se rehace cuando llega lo que tardaba */
-  function titulo() { const h = App.det && $('#ficha h2'), t = App.det ? (h ? h.textContent.trim() : SECN[App.sec]) : App.sec === 'tunes' ? '' : SECN[App.sec]; document.title = !root.ATRIL ? (t ? t + ' · ' : '') + 'Atril, Celtic music' : t ? t + ' · ' + root.ATRIL.nombre : root.ATRIL.nombre + ': scores, chords and sound for Irish music'; }
+  function titulo() { const h = App.det && $('#ficha h2'), t = App.det ? (h ? h.textContent.trim() : SECN[App.sec]) : App.por ? '' : SECN[App.sec]; document.title = !root.ATRIL ? (t ? t + ' · ' : '') + 'Atril, Celtic music' : t ? t + ' · ' + root.ATRIL.nombre : root.ATRIL.nombre + ': scores, chords and sound for Irish music'; }
   new MutationObserver(() => { if (D.listo) titulo(); }).observe($('#ficha'), { childList: true });
   function cab() { const v = $('#volver'); v.href = '#' + (App.atras || App.sec); $('#marca span').textContent = App.det && !ancho() ? SECN[/^(set|ses|curso|lec)-/.test(App.atras || '') ? { set: 'sets', ses: 'sesiones', curso: 'aprender', lec: 'aprender' }[App.atras.split('-')[0]] : App.sec] : root.ATRIL ? root.ATRIL.nombre : 'Atril, Celtic music'; titulo(); estadoNube(); }
   function estadoNube() { const b = $('#nube'); const m = G.fallo ? 'fallo' : G.modo; b.innerHTML = ic(m === 'fallo' ? 'alerta' : m === 'local' ? 'local' : m === 'cargando' || G.pend ? 'sube' : 'nube'); const t = G.fallo || (m === 'nube' ? (G.pend ? 'Saving…' : 'Everything saved on the page') : m === 'cargando' ? 'Connecting to storage…' : 'Saved only in this browser'); b.setAttribute('aria-label', t); b.title = t; }
@@ -497,7 +508,7 @@ ${dud.length ? `<h3>Shared title, doubtful relationship</h3><ul class="l">${dud.
   /* ---------- arranque ---------- */
   /* al imprimir, la partitura se dibuja al ancho del papel; después, al de la pantalla */
   addEventListener('beforeprint', () => { if (D.listo && $('#papel')) { App.hojaA4 = 690; dibuja(); } }); addEventListener('afterprint', () => { if (App.hojaA4) { App.hojaA4 = 0; dibuja(); } });
-  let rz = 0, wAnt = innerWidth; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (innerWidth === wAnt) return; wAnt = innerWidth; if (!D.listo) return; if ($('#papel')) dibuja(); else if (App.sec === 'aprender') Aprender.redibuja(); for (const n of $$('.inc')) { n.textContent = ''; } P.vigila($$('.inc')); cab(); if (ancho() && !App.det) defecto(App.sec); }, 180); });
+  let rz = 0, wAnt = innerWidth; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (innerWidth === wAnt) return; wAnt = innerWidth; if (!D.listo) return; if ($('#papel')) dibuja(); else if (App.sec === 'aprender') Aprender.redibuja(); for (const n of $$('.inc')) { n.textContent = ''; } P.vigila($$('.inc')); cab(); if (ancho() && !App.det && !App.por) defecto(App.sec); }, 180); });
   const PESO = 794357; /* bytes de los datos de arranque */
   App.iniciar = async function (guardado) {
     const b = $('#carga i'), t = $('#carga p');
@@ -505,7 +516,7 @@ ${dud.length ? `<h3>Shared title, doubtful relationship</h3><ul class="l">${dud.
     /* la primera pantalla escrita deja paso a la de verdad, una vez que se ha visto: se conserva lo tecleado, el foco y la altura */
     if ($('#previa')) await new Promise(r => { const t = setTimeout(r, 150); requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => { clearTimeout(t); r(); }))); });
     const pv = $('#previa'), caja = pv && $('#q', pv), foco = caja && document.activeElement === caja, alto = $('#lista').scrollTop, dicho = caja ? caja.value : ''; if (pv) App.previa = JSON.parse(pv.dataset.n || 'null'); $('#lista').textContent = '';
-    Primero.entera(); G.iniciar(); D.sinProp = !!G.prefs.noprop; Primero.pon(G.prefs.tema); if (root.ATRIL && root.ATRIL.publica) F.marcas.add('abc'); Object.assign(S.op, Mezcla.lee(G.prefs.son)); App.ponV2(); if (guardado && guardado.h) App.recupera(guardado); if (dicho && !F.q) F.q = dicho; D.ponMias(G.todosTunes());
+    Primero.entera(); G.iniciar(); D.sinProp = !!G.prefs.noprop; Primero.pon(G.prefs.tema); if (root.ATRIL && root.ATRIL.publica) F.marcas.add('abc'); Object.assign(S.op, Mezcla.lee(G.prefs.son)); App.ponV2(); if (guardado && guardado.h) App.recupera(guardado); if (!F.q) F.q = dicho || Primero.dicho; D.ponMias(G.todosTunes());
     App.sec = ''; const h = location.hash; if (/^#(t|editar)-k/.test(h) || /^#(set|ses)-k/.test(h)) App.pend = h; App.sec = 'tunes'; ruta(); addEventListener('hashchange', ruta);
     if (foco && $('#q')) { const q = $('#q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); } else if (alto && $('#tl')) $('#lista').scrollTop = alto;
     if ($('#ficha').querySelector('.vacio') && App.pend) $('#ficha').innerHTML = '<div class="vacio"><p>Opening…</p></div>';

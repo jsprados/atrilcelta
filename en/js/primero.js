@@ -17,9 +17,19 @@
   let guardado = null; try { guardado = JSON.parse(localStorage.getItem('atril.prefs') || 'null'); } catch (e) { guardado = null; }
   obs.observe(H, { attributes: true, attributeFilter: ['data-theme'] }); mq.addEventListener('change', aplica); P.pon(guardado && guardado.tema);
 
-  /* El principio de la lista viene ya escrito en la página, para que se vea al momento. No vale si se entra por otra dirección o si la lista está puesta de otra manera. */
+  /* La portada se ve al entrar sin más y con #inicio. Con cualquier otra dirección, «dentro» la quita; va aquí para que funcione antes de que lleguen los datos. */
+  P.enPortada = () => /^#?(inicio)?$/.test(location.hash);
+  P.sitio = () => { const p = P.enPortada(); H.classList.toggle('dentro', !p); return p; }; P.sitio();
+  /* el menú marca el apartado también mientras se carga; después se encarga app.js */
+  const menu = () => { if (root.Datos && Datos.listo) return; for (const a of document.querySelectorAll('#nav a')) if (a.hash === location.hash) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); };
+  addEventListener('hashchange', () => { if (P.sitio()) document.getElementById('portada').scrollTop = 0; menu(); }); document.addEventListener('DOMContentLoaded', menu);
+  /* lo que se busca desde la portada: si los tunes todavía no han llegado, queda apuntado y se busca al llegar */
+  P.dicho = ''; document.addEventListener('submit', e => { if (e.target.id !== 'pbusca') return; e.preventDefault(); const q = e.target.elements.q.value.trim(); if (root.Datos && Datos.listo) return App.busca(q); P.dicho = q; const c = document.querySelector('#previa #q'); if (c) c.value = q; location.hash = 'tunes'; });
+
+  /* El principio de la lista viene ya escrito en la página, para que se vea al momento al pasar a Tunes. No vale si se entra por otra dirección o si la lista está puesta de otra manera. */
   P.sinPrevia = () => H.classList.add('sinprevia');
-  if (!/^#?(tunes)?$/.test(location.hash) || guardado && (guardado.sininc || guardado.orden && guardado.orden !== 'titulo')) P.sinPrevia(); else addEventListener('hashchange', P.sinPrevia, { once: true });
+  const enLista = () => P.enPortada() || location.hash === '#tunes', otra = () => { if (!enLista()) { P.sinPrevia(); removeEventListener('hashchange', otra); } };
+  if (!enLista() || guardado && (guardado.sininc || guardado.orden && guardado.orden !== 'titulo')) P.sinPrevia(); else addEventListener('hashchange', otra);
 
   /* dirección con su versión: así nunca se mezclan ficheros de dos versiones */
   P.ver = u => u + (root.ATRIL && root.ATRIL.v ? '?v=' + root.ATRIL.v : '');
