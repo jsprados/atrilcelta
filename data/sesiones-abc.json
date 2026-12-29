@@ -40,7 +40,7 @@
 {"id":"s0303","b":"s","pg":3,"vol":3,"t":"Tobin's Favourite","c":"Tradicional","r":"jig","m":"6/8","k":"D","f":"cd086a","q":0,"fi":1},
 {"id":"s0304","b":"s","pg":4,"vol":3,"t":"Ballydesmond Polka #1","c":"Tradicional","r":"polka","m":"2/4","k":"Ador","f":"cd100d","q":0,"fi":1},
 {"id":"s0305","b":"s","pg":4,"vol":3,"t":"Ballydesmond Polka #2","c":"Tradicional","r":"polka","m":"2/4","k":"Ador","f":"cd100c","q":0,"fi":1},
-{"id":"s0306","b":"s","pg":4,"vol":3,"t":"Ballydesmond Polka #3","c":"Tradicional","r":"polka","m":"2/4","k":"G","f":"cd100b","q":0,"fi":1},
+{"id":"s0306","b":"s","pg":4,"vol":3,"t":"Ballydesmond Polka #4","alt":["Kerry Polka","Cathy's Favourite","Pat Hogan's"],"c":"Tradicional","r":"polka","m":"2/4","k":"G","f":"cd100b","t0":"Ballydesmond Polka #3","q":0,"fi":1},
 {"id":"s0307","b":"s","pg":6,"vol":3,"t":"The Harvest Home","c":"Tradicional","r":"hornpipe","m":"4/4","k":"D","f":"cd054c","q":0,"fi":1},
 {"id":"s0308","b":"s","pg":6,"vol":3,"t":"Kitty's Wedding","c":"Tradicional","r":"hornpipe","m":"4/4","k":"D","f":"rb253a","q":0,"fi":1},
 {"id":"s0309","b":"s","pg":7,"vol":3,"t":"John Doherty's Mazurka","c":"Tradicional","r":"mazurka","m":"3/4","k":"D","q":0,"fi":1},
