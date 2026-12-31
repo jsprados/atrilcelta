@@ -25,6 +25,7 @@
     /* de Ceolas, solo el índice y el orden de sus sets: no dan permiso para publicar la música */
     ob: { c: 'POB', n: 'Paddy O\'Brien\'s Sets (Dave Gabol and John Walsh, Ceolas)', abc: 'index and order of its sets only' },
     je: { c: 'JCE', n: 'John Chambers\'s Scottish collection', abc: 'ABC by John Chambers', z: 'Melody in the public domain; ABC by John Chambers, with no written licence and without his chords; adapted by Atril in 2026', su: 1 },
+    vm: { c: 'VMP', n: 'Village Music Project (Chris Partington and John Adams)', abc: 'ABC by the project\'s volunteers', z: 'Village Music Project (village-music-project.org.uk): melody in the public domain; its ABC may be used crediting the project, not for profit; adapted by Atril in 2026', su: 1 },
     ms: { c: 'TMR', n: 'The Microphone\'s Rambles, books 1 to 3 (Bernie Stocks, Ceolas)', abc: 'index only, with who played it' },
     fc: { c: 'TFC', n: "The Fiddler's Companion (Andrew Kuntz)", abc: 'ABC quoted from the work, with its credits', z: 'The Fiddler\'s Companion, copyright Andrew Kuntz (ibiblio.org/fiddlers); excerpt quoted with its credits', su: 1 },
     /* libros de dominio público. dp: año para ordenar, fecha y nombre para la historia */
@@ -70,7 +71,7 @@
     300: ['Grey Larsen, 300 Gems of Irish Music for All Instruments'], MII: ['Mark Fitzgerald and John O\'Flynn (eds.), Music and Identity in Ireland and Beyond (2014)'], MCN: ['Richard Parfitt, Musical Culture and the Spirit of Irish Nationalism, 1848-1972'],
     GTS: ['Susan H. Motherway, The Globalization of Irish Traditional Song Performance (2013)'], OTA: ['Rosemary Day, On the Air: 100 Years of Irish Radio (2026)']
   };
-  const ORDEN = ['yo', 'll', 's', 'tt', 'cd', 'rb', 'nh', 'ks', 'ki', 'ph', 'fs', 'px', 'pp', 'ps', 'pm', 'jw', 'fc', 'je', 'nd', 'ob', 'ms', 'on', 'ry', 'od', 'ws', 'of', 'ke', 'ko', 'at', 'nm', 'ai', 'lv', 'hy', 'pt', 'jy', 'hb', 'bf', 'xm', 'co', 'nc', 'pc', 'ca'];
+  const ORDEN = ['yo', 'll', 's', 'tt', 'cd', 'rb', 'nh', 'ks', 'ki', 'ph', 'fs', 'px', 'pp', 'ps', 'pm', 'jw', 'fc', 'je', 'nd', 'ob', 'ms', 'on', 'ry', 'od', 'ws', 'of', 'ke', 'ko', 'at', 'nm', 'ai', 'lv', 'hy', 'pt', 'jy', 'hb', 'bf', 'vm', 'xm', 'co', 'nc', 'pc', 'ca'];
   const TIPOS = {
     reel: 'Reel', jig: 'Jig', 'slip jig': 'Slip jig', hornpipe: 'Hornpipe', polka: 'Polka', slide: 'Slide', waltz: 'Waltz', march: 'March',
     air: 'Air', mazurka: 'Mazurka', schottische: 'Schottische', 'two-step': 'Two-step', polska: 'Polska', barndance: 'Barndance', strathspey: 'Strathspey',
@@ -268,7 +269,14 @@
     BTN: 'Button and Whitaker, 24 Country Dances',
     SBG: 'Sabine Baring-Gould, manuscripts, Devon and Cornwall',
     HAM: 'Hammond brothers, manuscripts, Dorset',
-    RVW: 'Ralph Vaughan Williams, collecting notebooks'
+    RVW: 'Ralph Vaughan Williams, collecting notebooks',
+    DX2: 'Dixon family papers, manuscript, Lincolnshire',
+    GIB: 'Joshua Gibbons, manuscript, Lincolnshire',
+    GIL: 'William Henry Giles, manuscript, Oxfordshire',
+    MOJ: 'John W. Moore, manuscript, Tyneside',
+    NUT: 'James Nuttall, manuscript, Lancashire',
+    OWE: 'Robert Dale Owen, manuscript of 1826',
+    TEN: 'Eliza Tennyson, manuscript, Lincolnshire'
   };
   D.libroBfd = o => D.BFD[o.col] || '';
   /* de quién es la edición de una partitura y con qué condiciones: va al pie de todo lo que se descarga */
@@ -276,7 +284,7 @@
     if (o && o.b === 'ca') return o.le && o.mu ? [...new Set([...o.mu, ...(o.dl ? [o.dl] : [])].map(x => x[0]))].map(b => b + ': ' + LIB[b][0]).join('; ') + (o.abc ? '; lyrics and melody only, public domain' : '; words only, public domain') + (!D.conAc(o) ? '' : D.acordesAqui(o) ? '; chords by Atril [Suggestion]' : '; chords simplified') : '';
     if (!o || !o.abc) return ''; if (o.b === 'yo') { const b = o.base && D.id.get(o.base), t = b ? D.credito(b) : ''; return t ? t + '; changed version' : ''; }
     if (D.propuesta(o)) return D.credito(D.crudo(o)) + '; chords suggested by a program';
-    const F = FUENTES[o.b], de = F.c + ': '; if (F.z) return de + F.z; if (!F.dp) return de + F.n;
+    const F = FUENTES[o.b], de = F.c + ': '; if (o.b === 'vm') return de + D.libroBfd(o) + '; ABC by ' + o.z + '; ' + F.z; if (F.z) return de + F.z; if (!F.dp) return de + F.n;
     if (o.b === 'bf') return de + 'British Folk Database, by Adam Deedman and Mathieu Barthet (doi.org/10.5281/zenodo.14692025), CC BY-NC 4.0; ' + D.libroBfd(o) + '; ABC by ' + (o.z || 'volunteers') + '; adapted by Atril in 2026';
     return de + F.n + (F.om ? ', public domain; ABC read from the facsimile by a program, for Atril, in 2026' : ', public domain; ABC by ' + (o.z || 'volunteers')) + (o.b === 'on' ? ', O\'Neill\'s Project, GNU GPL 2 or later; adapted by Atril in 2026' : o.b === 'ws' ? ', GNU GPL; adapted by Atril in 2026' : '');
   };
@@ -294,7 +302,7 @@
   D.abc = function (o, x) {
     x = x || 1; const h = ['X:' + x, 'T:' + o.t]; for (const a of o.alt || []) h.push('T:' + a);
     if (D.propuesta(o)) h.push('N:Chords suggested by a program [Suggestion]; not from the source');
-    if (o.c) h.push('C:' + o.c); if (o.or) h.push('O:' + o.or.join(', ')); if (o.fu) h.push('S:' + o.fu.join('; ')); if (o.src) h.push('S:' + o.src.replace(/\n/g, ' ')); if (o.b !== 'yo') h.push('B:' + D.cita(o)); if (o.b === 'll') for (const a of o.n || []) h.push('N:' + a); if (o.b === 'ca' && o.abc) h.push('N:' + D.deAcordes(o)); if (o.r && o.r !== 'otro') h.push('R:' + o.r); if (o.b === 'on') h.push('Z:' + (o.z ? o.z + ', ' : '') + 'O\'Neill\'s Project, 1997-2000, GNU GPL 2 or later; adapted by Atril in 2026'); else { if (o.z) h.push('Z:' + o.z + (o.b === 'ws' ? ', GNU GPL; adapted by Atril in 2026' : '')); if (FUENTES[o.b] && FUENTES[o.b].z) h.push('Z:' + FUENTES[o.b].z); if (o.b === 'bf') { h.push('S:' + D.libroBfd(o) + ', ' + o.an); h.push('Z:British Folk Database, by Adam Deedman and Mathieu Barthet, 2025, CC BY-NC 4.0; adapted by Atril in 2026'); h.push('F:https://doi.org/10.5281/zenodo.14692025'); } if (o.u) h.push('F:' + o.u); }
+    if (o.c) h.push('C:' + o.c); if (o.or) h.push('O:' + o.or.join(', ')); if (o.fu) h.push('S:' + o.fu.join('; ')); if (o.src) h.push('S:' + o.src.replace(/\n/g, ' ')); if (o.b !== 'yo') h.push('B:' + D.cita(o)); if (o.b === 'll') for (const a of o.n || []) h.push('N:' + a); if (o.b === 'ca' && o.abc) h.push('N:' + D.deAcordes(o)); if (o.r && o.r !== 'otro') h.push('R:' + o.r); if (o.b === 'on') h.push('Z:' + (o.z ? o.z + ', ' : '') + 'O\'Neill\'s Project, 1997-2000, GNU GPL 2 or later; adapted by Atril in 2026'); else { if (o.z) h.push('Z:' + o.z + (o.b === 'ws' ? ', GNU GPL; adapted by Atril in 2026' : '')); if (FUENTES[o.b] && FUENTES[o.b].z) h.push('Z:' + FUENTES[o.b].z); if (o.b === 'vm') h.push('S:' + D.libroBfd(o) + ', ' + o.an); if (o.b === 'bf') { h.push('S:' + D.libroBfd(o) + ', ' + o.an); h.push('Z:British Folk Database, by Adam Deedman and Mathieu Barthet, 2025, CC BY-NC 4.0; adapted by Atril in 2026'); h.push('F:https://doi.org/10.5281/zenodo.14692025'); } if (o.u) h.push('F:' + o.u); }
     h.push('M:' + (o.m || '4/4'), 'L:' + (o.l || '1/8'), ...(o.tp ? ['Q:1/4=' + o.tp] : []), 'K:' + (o.k || 'C'));
     const t = h.join('\n') + '\n' + (o.abc || '') + '\n'; if (!o.sy) return t;
     /* con su letra: la primera estrofa bajo las notas y las demás al final */
@@ -312,12 +320,12 @@
   D.cita = function (o) {
     if (o.b === 'yo') { const b = o.base && D.id.get(o.base); return b ? 'my own version of ' + D.corta(b) : 'my own tune'; } if (o.b === 'co') return 'Concert, no. ' + o.pg;
     if (o.b === 'cd') { const s = (D.enSets.get(o.id) || []).find(x => D.setId.get(x[0]).b === 'cd'); return 'CD ' + (s ? 'set “' + D.setId.get(s[0]).n + '”, ' : '') + 'p. ' + o.pg; }
-    if (o.b === 'll') return 'LL set #' + o.set + ', p. ' + o.pg; const F = FUENTES[o.b]; if (o.b === 'bf') return F.c + ' ' + o.an + (o.pg ? ', ' + o.pg : ''); if (F && F.dp) return F.c + (o.vol ? ' vol. ' + o.vol + (o.pg ? ',' : '') : '') + (!o.pg ? '' : (/^(on|od|ws|ai|pt|jo)$/.test(o.b) ? ' no. ' : ' p. ') + o.pg);
+    if (o.b === 'll') return 'LL set #' + o.set + ', p. ' + o.pg; const F = FUENTES[o.b]; if (o.b === 'bf' || o.b === 'vm') return F.c + ' ' + o.an + (o.pg ? ', ' + o.pg : ''); if (F && F.dp) return F.c + (o.vol ? ' vol. ' + o.vol + (o.pg ? ',' : '') : '') + (!o.pg ? '' : (/^(on|od|ws|ai|pt|jo)$/.test(o.b) ? ' no. ' : ' p. ') + o.pg);
     if (o.b === 'ca') return o.li.map(D.citaLib).join('; ');
     return D.clave(o) + PAG(o);
   };
   D.citaLib = ([b, p]) => b === 'SITM' ? 'SITM no. ' + p : p ? b + ' p. ' + p : b;
-  D.corta = o => o.b === 'ca' ? D.citaLib(o.li[0]) + (o.li.length > 1 ? ' and ' + (o.li.length - 1) + ' more' : '') : o.b === 'yo' ? 'my own version' : o.b === 'co' ? 'Concert, no. ' + o.pg : FUENTES[o.b].dp ? D.cita(o) : D.clave(o) + PAG(o);
+  D.corta = o => o.b === 'ca' ? D.citaLib(o.li[0]) + (o.li.length > 1 ? ' and ' + (o.li.length - 1) + ' more' : '') : o.b === 'yo' ? 'my own version' : o.b === 'co' ? 'Concert, no. ' + o.pg : FUENTES[o.b].dp || o.b === 'vm' ? D.cita(o) : D.clave(o) + PAG(o);
   D.citaSet = s => s.b === 'yo' ? 'my own set' : s.b === 'ph' ? 'Paul Hardy, Sets Tunebook' : s.b === 'ms' ? 'TMR' + s.vol + ' no. ' + s.pg : (s.b === 's' ? 'S' + s.vol : s.b === 'fs' ? 'FSN' + s.vol : FUENTES[s.b].c) + (s.b === 'cd' || s.b === 'ki' ? ' set “' + s.n + '”,' : '') + ' p. ' + s.pg;
   D.tono = function (k) { if (!k) return ''; const x = Abc.parseKey(k); return x.ok ? x.tonic + ' ' + MODOS[x.mode] : k; };
   D.tipo = r => TIPOS[r] || r || '';

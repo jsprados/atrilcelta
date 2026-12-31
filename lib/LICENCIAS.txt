@@ -493,3 +493,20 @@ de que algunos tunes son recientes y ofrece retirar lo que se le pida. Aquí se 
 Qué se ha cambiado: se eligen 71 tunes de autores muertos hace más de ochenta años o de
 libros antiguos; se han quitado sus acordes, textos y adornos sin nota; y los acordes son
 propuestos por un programa. No se ha cambiado ninguna nota ni su duración.
+
+
+======================================================================
+Village Music Project, partituras [VMP]
+======================================================================
+
+Transcripciones en ABC de los voluntarios del Village Music Project, que dirigen Chris
+Partington y John Adams: https://www.village-music-project.org.uk/. Cada tune dice quién.
+El proyecto las da gratis, salvo los derechos de terceros, y pide que quien las use lo diga
+y se lo haga saber, y que no se saque negocio de ellas
+(https://www.village-music-project.org.uk/?page_id=17). No es una licencia Creative Commons.
+
+Qué se ha cambiado: se eligen 118 tunes que la British Folk Database no trae; se han
+quitado arcos, adornos escritos, dinámicas, textos y códigos de los títulos; se ha repuesto
+el signo de repetición que la web muestra como un emoji; en diez se ha cambiado el nombre
+del tono sin tocar la armadura; y los acordes son propuestos por un programa. No se ha
+cambiado ninguna nota ni su duración.
