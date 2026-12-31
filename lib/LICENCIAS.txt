@@ -510,3 +510,7 @@ quitado arcos, adornos escritos, dinámicas, textos y códigos de los títulos; 
 el signo de repetición que la web muestra como un emoji; en diez se ha cambiado el nombre
 del tono sin tocar la armadura; y los acordes son propuestos por un programa. No se ha
 cambiado ninguna nota ni su duración.
+
+El apartado «Tunes ingleses» lleva otras 5.809 partituras de la British Folk Database [BFD] y
+del Village Music Project [VMP], con estas mismas condiciones y los mismos cambios. Además,
+las que son la misma melodía se han juntado con un programa.

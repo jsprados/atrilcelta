@@ -132,6 +132,17 @@
     for (const [a, z, s, k] of L) { en(D.rel, a).push({ id: z, s, t: k }); en(D.rel, z).push({ id: a, s, t: k }); }
     D.ponPropuestas(PR); ponLetra(); D.facetas = FA; D.melodias = null; D.completo = true;
   };
+  /* tunes ingleses: un apartado propio. Solo se piden al entrar en él, o si hace falta uno suyo, y no se mezclan con los demás: no están en D.tunes, así que no salen en la lista, ni en las cuentas, ni en las parejas */
+  D.ingleses = []; D.testigos = {}; D.conIngleses = false; let pidiendo = null;
+  D.deIngles = o => !!o && o.gb === 1;
+  D.cargarIngleses = () => pidiendo || (pidiendo = Promise.all(['../data/ingleses.json', '../data/ingleses-mas.json'].map(u => traer(u, () => { }))).then(async ([L, M]) => {
+    if (root.I18N) root.I18N.datos(L); let t = performance.now();
+    for (const o of L) { o.gb = 1; if (!D.id.has(o.id)) { D.ingleses.push(o); meter(o); } if (performance.now() - t > 12) { await respira(); t = performance.now(); } }
+    for (const [a, z, s] of M.rel) { en(D.rel, a).push({ id: z, s, t: 'v' }); en(D.rel, z).push({ id: a, s, t: 'v' }); }
+    D.ponPropuestas(M.ac); D.testigos = M.te; for (const f in M.te) D.orden[f] = new Set(M.te[f].map(x => x[1])).size;
+    for (const o of D.ingleses) { const f = D.familia(o); D.facetas[f] = ['en', Math.max(17, Math.floor(((M.te[f] ? M.te[f][0][0] : D.id.get(f).an) - 1) / 100) + 1)]; }
+    D.conIngleses = true;
+  }).catch(e => { pidiendo = null; throw e; }));
   /* acordes propuestos para las partituras que no los traen (armonia/propone.js). Se escriben en el ABC solo al abrir el tune; `abc0` guarda la música tal como viene */
   D.sinProp = false;
   D.crudo = o => { const c = {}; for (const k in o) if (k !== 'abc') c[k] = o[k]; c.abc = o.abc0 || o.abc; return c; };
@@ -338,7 +349,7 @@
     const q = norm(f.q), pal = q ? q.split(' ') : [], out = [];
     /* las fichas del cancionero solo salen si se buscan o se piden */
     const conCanciones = pal.length || (f.tipos && f.tipos.has('song')) || (f.fuentes && f.fuentes.has('ca')) || (f.marcas && [...f.marcas].some(m => m !== 'abc'));
-    for (const o of D.tunes) {
+    for (const o of f.ing ? D.ingleses : D.tunes) {
       if (o.b === 'ca' && !conCanciones) continue;
       if (f.tipos && f.tipos.size && !f.tipos.has(o.r)) continue;
       if (f.tonos && f.tonos.size && !f.tonos.has(o.k || '')) continue;
@@ -386,24 +397,24 @@
   }
 
   /* ---------- búsqueda por notas ---------- */
-  D.melodias = null;
-  D.prepararMelodias = async function (avance) {
-    if (D.melodias) return D.melodias;
-    const out = [], L = D.tunes.filter(o => o.abc0 || o.abc).map(D.crudo); let t = performance.now();
+  D.melodias = D.melodiasIng = null;
+  D.prepararMelodias = async function (avance, ing) {
+    const cual = ing ? 'melodiasIng' : 'melodias'; if (D[cual]) return D[cual];
+    const out = [], L = (ing ? D.ingleses : D.tunes).filter(o => o.abc0 || o.abc).map(D.crudo); let t = performance.now();
     for (let i = 0; i < L.length; i++) {
       const R = Abc.parse(D.abcCorto(L[i])), ps = []; let u = null;
       for (const e of R.ev) if (!e.rest) { const p = Math.max(...e.p); if (!(u && u.tie && u.v === p)) ps.push(p); u = { v: p, tie: e.tie }; }
       out.push({ id: L[i].id, p: ps });
       if (performance.now() - t > 24) { avance && avance(i / L.length); await new Promise(r => setTimeout(r)); t = performance.now(); }
     }
-    return D.melodias = out;
+    return D[cual] = out;
   };
   /* distancia de edición entre los intervalos de la consulta y el mejor tramo de cada melodía */
-  D.porNotas = function (ps) {
+  D.porNotas = function (ps, ing) {
     const q = []; for (let i = 1; i < ps.length; i++) q.push(ps[i] - ps[i - 1]);
     const m = q.length; if (m < 3) return [];
     const max = m < 6 ? 0 : m < 10 ? 1 : 2, best = new Map();
-    for (const { id, p } of D.melodias) {
+    for (const { id, p } of ing ? D.melodiasIng : D.melodias) {
       let prev = new Uint8Array(m + 1), cur = new Uint8Array(m + 1), mn = 99, at = 0;
       for (let i = 0; i <= m; i++) prev[i] = i;
       for (let j = 1; j < p.length; j++) {

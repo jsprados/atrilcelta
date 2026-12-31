@@ -11,44 +11,53 @@
 
   /* ---------- lista de tunes ---------- */
   const CHIPS = ['reel', 'jig', 'slip jig', 'hornpipe', 'polka', 'slide', 'waltz', 'march', 'air', 'mazurka', 'schottische', 'strathspey', 'two-step', 'barndance', 'fling', 'clog', 'set dance', 'dance', 'polska', 'muiñeira', 'carol', 'song', 'otro'];
+  /* los tunes ingleses tienen la misma lista, en su apartado: F.ing dice cuál se ve */
+  const enTunes = () => App.sec === 'tunes' || App.sec === 'ingleses', losDe = () => F.ing ? D.ingleses : D.tunes;
   let filas = [], vistos = 0, vigia = null, dibujados = new Map();
   function listaTunes() {
     if (!F.orden) F.orden = ORD();
-    const L = $('#lista'); const n = nActivos();
+    const L = $('#lista'); const n = nActivos(); F.ing = App.sec === 'ingleses';
     L.innerHTML = `<div class="busca"><div class="campo">${ic('lupa')}<label class="sr" for="q">Buscar</label><input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${F.notas ? 'Notas: G3 GBd edB' : 'Título, compositor o set'}" value="${esc(F.q)}"></div>
 <button type="button" class="b" data-a="notas" aria-pressed="${F.notas}" aria-label="Buscar por notas" title="Buscar por notas">${ic('nota')}</button><button type="button" class="b" data-a="filtros" aria-label="Filtros${n ? ': ' + UI.n(n, 'activo', 'activos') : ''}">${ic('filtro')}<b>${n || ''}</b></button></div>
+<nav class="colec" aria-label="Colección"><a href="#tunes"${F.ing ? '' : ' aria-current="true"'}>Celtas</a><a href="#ingleses"${F.ing ? ' aria-current="true"' : ''}>Ingleses</a></nav>
 <div class="casillas" id="ctipos" role="group" aria-label="Tipo de tune"></div><div class="cuenta"><span id="cuantos" role="status"></span><button type="button" data-a="az" aria-label="${F.orden === 'titulo' ? 'Comunes, ordenar con los más comunes primero' : 'A-Z, ordenar por título'}">${F.orden === 'titulo' ? 'Comunes' : 'A-Z'}</button><button type="button" data-a="incipits">${pref().sininc ? 'Ver compases' : 'Lista compacta'}</button></div><ul id="tl"></ul><div class="mas" id="mas"></div>`;
-    L.classList.toggle('sininc', !!pref().sininc); pintaChips(); buscaYpinta();
-    $('#q').addEventListener('input', e => { F.q = e.target.value; clearTimeout(App.tq); App.tq = setTimeout(buscaYpinta, 140); });
+    L.classList.toggle('sininc', !!pref().sininc);
+    if (F.ing && !D.conIngleses) {
+      $('#mas').innerHTML = '<div class="vacio"><p>Cargando los tunes ingleses…</p></div>';
+      const ya = () => { if (App.sec === 'ingleses' && $('#ctipos')) { pintaChips(); buscaYpinta(); } };
+      D.cargarIngleses().then(ya, () => { if (App.sec === 'ingleses' && $('#mas')) $('#mas').innerHTML = `<div class="vacio"><p>No han llegado los tunes ingleses. Comprueba la conexión.</p>${boton('otravez', '', 'Volver a intentarlo')}</div>`; });
+    } else { pintaChips(); buscaYpinta(); }
+    $('#q').addEventListener('input', e => { F.q = e.target.value; clearTimeout(App.tq); App.tq = setTimeout(() => { if (!F.ing || D.conIngleses) buscaYpinta(); }, 140); });
   }
   const nActivos = () => F.tonos.size + F.fuentes.size + F.marcas.size + F.niveles.size + F.paises.size + F.siglos.size + (F.orden !== ORD() ? 1 : 0) + (F.agrupar ? 0 : 1);
   /* mientras llega el resto de la biblioteca se enseñan las cuentas finales, que vienen con la página */
-  const dePrevia = () => !D.completo && App.previa && F.marcas.has('abc') === !!App.previa.abc ? App.previa : null;
+  const dePrevia = () => !F.ing && !D.completo && App.previa && F.marcas.has('abc') === !!App.previa.abc ? App.previa : null;
   /* por orden alfabético, los primeros de la biblioteca entera vienen apuntados en la página: así la lista no cambia mientras llega el resto */
-  const enOrden = () => !F.q.trim() && !F.tipos.size && F.orden === 'titulo' && ORD() === 'titulo' && F.agrupar && !F.tonos.size && !F.fuentes.size && !F.niveles.size && !F.paises.size && !F.siglos.size && !F.notas && [...F.marcas].every(x => x === 'abc');
+  const enOrden = () => !F.ing && !F.q.trim() && !F.tipos.size && F.orden === 'titulo' && ORD() === 'titulo' && F.agrupar && !F.tonos.size && !F.fuentes.size && !F.niveles.size && !F.paises.size && !F.siglos.size && !F.notas && [...F.marcas].every(x => x === 'abc');
   const deAZ = () => { const p = enOrden() && dePrevia(); if (!p || !p.az || !p.az.every(([i]) => D.id.has(i)) || G.tunes.size) return null; return p.az.map(([i, n]) => { const o = D.id.get(i); return { f: D.familia(o), rep: o, p: 0, n }; }); };
   function pintaChips() {
     const pv = dePrevia();
-    const v = {}, c = {}; for (const o of D.tunes) if (o.abc0 || o.abc || !F.marcas.has('abc')) (v[o.r] = v[o.r] || new Set()).add(D.familia(o)); for (const r in v) c[r] = v[r].size; if (pv) Object.assign(c, pv.t); /* tunes distintos de cada tipo */
+    const v = {}, c = {}; for (const o of losDe()) if (o.abc0 || o.abc || !F.marcas.has('abc')) (v[o.r] = v[o.r] || new Set()).add(D.familia(o)); for (const r in v) c[r] = v[r].size; if (pv) Object.assign(c, pv.t); /* tunes distintos de cada tipo */
     UI.casillas($('#ctipos'), [{ t: 'Todos', on: !F.tipos.size, d: 'data-a="tipo" data-v=""' }].concat(CHIPS.filter(t => c[t] || F.tipos.has(t)).map(t => ({ t: D.PLURAL[t], n: c[t] || 0, on: F.tipos.has(t), d: `data-a="tipo" data-v="${t}"` }))), 'tipos', 'Más tipos');
   }
   async function buscaYpinta() {
     if (F.notas && F.q.trim()) {
       const R = Abc.parse('X:1\nM:none\nL:1/8\nK:C\n' + F.q.replace(/[^A-Ga-gz,'^_=\d/|() ]/g, '') + '\n'), ps = R.ev.filter(e => !e.rest).map(e => Math.max(...e.p));
       if (ps.length < 5) { filas = []; pintaFilas('Escribe al menos 5 notas en ABC. Da igual la tonalidad y el ritmo.'); return; }
-      if (!D.melodias) { $('#cuantos').textContent = 'Preparando las melodías…'; await D.prepararMelodias(x => { const c = $('#cuantos'); if (c) c.textContent = 'Preparando las melodías… ' + Math.round(x * 100) + ' %'; }); if (!F.notas) return; }
-      filas = D.porNotas(ps).filter(r => !F.tipos.size || F.tipos.has(r.rep.r)); pintaFilas(filas.length ? '' : 'Ninguna melodía contiene esas notas. Prueba con menos, o con otro fragmento.');
+      if (!D[F.ing ? 'melodiasIng' : 'melodias']) { $('#cuantos').textContent = 'Preparando las melodías…'; await D.prepararMelodias(x => { const c = $('#cuantos'); if (c) c.textContent = 'Preparando las melodías… ' + Math.round(x * 100) + ' %'; }, F.ing); if (!F.notas) return; }
+      filas = D.porNotas(ps, F.ing).filter(r => !F.tipos.size || F.tipos.has(r.rep.r)); pintaFilas(filas.length ? '' : 'Ninguna melodía contiene esas notas. Prueba con menos, o con otro fragmento.');
     } else { filas = deAZ() || D.buscar(Object.assign({ estado: G.marcas }, F)); pintaFilas(''); }
   }
   function pintaFilas(msg) {
     const ul = $('#tl'); if (!ul) return; if (vigia) vigia.disconnect(); vigia = null; vistos = 0; dibujados = new Map($$('.inc', ul).filter(n => n.firstChild).map(n => [n.dataset.inc, n])); ul.textContent = '';
     const nt = filas.length, pv = !F.q.trim() && !F.tipos.size && F.orden === 'titulo' && ORD() === 'titulo' && F.agrupar && nActivos() === (F.marcas.has('abc') ? 1 : 0) ? dePrevia() : null;
-    $('#cuantos').textContent = msg ? '' : F.notas && F.q.trim() ? UI.n(nt, 'coincidencia', 'coincidencias') : F.agrupar ? UI.n(pv ? pv.n : nt, 'tune', 'tunes') + (!D.completo && !pv ? ', y siguen llegando' : F.orden === 'libros' && nt > 1 && !F.q.trim() ? ', los más comunes primero' : F.orden === 'titulo' && nt > 1 && !F.q.trim() ? ', por orden alfabético' : '') : UI.n(nt, 'versión', 'versiones');
+    $('#cuantos').textContent = msg ? '' : F.notas && F.q.trim() ? UI.n(nt, 'coincidencia', 'coincidencias') : F.agrupar ? UI.n(pv ? pv.n : nt, 'tune', 'tunes') + (!F.ing && !D.completo && !pv ? ', y siguen llegando' : F.orden === 'libros' && nt > 1 && !F.q.trim() ? ', los más comunes primero' : F.orden === 'titulo' && nt > 1 && !F.q.trim() ? ', por orden alfabético' : '') : UI.n(nt, 'versión', 'versiones');
     /* con «Con partitura» puesto, lo que solo está en el índice también se ofrece */
     const ind = !msg && !F.notas && F.marcas.has('abc') && (F.q.trim() || !nt) ? D.buscar(Object.assign({ estado: G.marcas }, F, { marcas: new Set([...F.marcas].filter(x => x !== 'abc')) })).length - nt : 0, bi = ind > 0 ? `<div class="fila-b" style="justify-content:center">${boton('verindice', 'libro', nt ? 'Y ' + UI.n(ind, 'más en el índice', 'más en el índice') : 'Ver ' + UI.n(ind, 'ficha', 'fichas') + ' en el índice')}</div>` : '';
     if (!filas.length && bi) { $('#mas').innerHTML = `<div class="vacio"><p>No hay partitura con ese nombre, pero está en el índice de los libros.</p>${bi}</div>`; return; }
     App.indice = bi;
-    if (!filas.length) { $('#mas').innerHTML = `<div class="vacio"><p>${esc(msg || 'No hay ningún tune con esos filtros.')}</p>${!msg && (nActivos() || F.tipos.size || F.q) ? boton('limpiar', '', 'Quitar filtros') : ''}</div>`; return; }
+    const otra = !msg && !F.notas && F.q.trim() ? `<div class="fila-b" style="justify-content:center"><a class="b" href="#${F.ing ? 'tunes' : 'ingleses'}">${F.ing ? 'Buscarlo entre los celtas' : 'Buscarlo entre los ingleses'}</a></div>` : ''; App.indice = bi + otra;
+    if (!filas.length) { $('#mas').innerHTML = `<div class="vacio"><p>${esc(msg || 'No hay ningún tune con esos filtros.')}</p>${otra}${!msg && (nActivos() || F.tipos.size || F.q) ? boton('limpiar', '', 'Quitar filtros') : ''}</div>`; return; }
     masFilas(); $('#lista').scrollTop = 0;
   }
   /* el tune sale en la búsqueda por el nombre de un set que lo contiene */
@@ -66,12 +75,12 @@
     const m = $('#mas'); m.innerHTML = vistos < filas.length ? boton('masfilas', '', 'Mostrar más (' + (filas.length - vistos) + ')') : App.indice || '';
     if (vistos < filas.length && vistos < 300) { const o = vigia = new IntersectionObserver(x => { if (x.some(q => q.isIntersecting)) { o.disconnect(); if (o === vigia && m.isConnected && $('#mas') === m) masFilas(); } }, { root: $('#lista'), rootMargin: '600px' }); o.observe(m); }
   }
-  App.refrescaLista = () => { if (App.sec === 'tunes' && $('#tl')) { const y = $('#lista').scrollTop, v = vistos; filas = F.notas && F.q.trim() ? filas : deAZ() || D.buscar(Object.assign({ estado: G.marcas }, F)); pintaFilas(''); while (vistos < v && vistos < filas.length) masFilas(); $('#lista').scrollTop = y; } };
+  App.refrescaLista = () => { if (enTunes() && (!F.ing || D.conIngleses) && $('#tl')) { const y = $('#lista').scrollTop, v = vistos; filas = F.notas && F.q.trim() ? filas : deAZ() || D.buscar(Object.assign({ estado: G.marcas }, F)); pintaFilas(''); while (vistos < v && vistos < filas.length) masFilas(); $('#lista').scrollTop = y; } };
 
   function hojaFiltros() {
-    const cu = (k, v) => D.tunes.reduce((n, o) => n + (o[k] === v ? 1 : 0), 0), tonos = {}; for (const o of D.tunes) if (o.k) tonos[o.k] = (tonos[o.k] || 0) + 1;
+    const cu = (k, v) => losDe().reduce((n, o) => n + (o[k] === v ? 1 : 0), 0), tonos = {}; for (const o of losDe()) if (o.k) tonos[o.k] = (tonos[o.k] || 0) + 1;
     /* procedencia y siglo cuentan tunes, no versiones */
-    const porTune = de => { const m = {}; for (const o of D.tunes) if (o.b !== 'ca' && (o.abc0 || o.abc || !F.marcas.has('abc'))) for (const v of de(o)) (m[v] = m[v] || new Set()).add(D.familia(o)); for (const v in m) m[v] = m[v].size; return m; };
+    const porTune = de => { const m = {}; for (const o of losDe()) if (o.b !== 'ca' && (o.abc0 || o.abc || !F.marcas.has('abc'))) for (const v of de(o)) (m[v] = m[v] || new Set()).add(D.familia(o)); for (const v in m) m[v] = m[v].size; return m; };
     const chip = (c, v, t, n) => `<button type="button" class="chip" data-c="${c}" data-v="${esc(v)}" aria-pressed="${F[c].has(v)}">${t}${n !== undefined ? ` <small>${n}</small>` : ''}</button>`;
     /* de cada criterio se ven las cinco primeras opciones, por orden de peso; el resto, tras «…». Las marcadas se ven siempre */
     const abiertos = new Set(), grupo = (c, L) => {
@@ -109,6 +118,8 @@
   App.textoDe = o => D.abcCorto(o);
   App.ver = function (id) {
     const o = D.id.get(id), Z = $('#ficha'); App.vistas = App.vistas.filter(v => v.fija);
+    /* puede ser uno de los ingleses, que no se cargan de entrada */
+    if (!o && D.completo && !D.conIngleses && /^(bf|vm)\d/.test(id)) { Z.innerHTML = '<div class="vacio"><p>Abriendo…</p></div>'; const h = location.hash, ve = () => { if (location.hash === h) App.ver(id); }; D.cargarIngleses().then(ve, () => { if (location.hash === h) Z.innerHTML = '<div class="vacio"><p>No ha llegado este tune. Comprueba la conexión y vuelve a abrirlo.</p></div>'; }); return; }
     if (!o && !D.completo) { App.espera = true; Z.innerHTML = '<div class="vacio"><p>Abriendo…</p></div>'; return; }
     if (!o) { Z.innerHTML = `<div class="vacio"><h2>Ese tune no está</h2><p>Puede que sea una versión propia ya borrada.</p><a class="b" href="#tunes">Ver todos los tunes</a></div>`; return; }
     const can = D.esCan(o), otro = !App.o || App.o.id !== id; if (otro) { App.tr = App.trPend || 0; App.trPend = 0; App.pon = null; const cam = !App.o || D.familia(App.o) !== D.familia(o);
@@ -417,12 +428,13 @@ ${dud.length ? `<h3>Título compartido, parentesco dudoso</h3><ul class="l">${du
     filtros: hojaFiltros, limpiar: () => { limpia(); listaTunes(); }, masfilas: masFilas,
     notas: () => { F.notas = !F.notas; F.q = ''; listaTunes(); $('#q').focus(); if (F.notas) $('#cuantos').textContent = 'Busca un tune por un fragmento, en cualquier tono.'; },
     /* el logotipo lleva a la portada, y detrás deja la lista como al entrar: sin filtros y por orden alfabético */
-    inicio: () => { deCero(); G.prefs.orden = F.orden = 'titulo'; G.guardaPrefs(); if (App.sec === 'tunes') { listaTunes(); $('#lista').scrollTop = 0; } $('#pq').value = ''; if (App.por) $('#portada').scrollTop = 0; else location.hash = 'inicio'; },
+    inicio: () => { deCero(); G.prefs.orden = F.orden = 'titulo'; G.guardaPrefs(); if (App.sec === 'tunes') { listaTunes(); $('#lista').scrollTop = 0; } else if (App.sec === 'ingleses') App.sec = ''; $('#pq').value = ''; if (App.por) $('#portada').scrollTop = 0; else location.hash = 'inicio'; },
     az: () => { G.prefs.orden = F.orden = F.orden === 'titulo' ? 'libros' : 'titulo'; G.guardaPrefs(); listaTunes(); const b = $('[data-a=az]'); if (b) b.focus(); },
     incipits: () => { G.prefs.sininc = !G.prefs.sininc; G.guardaPrefs(); listaTunes(); },
     fav: b => { const f = b.dataset.f; G.marca('fav', f, G.marcas.fav[f] ? null : 1); for (const x of $$('[data-a=fav]')) if (x.dataset.f === f) x.setAttribute('aria-pressed', !!G.marcas.fav[f]); },
     estado: b => { const f = b.dataset.f, n = ((G.marcas.est[f] || 0) + 1) % 3; G.marca('est', f, n); b.innerHTML = ic(n === 2 ? 'hecho' : n === 1 ? 'libro' : 'marca'); const t = n === 2 ? 'Me lo sé' : n === 1 ? 'Aprendiendo' : 'Marcar como aprendiendo'; b.setAttribute('aria-label', t); b.title = t; aviso(n === 2 ? 'Marcado: me lo sé.' : n === 1 ? 'Marcado: aprendiendo.' : 'Marca quitada.'); },
     verindice: () => { F.marcas.delete('abc'); listaTunes(); },
+    otravez: () => listaTunes(),
     tab: b => { App.tab = b.dataset.v; if (App.enCan && App.o.le) App.tabC = App.tab; for (const x of $$('.tabs [role=tab]')) { x.setAttribute('aria-selected', x === b); x.tabIndex = x === b ? 0 : -1; } $('#tabc').setAttribute('aria-labelledby', b.id); App.pon = null; pintaTab(); const z = $('#ficha'), t = $('.tabs').offsetTop; if (z.scrollTop > t) z.scrollTop = t; },
     tr: b => { App.tr += +b.dataset.v; if (App.tr > 11 || App.tr < -11) App.tr = 0; pintaTono(); const s = S.sonando && S.cola.length === 1 && S.cola[0].id === App.o.id; pintaTab(); if (s) { const p = S.ahora(), e = S.op.escala, q = S.bucle, n = App.parte; S.pausa(); cargaEnRep(); S.op.escala = e; S.bucle = q; App.parte = n; const en = S.op.entrada; S.op.entrada = 0; S.play(p); S.op.entrada = en; } else if (!S.sonando) cargaEnRep(); },
     zoom: b => { G.prefs.zoom = Math.max(0.6, Math.min(2.2, Math.round(((pref().zoom || 1) + b.dataset.v * 0.15) * 100) / 100)); G.guardaPrefs(); dibuja(); },
@@ -466,7 +478,7 @@ ${dud.length ? `<h3>Título compartido, parentesco dudoso</h3><ul class="l">${du
   document.addEventListener('keydown', e => { if (e.code === 'Space' && !/INPUT|TEXTAREA|SELECT|BUTTON|A|SUMMARY/.test(e.target.tagName) && S.cola.length && !$('dialog')) { e.preventDefault(); S.alterna(); } });
 
   /* ---------- rutas ---------- */
-  App.secciones.tunes = { t: 'Atril de música celta', lista: listaTunes };
+  App.secciones.tunes = { t: 'Atril de música celta', lista: listaTunes }; App.secciones.ingleses = { t: 'Tunes ingleses', lista: listaTunes };
   App.ruta0 = '';
   function ruta() {
     if (!D.listo) return; let h = 'tunes'; try { h = decodeURIComponent(location.hash.slice(1)) || 'inicio'; } catch (e) { /* dirección mal escrita */ } const m = /^(t|set|ses|editar|curso|lec)-(.+)$/.exec(h), ab = root.Compartir && /^abre-([\w-]+)$/.exec(h), en = /^(enlaces|canales|gente|afinador|metronomo|pedales|practica)(-[a-z0-9-]+)?$/.test(h); let sec = App.sec, det = false;
@@ -479,7 +491,7 @@ ${dud.length ? `<h3>Título compartido, parentesco dudoso</h3><ul class="l">${du
     App.det = det; document.body.classList.toggle('det', det); if (m || h === 'nuevo' || en) { App.atras = m && m[1] === 't' && /^(set|ses|curso|lec)-/.test(App.ruta0) ? App.ruta0 : m && m[1] === 'lec' ? 'curso-' + m[2].replace(/-\d+$/, '') : sec; }
     if (h !== 'nuevo' && !(m && m[1] === 'editar')) App.edit = null;
     if (m && m[1] === 't') App.ver(m[2]); else if (m && m[1] === 'editar') Editor.abre(m[2]); else if (h === 'nuevo') Editor.abre(null); else if (m) App.secciones[sec].ver(m[2], m[1]); else if (en) h === 'gente' ? Historia.gente() : /^(afinador|metronomo)/.test(h) ? Taller.ver(h) : /^(pedales|practica)$/.test(h) ? Practica.ver(h) : Enlaces.ver(h); else if (App.por) portada(); else if (ancho()) defecto(sec);
-    if (det) App.ruta0 = h; cab(); for (const a of $$('#nav a')) { if (!App.por && a.hash.slice(1) === App.sec) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+    if (det) App.ruta0 = h; cab(); for (const a of $$('#nav a')) { if (!App.por && a.hash.slice(1) === (App.sec === 'ingleses' ? 'tunes' : App.sec)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   }
   const ancho = () => matchMedia('(min-width:900px)').matches; App.ancho = ancho;
   /* sin haber elegido nada, al lado de la lista no se abre ningún tune */
@@ -489,7 +501,7 @@ ${dud.length ? `<h3>Título compartido, parentesco dudoso</h3><ul class="l">${du
     const Z = $('#portada'), b = $('[data-a=oyev]', Z), N = $$('.pent [data-e]', Z), ve = k => { for (const n of N) n.classList.toggle('suena', +n.dataset.e === (k < 0 ? 9 : k)); }; b.disabled = false;
     App.vistas = App.vistas.filter(v => v.fija); App.vistas.push({ id: b.dataset.id, H: { act: -1, lin: [], marca(k) { if (k !== this.act) ve(this.act = k); } } });
   }
-  const SECN = { tunes: 'Tunes', canciones: 'Canciones', sets: 'Sets', sesiones: 'Sesiones', aprender: 'Aprender', mas: 'Más' };
+  const SECN = { tunes: 'Tunes', ingleses: 'Tunes ingleses', canciones: 'Canciones', sets: 'Sets', sesiones: 'Sesiones', aprender: 'Aprender', mas: 'Más' };
   /* el título de la pestaña dice dónde se está: el tune, el set, la lección o el apartado. Se rehace cuando llega lo que tardaba */
   function titulo() { const h = App.det && $('#ficha h2'), t = App.det ? (h ? h.textContent.trim() : SECN[App.sec]) : App.por ? '' : SECN[App.sec]; document.title = !root.ATRIL ? (t ? t + ' · ' : '') + 'Atril de música celta' : t ? t + ' · ' + root.ATRIL.nombre : root.ATRIL.nombre + ': partituras, acordes y sonido de música irlandesa'; }
   new MutationObserver(() => { if (D.listo) titulo(); }).observe($('#ficha'), { childList: true });
@@ -501,7 +513,8 @@ ${dud.length ? `<h3>Título compartido, parentesco dudoso</h3><ul class="l">${du
   Primero.al(pintaFondo); pintaFondo();
   App.estadoNube = estadoNube; A.nube = () => aviso($('#nube').title + (G.modo === 'local' && !G.fallo ? '. Haz una copia desde Más.' : '.'));
   G.al(q => {
-    if (!D.listo) return; if (q === 'tunes' || q === 'todo' || q === 'compart') { D.ponMias(G.todosTunes()); if (App.sec === 'tunes' && !App.edit) App.refrescaLista(); if (App.o && App.det && !D.id.get(App.o.id) && App.ruta0 === 't-' + App.o.id) ruta(); else if (App.pend === location.hash) { App.pend = null; ruta(); } }
+    if (!D.listo) return;
+    if (D.completo && !D.conIngleses && /^(sets|sesiones|tunes|todo|compart)$/.test(q) && usaIngleses()) D.cargarIngleses().then(() => { D.ponMias(G.todosTunes()); if (App.alDatos) App.alDatos('todo'); ruta(); }, () => { }); if (q === 'tunes' || q === 'todo' || q === 'compart') { D.ponMias(G.todosTunes()); if (enTunes() && !App.edit) App.refrescaLista(); if (App.o && App.det && !D.id.get(App.o.id) && App.ruta0 === 't-' + App.o.id) ruta(); else if (App.pend === location.hash) { App.pend = null; ruta(); } }
     if (/^(sets|sesiones|todo|aqui|compart)$/.test(q) && App.alDatos) App.alDatos(q);
     if (q === 'prefs') Primero.pon(G.prefs.tema); if (q === 'prefs' && !App.mudo) { if (!S.sonando) { Object.assign(S.op, Mezcla.lee(G.prefs.son)); App.ponV2(); } if (App.o && App.det && !App.pon && !App.edit) App.ver(App.o.id); }
     estadoNube();
@@ -525,8 +538,11 @@ ${dud.length ? `<h3>Título compartido, parentesco dudoso</h3><ul class="l">${du
     fondo(0);
   };
   /* segunda parte de la biblioteca: si falla la red, se vuelve a intentar */
+  const usaIngleses = () => { const t = JSON.stringify([[...G.sets.values()], [...G.sesiones.values()], G.todosTunes().map(o => o.base), G.compart && [...G.compart.sets.values(), ...G.compart.sesiones.values()]]); return [...new Set(t.match(/"(?:bf|vm)\d+"/g) || [])].some(x => !D.id.has(x.slice(1, -1))); };
   async function fondo(n) {
     try { await D.cargarFondo(); } catch (e) { if (n < 6) setTimeout(() => fondo(n + 1), 2000 * 2 ** n); else { App.previa = null; if (App.sec === 'tunes' && !App.edit && $('#ctipos')) { pintaChips(); App.refrescaLista(); } } return; }
+    /* los sets, sesiones y versiones propias pueden llevar tunes ingleses */
+    if (usaIngleses()) { try { await D.cargarIngleses(); } catch (e) { /* se ven como «tune borrado» hasta que vuelva la red */ } }
     G.recasa(); D.ponMias(G.todosTunes()); if (App.sec === 'tunes' && !App.edit && $('#ctipos')) { pintaChips(); App.refrescaLista(); }
     if (App.sec === 'canciones' && !App.espera) Canciones.refresca(); if (App.alDatos) App.alDatos('todo'); const e = document.activeElement, escribe = e && /^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) && $('#ficha').contains(e);
     if (App.espera) { App.espera = false; ruta(); } else if (App.o && !App.edit && !App.pon && !S.sonando && !escribe && !document.querySelector('dialog[open]') && $('#tabc') && D.versiones(App.o).some(v => /^(ks|ki|fs|nd|ph)$/.test(v.b) || D.FUENTES[v.b].su || D.FUENTES[v.b].dp)) App.ver(App.o.id);
