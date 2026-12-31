@@ -6,7 +6,7 @@ S.listen(0,'127.0.0.1',async()=>{const U='http://127.0.0.1:'+S.address().port+'/
 const nuevo=async(h,vp)=>{const c=await b.newContext({viewport:vp||{width:1300,height:1000},serviceWorkers:'block'}),p=await c.newPage();p.on('pageerror',e=>er.push(e.message));await p.goto(U+h);await p.waitForFunction(()=>window.Datos&&Datos.completo,{timeout:60000});return p};
 const cu=p=>p.evaluate(()=>document.querySelector('#cuantos')?.textContent);
 let p=await nuevo('#tunes');await z(500);const c0=await cu(p);di('no se piden de entrada',!pet.some(x=>/ingleses/.test(x)));di('lista celta',/^[78]\d{3} /.test(c0),c0);
-await p.click('.colec a[href="#ingleses"]');await p.waitForFunction(()=>Datos.conIngleses&&document.querySelectorAll('#tl .t').length>20);await z(900);const c1=await cu(p);di('lista inglesa',/^5[45]\d\d /.test(c1),c1);
+await p.click('.colec a[href="#ingleses"]');await p.waitForFunction(()=>Datos.conIngleses&&document.querySelectorAll('#tl .t').length>20);await z(900);const c1=await cu(p);di('lista inglesa',/^57\d\d /.test(c1),c1);
 di('los demás siguen igual',await p.evaluate(()=>!Datos.tunes.some(o=>o.gb)));di('menú en Tunes',await p.evaluate(()=>document.querySelector('#nav [aria-current]')?.hash)==='#tunes');
 await p.fill('#q','sir roger');await z(400);di('busca sir roger',true,await p.$$eval('#tl .nom',L=>L.map(x=>x.textContent).slice(0,6)));
 await p.click('#tl .t a');await z(900);di('ficha con notas',await p.evaluate(()=>document.querySelectorAll('#papel svg path').length>40),await p.evaluate(()=>location.hash));
