@@ -393,11 +393,12 @@ del PDF y lo ha pasado a ABC.
 Nottingham Music Database, en data/nottingham.json. Reunida por Eric Foxley. La pasaron a ABC James Allwright y
 Seymour Shlien, y la revisó Jukedeck, que la reparte con la licencia GNU GPL, versión 3 (GPL-3.0.txt):
 https://github.com/jukedeck/nottingham-dataset
-Cambios hechos para Atril en 2026: aquí va una selección de 279 tunes, casi todos tradicionales, en un fichero JSON, con cuatro
+Cambios hechos para Atril en 2026: aquí va una selección de 303 partituras, casi todas tradicionales, en un fichero JSON, con cuatro
 compases por línea, los acordes escritos como en el resto de la página y el título completo en los que venían
 abreviados o en broma, que se conserva como otro título. En «Reel De Montreal» se ha corregido el tono de la primera
 parte, y en seis se ha cambiado el nombre del tono sin tocar la armadura. No se ha cambiado ninguna otra nota ni su
-duración. No está la colección Ashover, cuyos derechos son de Mick Peat, ni lo que la base da a autores recientes. El fichero
+duración. No está la colección Ashover, cuyos derechos son de Mick Peat, ni las notas de lo que la base da a
+autores recientes o no se sabe de quién es: de eso va solo la ficha. El fichero
 data/nottingham.json se ofrece con esa misma licencia, GNU GPL, versión 3.
 
 En la edición pública, los tunes que usa algún set van en data/lola.json, cada uno con las condiciones del libro

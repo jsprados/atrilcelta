@@ -341,6 +341,7 @@
     return D.clave(o) + PAG(o);
   };
   D.citaLib = ([b, p]) => b === 'SITM' ? 'SITM no. ' + p : p ? b + ' p. ' + p : b;
+  D.urlNmd = o => { const n = String(o.pg || '').replace(/ \d+$/, ''); return 'https://abc.sourceforge.net/NMD/nmd/' + ({ hornpipes: 'hpps', 'slip jigs': 'slip', Christmas: 'xmas' }[n] || n.toLowerCase().replace('reels ', 'reels')) + '.txt'; };
   D.corta = o => o.b === 'ca' ? D.citaLib(o.li[0]) + (o.li.length > 1 ? ' and ' + (o.li.length - 1) + ' more' : '') : o.b === 'yo' ? 'my own version' : o.b === 'co' ? 'Concert, no. ' + o.pg : FUENTES[o.b].dp || o.b === 'vm' ? D.cita(o) : D.clave(o) + PAG(o);
   D.citaSet = s => s.b === 'yo' ? 'my own set' : s.b === 'ph' ? 'Paul Hardy, Sets Tunebook' : s.b === 'ms' ? 'TMR' + s.vol + ' no. ' + s.pg : (s.b === 's' ? 'S' + s.vol : s.b === 'fs' ? 'FSN' + s.vol : FUENTES[s.b].c) + (s.b === 'cd' || s.b === 'ki' ? ' set “' + s.n + '”,' : '') + ' p. ' + s.pg;
   D.tono = function (k) { if (!k) return ''; const x = Abc.parseKey(k); return x.ok ? x.tonic + ' ' + MODOS[x.mode] : k; };
