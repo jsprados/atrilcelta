@@ -476,7 +476,7 @@ https://creativecommons.org/licenses/by-nc/4.0/
 Las transcripciones son de los voluntarios del Village Music Project
 (https://www.village-music-project.org.uk/) y de otras personas. Cada tune dice quién.
 
-Qué se ha cambiado: se eligen 1.302 de las 13.835 melodías; se han quitado arcos,
+Qué se ha cambiado: se eligen 1.362 de las 13.835 melodías; se han quitado arcos,
 trinos y otros adornos escritos, dinámicas, textos y códigos de los títulos; el emoji
 que ocupaba el lugar de los signos de repetición en 1.102 ficheros vuelve a ser «:|»;
 el modo se ha deducido con un programa cuando la fuente solo pone la armadura; y los
@@ -505,12 +505,12 @@ El proyecto las da gratis, salvo los derechos de terceros, y pide que quien las 
 y se lo haga saber, y que no se saque negocio de ellas
 (https://www.village-music-project.org.uk/?page_id=17). No es una licencia Creative Commons.
 
-Qué se ha cambiado: se eligen 118 tunes que la British Folk Database no trae; se han
+Qué se ha cambiado: se eligen 236 melodías, casi todas ausentes de la British Folk Database; se han
 quitado arcos, adornos escritos, dinámicas, textos y códigos de los títulos; se ha repuesto
 el signo de repetición que la web muestra como un emoji; en diez se ha cambiado el nombre
 del tono sin tocar la armadura; y los acordes son propuestos por un programa. No se ha
 cambiado ninguna nota ni su duración.
 
-El apartado «Tunes ingleses» lleva otras 5.809 partituras de la British Folk Database [BFD] y
+El apartado «Tunes ingleses» lleva otras 5.733 partituras de la British Folk Database [BFD] y
 del Village Music Project [VMP], con estas mismas condiciones y los mismos cambios. Además,
 las que son la misma melodía se han juntado con un programa.
