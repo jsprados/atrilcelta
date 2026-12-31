@@ -1,6 +1,6 @@
 # Atril Celta
 
-Web de música tradicional irlandesa para tocar en sesión: partituras, acordes, sets, sesiones, curso e historia de los tunes. Es lo que se ve en https://www.atrilcelta.es.
+Web de música tradicional irlandesa y de otras tradiciones atlánticas, como la escocesa, la bretona, la asturiana y la gallega, para tocar en sesión: partituras, acordes, sets, sesiones, curso e historia de los tunes. Es lo que se ve en https://www.atrilcelta.es.
 
 Esta rama la genera un programa: los cambios hechos aquí a mano se pierden en la siguiente versión.
 
