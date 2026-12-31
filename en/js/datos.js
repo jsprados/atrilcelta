@@ -47,6 +47,7 @@
     jy: { c: 'JOY', n: 'Ancient Irish Music, by P. W. Joyce (Dublin, 1873)', abc: 'public domain, read from the facsimile by a program', dp: [1873, '1873', 'Ancient Irish Music, by P. W. Joyce'], om: 1 },
     jo: { c: 'JOF', n: 'Old Irish Folk Music and Songs, by P. W. Joyce (Dublin, 1909)', abc: 'public domain, read from the facsimile by a program', dp: [1909, '1909', 'Old Irish Folk Music and Songs, by P. W. Joyce'], om: 1 },
     hb: { c: 'HIB', n: 'The Hibernia Collection, by Patrick O\'Flannagan (Boston, 1860)', abc: 'public domain, read from the facsimile by a program', dp: [1860, '1860', 'The Hibernia Collection, from Boston'], om: 1 },
+    sk: { c: 'SKC', n: 'The Skye Collection, by Keith Norman MacDonald (Edinburgh, 1887)', abc: 'public domain, read from the facsimile by a program', dp: [1887, '1887', 'The Skye Collection, by Keith Norman MacDonald'], om: 1 },
     bf: { c: 'BFD', n: 'British Folk Database (Adam Deedman and Mathieu Barthet, 2025)', abc: 'ABC by volunteers, taken from the database', dp: [1651, '1651-1910', 'the British Folk Database'], lic: 'CC BY-NC 4.0' },
     xm: { c: 'NAV', n: 'Tune Time, Christmas Tune Book', abc: 'ABC exactly as in the book' },
     co: { c: 'CO', n: 'Concert, playlist and chords (version 3)', abc: 'chords only' },
@@ -74,7 +75,7 @@
     300: ['Grey Larsen, 300 Gems of Irish Music for All Instruments'], MII: ['Mark Fitzgerald and John O\'Flynn (eds.), Music and Identity in Ireland and Beyond (2014)'], MCN: ['Richard Parfitt, Musical Culture and the Spirit of Irish Nationalism, 1848-1972'],
     GTS: ['Susan H. Motherway, The Globalization of Irish Traditional Song Performance (2013)'], OTA: ['Rosemary Day, On the Air: 100 Years of Irish Radio (2026)']
   };
-  const ORDEN = ['yo', 'll', 's', 'tt', 'cd', 'rb', 'nh', 'ks', 'ki', 'ph', 'fs', 'px', 'pp', 'ps', 'pm', 'jw', 'fc', 'je', 'br', 'as', 'nd', 'ob', 'ms', 'on', 'ry', 'od', 'ws', 'of', 'ke', 'ko', 'at', 'nm', 'ai', 'lv', 'hy', 'pt', 'jy', 'jo', 'hb', 'bf', 'vm', 'xm', 'co', 'nc', 'pc', 'ca'];
+  const ORDEN = ['yo', 'll', 's', 'tt', 'cd', 'rb', 'nh', 'ks', 'ki', 'ph', 'fs', 'px', 'pp', 'ps', 'pm', 'jw', 'fc', 'je', 'br', 'as', 'nd', 'ob', 'ms', 'on', 'ry', 'od', 'ws', 'of', 'ke', 'ko', 'at', 'nm', 'ai', 'lv', 'hy', 'pt', 'jy', 'jo', 'hb', 'sk', 'bf', 'vm', 'xm', 'co', 'nc', 'pc', 'ca'];
   const TIPOS = {
     reel: 'Reel', jig: 'Jig', 'slip jig': 'Slip jig', hornpipe: 'Hornpipe', polka: 'Polka', slide: 'Slide', waltz: 'Waltz', march: 'March',
     air: 'Air', mazurka: 'Mazurka', schottische: 'Schottische', 'two-step': 'Two-step', polska: 'Polska', barndance: 'Barndance', strathspey: 'Strathspey',
