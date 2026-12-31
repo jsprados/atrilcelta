@@ -139,7 +139,7 @@
   D.deIngles = o => !!o && o.gb === 1;
   D.cargarIngleses = () => pidiendo || (pidiendo = Promise.all(['../data/ingleses.json', '../data/ingleses-mas.json'].map(u => traer(u, () => { }))).then(async ([L, M]) => {
     if (root.I18N) root.I18N.datos(L); let t = performance.now();
-    for (const o of L) { o.gb = 1; if (!D.id.has(o.id)) { D.ingleses.push(o); meter(o); } if (performance.now() - t > 12) { await respira(); t = performance.now(); } }
+    for (const o of L) { o.gb = 1; if (o.st) o.t = 'Untitled' + o.t.slice(8); if (!D.id.has(o.id)) { D.ingleses.push(o); meter(o); } if (performance.now() - t > 12) { await respira(); t = performance.now(); } }
     for (const [a, z, s] of M.rel) { en(D.rel, a).push({ id: z, s, t: 'v' }); en(D.rel, z).push({ id: a, s, t: 'v' }); }
     D.ponPropuestas(M.ac); D.testigos = M.te; for (const f in M.te) D.orden[f] = new Set(M.te[f].map(x => x[1])).size;
     for (const o of D.ingleses) { const f = D.familia(o); D.facetas[f] = ['en', Math.max(17, Math.floor(((M.te[f] ? M.te[f][0][0] : D.id.get(f).an) - 1) / 100) + 1)]; }
