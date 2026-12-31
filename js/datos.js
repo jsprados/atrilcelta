@@ -48,6 +48,11 @@
     jo: { c: 'JOF', n: 'Old Irish Folk Music and Songs, de P. W. Joyce (Dublín, 1909)', abc: 'dominio público, leído del facsímil con un programa', dp: [1909, '1909', 'Old Irish Folk Music and Songs, de P. W. Joyce'], om: 1 },
     hb: { c: 'HIB', n: "The Hibernia Collection, de Patrick O'Flannagan (Boston, 1860)", abc: 'dominio público, leído del facsímil con un programa', dp: [1860, '1860', 'The Hibernia Collection, de Boston'], om: 1 },
     sk: { c: 'SKC', n: 'The Skye Collection, de Keith Norman MacDonald (Edimburgo, 1887)', abc: 'dominio público, leído del facsímil con un programa', dp: [1887, '1887', 'The Skye Collection, de Keith Norman MacDonald'], om: 1 },
+    gw: { c: 'GOW', n: 'A Complete Repository of Original Scots Tunes, de Niel Gow e hijos (Edimburgo, 1799-1817)', abc: 'dominio público, leído a ojo del facsímil por Claude', dp: [1799, '1799-1817', 'A Complete Repository of Original Scots Tunes, de Niel Gow e hijos'], om: 2 },
+    bw: { c: 'ALW', n: 'Alawon fy Ngwlad, tomo 1, de Nicholas Bennett (Newtown, 1896)', abc: 'dominio público, leído a ojo del facsímil por Claude', dp: [1896, '1896', 'Alawon fy Ngwlad, de Nicholas Bennett'], om: 2 },
+    hu: { c: 'HUR', n: '100 cantos populares asturianos, de José Hurtado (Bilbao, 1890)', abc: 'dominio público, leído a ojo del facsímil por Claude', dp: [1890, '1890', '100 cantos populares asturianos, de José Hurtado'], om: 2 },
+    iz: { c: 'INZ', n: 'Cantos y bailes populares de España, Galicia, de José Inzenga (Madrid, 1888)', abc: 'dominio público, leído a ojo del facsímil por Claude', dp: [1888, '1888', 'Cantos y bailes populares de España, de José Inzenga'], om: 2 },
+    ad: { c: 'ADA', n: 'Cantares viejos y nuevos de Galicia, de Marcial del Adalid (Madrid, 1877)', abc: 'dominio público, leído a ojo del facsímil por Claude', dp: [1877, '1877', 'Cantares viejos y nuevos de Galicia, de Marcial del Adalid'], om: 2 },
     bf: { c: 'BFD', n: 'British Folk Database (Adam Deedman y Mathieu Barthet, 2025)', abc: 'ABC de voluntarios, tomado de la base de datos', dp: [1651, '1651-1910', 'la British Folk Database'], lic: 'CC BY-NC 4.0' },
     xm: { c: 'NAV', n: 'Tune Time, Christmas Tune Book', abc: 'ABC literal del libro' },
     co: { c: 'CO', n: 'Concierto, playlist y acordes (versión 3)', abc: 'solo acordes' },
@@ -73,9 +78,10 @@
     CRO: ['Tadhg Crowley, How to Play the Irish Uilleann Pipes (1936, reimpreso en 1974)'], SKY: ['Patrick Sky, The Chanter Reed (2003)'],
     SITM: ['Aloys Fleischmann (ed.), Sources of Irish Traditional Music, c. 1600-1855, tomo II', 'melodía de la edición antigua'],
     300: ['Grey Larsen, 300 Gems of Irish Music for All Instruments'], MII: ["Mark Fitzgerald y John O'Flynn (eds.), Music and Identity in Ireland and Beyond (2014)"], MCN: ['Richard Parfitt, Musical Culture and the Spirit of Irish Nationalism, 1848-1972'],
-    GTS: ['Susan H. Motherway, The Globalization of Irish Traditional Song Performance (2013)'], OTA: ['Rosemary Day, On the Air: 100 Years of Irish Radio (2026)']
+    GTS: ['Susan H. Motherway, The Globalization of Irish Traditional Song Performance (2013)'], OTA: ['Rosemary Day, On the Air: 100 Years of Irish Radio (2026)'],
+    DGR: ["Paul de Grae, O'Neill Commentary (revisión del 15 de julio de 2026)"], CRE: ['Ceol Rince na hÉireann, de Breandán Breathnach y Jackie Small, tomos I a V, por el índice de Deirdre Sullivan y Paul de Grae (2012)'], SCH: ['Archive of Tunes, índice de libros de Jack Schroevers y Anneke Eijkelboom']
   };
-  const ORDEN = ['yo', 'll', 's', 'tt', 'cd', 'rb', 'nh', 'ks', 'ki', 'ph', 'fs', 'px', 'pp', 'ps', 'pm', 'jw', 'fc', 'je', 'br', 'as', 'nd', 'ob', 'ms', 'on', 'ry', 'od', 'ws', 'of', 'ke', 'ko', 'at', 'nm', 'ai', 'lv', 'hy', 'pt', 'jy', 'jo', 'hb', 'sk', 'bf', 'vm', 'xm', 'co', 'nc', 'pc', 'ca'];
+  const ORDEN = ['yo', 'll', 's', 'tt', 'cd', 'rb', 'nh', 'ks', 'ki', 'ph', 'fs', 'px', 'pp', 'ps', 'pm', 'jw', 'fc', 'je', 'br', 'as', 'nd', 'ob', 'ms', 'on', 'ry', 'od', 'ws', 'of', 'ke', 'ko', 'at', 'nm', 'ai', 'lv', 'hy', 'pt', 'jy', 'jo', 'hb', 'sk', 'gw', 'bw', 'hu', 'iz', 'ad', 'bf', 'vm', 'xm', 'co', 'nc', 'pc', 'ca'];
   const TIPOS = {
     reel: 'Reel', jig: 'Jig', 'slip jig': 'Slip jig', hornpipe: 'Hornpipe', polka: 'Polka', slide: 'Slide', waltz: 'Vals', march: 'Marcha',
     air: 'Air', mazurka: 'Mazurka', schottische: 'Schottische', 'two-step': 'Two-step', polska: 'Polska', barndance: 'Barndance', strathspey: 'Strathspey',
@@ -305,7 +311,7 @@
     if (o.b === 'as') return de + 'AsturTrad (asturtrad.eu), n.º ' + o.pg + '; ' + o.z + '; CC BY-NC-SA 4.0; adaptado por Atril en 2026';
     if (o.b === 'br') return de + 'Breizh Partitions (partitions.bzh), n.º ' + o.pg + '; ' + [...new Set([o.z, o.ar].filter(Boolean))].map(x => x + '; ').join('') + D.LICBR[o.li][0] + '; melodía adaptada por Atril en 2026';
     if (o.b === 'bf') return de + 'British Folk Database, de Adam Deedman y Mathieu Barthet (doi.org/10.5281/zenodo.14692025), CC BY-NC 4.0; ' + D.libroBfd(o) + '; ABC de ' + (o.z || 'voluntarios') + '; adaptado por Atril en 2026';
-    return de + F.n + (F.om ? ', dominio público; ABC leído del facsímil con un programa por Atril en 2026' : ', dominio público; ABC de ' + (o.z || 'voluntarios')) + (o.b === 'on' ? ", O'Neill's Project, GNU GPL 2 o posterior; adaptado por Atril en 2026" : o.b === 'ws' ? ', GNU GPL; adaptado por Atril en 2026' : '');
+    return de + F.n + (F.om === 2 ? ', dominio público; ABC leído a ojo del facsímil por Claude, un modelo de lenguaje, para Atril en 2026' : F.om ? ', dominio público; ABC leído del facsímil con un programa por Atril en 2026' : ', dominio público; ABC de ' + (o.z || 'voluntarios')) + (o.b === 'on' ? ", O'Neill's Project, GNU GPL 2 o posterior; adaptado por Atril en 2026" : o.b === 'ws' ? ', GNU GPL; adaptado por Atril en 2026' : '');
   };
   D.creditos = L => [...new Set(L.map(D.credito).filter(Boolean))];
   /* de dónde salen los acordes de una canción: del libro que los trae, o puestos aquí cuando solo trae la melodía */
@@ -339,7 +345,7 @@
   D.cita = function (o) {
     if (o.b === 'yo') { const b = o.base && D.id.get(o.base); return b ? 'versión propia de ' + D.corta(b) : 'tune propio'; } if (o.b === 'co') return 'Concierto, n.º ' + o.pg;
     if (o.b === 'cd') { const s = (D.enSets.get(o.id) || []).find(x => D.setId.get(x[0]).b === 'cd'); return 'CD ' + (s ? 'set «' + D.setId.get(s[0]).n + '», ' : '') + 'p. ' + o.pg; }
-    if (o.b === 'll') return 'LL set #' + o.set + ', p. ' + o.pg; const F = FUENTES[o.b]; if (o.b === 'bf' || o.b === 'vm') return F.c + ' ' + o.an + (o.pg ? ', ' + o.pg : ''); if (F && F.dp) return F.c + (o.vol ? ' vol. ' + o.vol + (o.pg ? ',' : '') : '') + (!o.pg ? '' : (/^(on|od|ws|ai|pt|jo)$/.test(o.b) ? ' n.º ' : ' p. ') + o.pg);
+    if (o.b === 'll') return 'LL set #' + o.set + ', p. ' + o.pg; const F = FUENTES[o.b]; if (o.b === 'bf' || o.b === 'vm') return F.c + ' ' + o.an + (o.pg ? ', ' + o.pg : ''); if (F && F.dp) return F.c + (o.vol ? ' vol. ' + o.vol + (o.pg ? ',' : '') : '') + (!o.pg ? '' : (/^(on|od|ws|ai|pt|jo|hu|iz|ad)$/.test(o.b) ? ' n.º ' : ' p. ') + o.pg);
     if (o.b === 'ca') return o.li.map(D.citaLib).join('; ');
     return D.clave(o) + PAG(o);
   };
