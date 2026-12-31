@@ -1,9 +1,9 @@
 {
-"version": "8434ddc585d8",
-"fecha": "31/12/2026, 14:29",
+"version": "e058f4db43c9",
+"fecha": "31/12/2026, 16:19",
 "ficheros": {
 "404.html": "9c4a1872e35d56731ff5958bb26f08d8c2ae2c26cff1b0c63013fc415996e31b",
-"app.css": "4bd6ee196bef89b0de12b4a86fdee8ced729137220e1ffdd2478a7f5138eabd4",
+"app.css": "9920b10a394ca1b9f09384984175add14bd69952a26981fb3e90948d476eea50",
 "audio/accordion.mp3": "9e2224e3e3d83f70c3b8de6b8b97037f352b5547764099ee4d360e397a42fa0a",
 "audio/banjo.mp3": "abfbef6f1f858b1bdc48976a047a1b177e12ded850a35d5a2caa515724d7f934",
 "audio/fiddle.mp3": "be4934985479e21654185deaa4965842c599dcaaaf15504bea7aa37958080391",
@@ -58,7 +58,7 @@
 "en/data/enlaces.json": "ae08262fbf1be8ca8e17dc06b563321fb22a368d4d08cdd29e8b408c30d101b6",
 "en/data/historias.json": "c48ea4293f3624c4a6cbd8af621eb86f2a8e134025175c2bc0c8b671a300c4ef",
 "en/data/origenes.json": "7d8521e97c9b662a53f6f5ecc2fcce95d25bcfdd1c0ad0d12ba39c9605dc8455",
-"en/index.html": "a3bb333ed05d1d150ad37d24fa154a10afbcd4cfc1b33c444828ed8706621ea0",
+"en/index.html": "0482bd815a9cecacdfd07e23a9c44e33cf260bca689cae16376a04d8450eefeb",
 "en/js/abc.js": "7ef6743e66c63de970db9d22303ab7f9f6629e87b9bffbb762ca0b3de651e197",
 "en/js/acordes.js": "57a7ece377327ba6d7f9075a250bf69e957e32b2ea7fa9edaf2bb536baaa29ee",
 "en/js/app.js": "c024050fc5116ea6efd8ec0c202c8e14c250bfc18ac58015f3c25e927c8bf249",
@@ -69,7 +69,7 @@
 "en/js/compartir.js": "7691cfe6179e25e0dc278669a90e20be87b93a272c5d099f989f500e1a169c10",
 "en/js/datos.js": "5cd64af246a3ffc78df1987e7e234bc0c0e129a8604927ecf2b57330f4620e74",
 "en/js/digitos.js": "1ec45fbff0e1df3071d51a69ab41f53312ccacccd0923f7ed3de1050564f8bdd",
-"en/js/edicion.js": "df52a6bf7dd6adf05f0663fc2f319639ee268e5d1790556037609e7f3d8f60ad",
+"en/js/edicion.js": "eb28794b58dbbdcd8a98f23035f1a976769cb73fca982e52c33866b16a02d904",
 "en/js/editor.js": "eb531272c065c0f1dc78e49da0a57830efd23b6c19c648ac50a33a9c5688af7b",
 "en/js/enlaces.js": "2b12d5909e8bc73b32f2fe3105e041b75d4d2456b885265618fd2c3212aa8d1b",
 "en/js/exportar.js": "a1d5f9d3d4b30e922ad048afed1e4d0f08ab326ac3e68ed86f937a6437a3a77d",
@@ -94,8 +94,8 @@
 "en/js/voz2.js": "ef1055d1ae2d0533f46a5eb211d3edfdc58409c369ce4ea7ee44dec7e5aaaf84",
 "en/legal.html": "4cb41e3210e979f861a14306d5f09d341b287e4bcaf2ce24397a17801dc736ff",
 "en/manifest.webmanifest": "7ce72953c5d9625055117ade8cb13508d7e854993ae9fc2c25a82ed0c45cea1d",
-"en/statistics.html": "2cf9a1da9807c959570ff9e202d5e69b8f76f36e3ca018ccaec22a96e370ac76",
-"estadisticas.html": "fd64a9b39a5cf0ed9d624f05f821b8bb47ca7d5ad8c1361723376b8c9edc9be4",
+"en/statistics.html": "13f015d64c185b72ca79967fc9d033a04a3238aa94c5178e66a4780fad8b30f0",
+"estadisticas.html": "8352bdbbce08fee8f27d2f76a8ec7ebac61062b5632ae0d0319b301b4435eb96",
 "fonts/atkinson-latin-ext.woff2": "7dae0c6c66af1aec82e096186aeb1f0e6fa36ab8061ed65422f2b7daf4dd93f3",
 "fonts/atkinson-latin.woff2": "18b2a1a39a2fa298b0ba5390aca68462669826c90925656f1c1f6796e0e1bbaf",
 "fonts/grenze-latin-600.woff2": "41597f15dbc04b9fb9ce8afdc20ddfdb2e443eb943afcb2a453530b15ea92be3",
@@ -108,7 +108,7 @@
 "iconos/icono-max-512.png": "a33dbd54e8692c3522bedcd87a02684f01e90e9e731866952bbd3077b239746d",
 "iconos/icono.svg": "aaf806d1e184189fb8daf0f969c002ec26d50c802b027332acad027a15245025",
 "iconos/tarjeta.png": "3909de1a77446b018e8f62ffeaeba0bf00229429330bf8ba7b2301c39faba3a5",
-"index.html": "ff7aefdd557b6f49c308201b3a9abd3552c12bf690130f2ed05c4f5efd62abe0",
+"index.html": "1dc50b406558e65f093d1cb29891f2921ef1e98cb62af7e784881afd75f72ad3",
 "js/abc.js": "69c24f21d6d7a62d4501f6abee19c3c56a877e6747b4dc052e682ea0fd1fb139",
 "js/acordes.js": "221a63bd2b47d58807a5ddd8592eba4ce78c30f2963998aa08ac404acceb5807",
 "js/app.js": "cd75cd581d47c5ece8dfd12c3d7662042d30ec18e9948f69e5fd403f0b614426",
@@ -119,7 +119,7 @@
 "js/compartir.js": "31472273c3ba01d4e0a664717a0fca45cb65003cb4c5670437134248126ab4f4",
 "js/datos.js": "ff502a52c05bd767a7d802adcb2564a9e607e090c6bcf22d3ce7a35ea570604c",
 "js/digitos.js": "a62a46ef8304b7197b4c7a595629fd388869516e8ec828d1cd718ba47bd2105c",
-"js/edicion.js": "df52a6bf7dd6adf05f0663fc2f319639ee268e5d1790556037609e7f3d8f60ad",
+"js/edicion.js": "eb28794b58dbbdcd8a98f23035f1a976769cb73fca982e52c33866b16a02d904",
 "js/editor.js": "688b6fc9a58a05b20eba45a47ff96fcdb5c38482c56d9664054bec8ecfbc3cdf",
 "js/enlaces.js": "1a5b86649d43bc216d9949d4cfd5d4b991dfc4ba5f82f2e248bcce40dac89d6d",
 "js/exportar.js": "9153fc0d5ab1386628f73ac36f3139adc6fe49e21760854cd6fede3c9ea59146",
@@ -154,6 +154,6 @@
 "manifest.webmanifest": "55715c51ee5009f4b502aa735b131eb4d0335cbbcf0e6eb46bd9d86fcac0c3cd",
 "robots.txt": "6d3870dfb3399df170b973025c3702d20eb1dfd0a830f6ee9068c7898d00d105",
 "sitemap.xml": "66c5fb06e78a802dfc33f30a2b300e14bd33f76af672230985ac9b1e62751bc4",
-"sw.js": "35d56080d0acdebdf782a25a4f5f853266f56eb63c6a8b926bd040a34bac4c78"
+"sw.js": "3e174e4d95150ee00fed69edb6d7f664d89d8b8b463ee78c0a8168d970d7318d"
 }
 }
