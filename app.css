@@ -57,7 +57,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc)}
 .chip{flex:none;min-height:44px;padding:6px 14px;border:1px solid var(--linea);border-radius:22px;background:var(--bg);font-size:15px;white-space:nowrap;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 /* menú en casillas: tipos de tune, de set y temas */
 .colec{display:grid;grid-template-columns:1fr 1fr;margin:10px 14px 0;border:1px solid var(--linea);border-radius:12px;overflow:hidden}.colec a{display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--ink);text-decoration:none;font-size:15px;font-weight:600}.colec a[aria-current]{background:var(--ink);color:var(--bg)}.colec a:focus-visible{outline-offset:-3px}
-.casillas{display:grid;grid-template-columns:repeat(var(--col,3),minmax(0,1fr));gap:7px;padding:10px 14px 6px}.casillas:empty{display:none}
+.casillas{display:grid;grid-template-columns:repeat(var(--col,3),minmax(0,1fr));gap:7px;padding:10px 14px 6px}.casillas:empty{display:none}#ctipos:empty{display:grid;min-height:148px}
 .cas{display:flex;flex-wrap:wrap;align-items:baseline;align-content:center;justify-content:center;gap:0 5px;min-height:42px;padding:5px 4px;border:1px solid var(--linea);border-radius:9px;background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.15;text-align:center}
 .cas small{color:var(--tenue);font-size:13px;font-variant-numeric:tabular-nums}.cas[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:600}.cas[aria-pressed=true] small{color:inherit}
 #esim{display:grid;grid-template-columns:repeat(auto-fill,minmax(41px,1fr));gap:6px;max-width:520px;padding:0 0 8px}#esim .cas{min-height:44px;font:600 16px ui-monospace,Menlo,monospace}

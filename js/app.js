@@ -23,9 +23,10 @@
 <div class="casillas" id="ctipos" role="group" aria-label="Tipo de tune"></div><div class="cuenta"><span id="cuantos" role="status"></span><button type="button" data-a="az" aria-label="${F.orden === 'titulo' ? 'Comunes, ordenar con los más comunes primero' : 'A-Z, ordenar por título'}">${F.orden === 'titulo' ? 'Comunes' : 'A-Z'}</button><button type="button" data-a="incipits">${pref().sininc ? 'Ver compases' : 'Lista compacta'}</button></div><ul id="tl"></ul><div class="mas" id="mas"></div>`;
     L.classList.toggle('sininc', !!pref().sininc);
     if (F.ing && !D.conIngleses) {
-      $('#mas').innerHTML = '<div class="vacio"><p>Cargando los tunes ingleses…</p></div>';
-      const ya = () => { if (App.sec === 'ingleses' && $('#ctipos')) { pintaChips(); buscaYpinta(); } };
-      D.cargarIngleses().then(ya, () => { if (App.sec === 'ingleses' && $('#mas')) $('#mas').innerHTML = `<div class="vacio"><p>No han llegado los tunes ingleses. Comprueba la conexión.</p>${boton('otravez', '', 'Volver a intentarlo')}</div>`; });
+      /* el aviso va donde irá la lista, y los tipos guardan su sitio: así nada baja al llegar los datos */
+      $('#mas').hidden = true; $('#tl').innerHTML = '<li class="vacio"><p>Cargando los tunes ingleses…</p></li>';
+      const ya = () => { if (App.sec === 'ingleses' && $('#ctipos')) { $('#mas').hidden = false; pintaChips(); buscaYpinta(); } };
+      D.cargarIngleses().then(ya, () => { if (App.sec === 'ingleses' && $('#mas')) { $('#tl').textContent = ''; $('#mas').hidden = false; $('#mas').innerHTML = `<div class="vacio"><p>No han llegado los tunes ingleses. Comprueba la conexión.</p>${boton('otravez', '', 'Volver a intentarlo')}</div>`; } });
     } else { pintaChips(); buscaYpinta(); }
     $('#q').addEventListener('input', e => { F.q = e.target.value; clearTimeout(App.tq); App.tq = setTimeout(() => { if (!F.ing || D.conIngleses) buscaYpinta(); }, 140); });
   }
