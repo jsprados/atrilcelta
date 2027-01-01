@@ -20,7 +20,7 @@
 {"id":"ll-19","b":"ll","pg":20,"n":"#19, Jigs","typ":"Jigs","x":2,"t":["ks500b","ll19b"],"tp":[140,140]},
 {"id":"ll-20","b":"ll","pg":21,"n":"#20, Slides","typ":"Slides","x":2,"t":["fs339b","ki250a"],"nota":"El PDF cambia de tempo dentro del set: Merrily Kiss The Quaker, negra = 120; The Road To Lisdoonvarna, negra = 180.","tp":[120,180]},
 {"id":"ll-21","b":"ll","pg":22,"n":"#21, Reels","typ":"Reels","x":2,"t":["ks081a","ki368b"],"tp":[160,160]},
-{"id":"ll-22","b":"ll","pg":23,"n":"#22, Polkas","typ":"Polkas","x":2,"t":["ki308a","bb66128"],"tp":[120,120]},
+{"id":"ll-22","b":"ll","pg":23,"n":"#22, Polkas","typ":"Polkas","x":2,"t":["ki308a","tr001"],"tp":[120,120]},
 {"id":"ll-23","b":"ll","pg":24,"n":"#23, Reel","typ":"Reel","x":2,"t":["ks122a"],"tp":[160]},
 {"id":"ll-24","b":"ll","pg":25,"n":"#24, Slip Jigs","typ":"Slip Jigs","x":2,"t":["ks526a","fs237c"],"tp":[140,140]},
 {"id":"ll-25","b":"ll","pg":26,"n":"#25, Polkas","typ":"Polkas","x":2,"t":["cd100a","cd100c","cd100d"],"tp":[120,120,120]},

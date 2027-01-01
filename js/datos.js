@@ -31,6 +31,7 @@
     as: { c: 'AST', n: 'AsturTrad (asturtrad.eu), música tradicional de Asturias', abc: 'ABC de la página', su: 1 },
     ms: { c: 'TMR', n: "The Microphone's Rambles, libros 1 a 3 (Bernie Stocks, Ceolas)", abc: 'solo índice, con quién lo tocaba' },
     fc: { c: 'TFC', n: "The Fiddler's Companion (Andrew Kuntz)", abc: 'ABC citado de la obra, con sus créditos', z: "The Fiddler's Companion, copyright Andrew Kuntz (ibiblio.org/fiddlers); fragmento citado con sus créditos", su: 1 },
+    tr: { c: 'ATR', n: 'Transcripciones propias de Atril', abc: 'transcrita para Atril', z: 'Transcripción de quien lleva Atril, cedida al dominio público (CC0 1.0); acordes [Propuesta]', su: 1 },
     bb: { c: 'BBL', n: "Bill Black's Irish Traditional Tune Library", abc: 'ABC de Bill Black', z: "Irish Traditional Tune Library, de Bill Black (capeirish.com/ittl), que pide que se le cite; adaptado por Atril en 2027", su: 1 },
     /* la licencia de esta colección cubre también lo que compusieron sus autores de hoy: por eso lleva tunes recientes con su música */
     sc: { c: 'SCC', n: 'The Séamus Connolly Collection of Irish Music (Boston College, 2016)', abc: 'ABC leído del grabado por programa', z: 'The Séamus Connolly Collection of Irish Music, recogida por Séamus Connolly, Boston College, 2016 y 2020 (doi.org/10.17605/OSF.IO/DRFS8); CC BY-NC 4.0; pasado a ABC por Atril en 2027', su: 1 },
@@ -87,7 +88,7 @@
     UKE: ['Irish Ukulele Songbook, de Hal Leonard (2018)', 'letra, melodía y acordes para ukelele; el libro digital no lleva páginas'],
     DGR: ["Paul de Grae, O'Neill Commentary (revisión del 15 de julio de 2026)"], CRE: ['Ceol Rince na hÉireann, de Breandán Breathnach y Jackie Small, tomos I a V, por el índice de Deirdre Sullivan y Paul de Grae (2012)'], SCH: ['Archive of Tunes, índice de libros de Jack Schroevers y Anneke Eijkelboom']
   };
-  const ORDEN = ['yo', 'll', 's', 'tt', 'cd', 'rb', 'nh', 'ks', 'ki', 'ph', 'fs', 'px', 'pp', 'ps', 'pm', 'jw', 'sc', 'fc', 'bb', 'je', 'br', 'as', 'nd', 'ob', 'ms', 'on', 'ry', 'od', 'ws', 'of', 'ke', 'ko', 'at', 'nm', 'ai', 'lv', 'hy', 'pt', 'jy', 'jo', 'hb', 'sk', 'gw', 'bw', 'hu', 'iz', 'ad', 'bf', 'vm', 'xm', 'co', 'nc', 'pc', 'ca'];
+  const ORDEN = ['yo', 'll', 's', 'tt', 'cd', 'rb', 'nh', 'ks', 'ki', 'ph', 'fs', 'px', 'pp', 'ps', 'pm', 'jw', 'sc', 'fc', 'bb', 'tr', 'je', 'br', 'as', 'nd', 'ob', 'ms', 'on', 'ry', 'od', 'ws', 'of', 'ke', 'ko', 'at', 'nm', 'ai', 'lv', 'hy', 'pt', 'jy', 'jo', 'hb', 'sk', 'gw', 'bw', 'hu', 'iz', 'ad', 'bf', 'vm', 'xm', 'co', 'nc', 'pc', 'ca'];
   const TIPOS = {
     reel: 'Reel', jig: 'Jig', 'slip jig': 'Slip jig', hornpipe: 'Hornpipe', polka: 'Polka', slide: 'Slide', waltz: 'Vals', march: 'Marcha',
     air: 'Air', mazurka: 'Mazurka', schottische: 'Schottische', 'two-step': 'Two-step', polska: 'Polska', barndance: 'Barndance', strathspey: 'Strathspey',
