@@ -7,8 +7,25 @@
   /* página de Henrik Norbeck con la partitura de un tune que aquí solo tiene ficha: {n: {familia: [tipo, número]}} */
   const HN = ([r, n]) => 'https://www.norbeck.nu/abc/display.asp?rhythm=' + encodeURIComponent(r).replace(/%20/g, '+') + '&ref=' + n;
   E.fuera = () => F || (F = fetch(Primero.ver('data/fuera.json')).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { F = null; throw e; }));
+  /* dónde está en su fuente la partitura de un tune que aquí solo va en ficha, {p: {familia: [[clave, dato, número]]}}: lo escribe build/ovh.py con cien/enlaces.json */
+  const HARDY = 'https://pghardy.net/tunebooks/pgh_', CEO = 'https://www.ceolas.org/pub/tunes/abc.tunes/', EN = {
+    nd: x => ['http://www.chezfred.org.uk/freds/music/tunes/' + x, 'En la web de Eric Foxley'],
+    ks: x => ['http://www.braccio.me/session/KingStreetTunebook.pdf#page=' + x, 'En King Street Sessions (PDF, hoja ' + x + ')'],
+    ph: x => [HARDY + 'session_tunebook.pdf#page=' + x, 'En el libro de Paul Hardy (PDF, p. ' + x + ')'],
+    px: x => [HARDY + 'xmas_tunebook.pdf#page=' + x, 'En el libro de Navidad de Paul Hardy (PDF, p. ' + x + ')'],
+    pp: x => [HARDY + 'possible_tunebook.pdf#page=' + x, 'En el «Possible Tunebook» de Paul Hardy (PDF, p. ' + x + ')'],
+    ps: () => [HARDY + 'songs_tunebook.pdf', 'En el «Songs Tunebook» de Paul Hardy (PDF)'],
+    jw: (x, n) => [CEO + 'sessionTunes.abc', 'En los tunes de John B. Walsh (ABC, n.º ' + n + ')'],
+    ms: (x, n) => [CEO + 'Book' + x + '.abc', "En «The Microphone's Rambles», libro " + x + ' (ABC, n.º ' + n + ')'],
+    ob: (x, n) => [CEO + 'OBrien.abc', "En los sets de Paddy O'Brien (ABC, set " + n + ')'],
+    fs: (x, n) => ['https://comhaltas.ie/music-more/session-tunes-foinn-seisiun/', 'En Foinn Seisiún, de Comhaltas (p. ' + n + ')'],
+    nh: (x, n) => ['https://fiddle-tunes.nhcountrydance.com/', 'En la web del libro de New Hampshire (p. ' + n + ')'],
+    cd: (x, n) => ['https://www.uticairish.org/tune-book.html', 'En el libro de Craobh Dugan (p. ' + n + ')'] };
+  E.partitura = o => { const f = D.familia(o); E.fuera().then(x => { const h = $('#partis'); if (!h || h.dataset.f !== f) return; const L = (x.p && x.p[f] || []).filter(y => EN[y[0]]).map(([b, v, n]) => EN[b](v, n)); if (x.n && x.n[f]) L.push([HN(x.n[f]), 'En la web de Henrik Norbeck']); if (x.v[f]) L.push([VA + 'vcpsm.htm?' + x.v[f][0] + '.jpg', 'En Vashon Celtic Tunes']);
+      if (L.length) h.innerHTML = `<h3>Su partitura, en otras webs</h3><div class="fila-b">${L.map(([u, t]) => `<a class="b mini" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`).join('')}</div><p class="nota">Se abre en su página, con sus propias condiciones.</p>`; }).catch(() => { });
+    return `<div id="partis" data-f="${esc(f)}"></div>`; };
   /* acordes de otras webs: no se copian, se enlazan. El de TradChords busca el título; el de Vashon va a la página del mismo tune */
-  E.acordes = (o, lat) => { const f = D.familia(o); E.fuera().then(x => { const h = $('#fuera'), v = x.v[f]; if (!h || h.dataset.f !== f) return; if (x.n && x.n[f] && !D.versiones(o).some(q => q.abc)) h.insertAdjacentHTML('beforeend', `<a class="b mini" href="${esc(HN(x.n[f]))}" target="_blank" rel="noopener noreferrer">Su partitura, en la web de Henrik Norbeck</a>`); if (!v) return; const e = (u, t) => `<a class="b mini" href="${esc(VA + u)}" target="_blank" rel="noopener noreferrer">${t}</a>`; h.insertAdjacentHTML('beforeend', e('htmchords/' + v[0] + '.htm', 'Vashon Celtic Tunes' + (v[1] ? ', en ' + App.tono(v[1]) : '')) + (D.versiones(o).some(q => q.abc) ? '' : e('vcpsm.htm?' + v[0] + '.jpg', 'Su partitura en Vashon')));
+  E.acordes = (o, lat) => { const f = D.familia(o); E.fuera().then(x => { const h = $('#fuera'), v = x.v[f]; if (!h || h.dataset.f !== f) return; if (!v) return; const e = (u, t) => `<a class="b mini" href="${esc(VA + u)}" target="_blank" rel="noopener noreferrer">${t}</a>`; h.insertAdjacentHTML('beforeend', e('htmchords/' + v[0] + '.htm', 'Vashon Celtic Tunes' + (v[1] ? ', en ' + App.tono(v[1]) : '')));
       /* solo en la edición privada: Steve Austin ofrece su lista para hacerse un cuaderno propio, no para publicarla */
       if (x.g && x.g[f]) h.insertAdjacentHTML('afterend', App.rejilla(App.rejFicha(x.g[f]), lat) + `<p class="nota">Acordes de Steve Austin, en Vashon Celtic Tunes${v[1] ? ', en ' + App.tono(v[1]) : ''}. No se publican: solo están en esta edición privada.</p>`); }).catch(() => { });
     return `<h3>Acordes en otras webs</h3><div class="fila-b" id="fuera" data-f="${esc(f)}"><a class="b mini" href="https://tradchords.org/browse?search=${encodeURIComponent(Historia.titulo(o))}" target="_blank" rel="noopener noreferrer">TradChords</a></div><p class="nota">Se abren en su página. Cada una propone los suyos, y pueden ir en otro tono.</p>`; };

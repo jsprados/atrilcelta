@@ -8,7 +8,8 @@
     tt: { c: 'TT', n: 'Tune Time, Top 30 Session Tunes', abc: 'ABC literal del libro' },
     cd: { c: 'CD', n: 'Craobh Dugan Seisiún Tunebook v4.2', abc: 'ABC leído del grabado por programa', z: 'Craobh Dugan Seisiún Tunebook 4.2, de Comhaltas en Utica (Nueva York); deja copiarlo, usarlo y disfrutarlo; pasado a ABC por Atril en 2026' },
     rb: { c: 'RB', n: 'The Red Book, 2ª edición', abc: 'ABC leído del grabado por programa' },
-    nh: { c: 'NHT', n: 'New Hampshire Country Dance Tune Book 5.5', abc: 'ABC leído del grabado por programa' },
+    /* el aviso de Yarensky va en su idioma porque es la condición que pone para copiar sus tunes */
+    nh: { c: 'NHT', n: 'New Hampshire Country Dance Tune Book 5.5', abc: 'ABC leído del grabado por programa', z: 'New Hampshire Country Dance Tune Book 5.5, abc-copyright Peter Yarensky (nhcountrydance.com). You may reproduce this tune freely but please include the entire abc file including all the notes; pasado a ABC por Atril en 2026' },
     /* lic: libros cuyo editor deja copiarlos sin venderlos. z: la nota que lleva el ABC exportado */
     ks: { c: 'KSS', n: 'King Street Sessions Tunebook (Michael D. Long, 2000)', abc: 'ABC literal del libro', z: 'King Street Sessions Tunebook, copyright 2002 Michael D. Long; se puede distribuir, no vender' },
     ki: { c: 'KIS', n: 'Kingston Irish Slow Session Tune Book (Harp of Tara, 2013)', abc: 'ABC leído del grabado por programa', z: 'Kingston Irish Slow Session Tune Book, CCE Harp of Tara, 2013; CC BY-NC 3.0; pasado a ABC por Atril en 2026' },
@@ -30,6 +31,7 @@
     as: { c: 'AST', n: 'AsturTrad (asturtrad.eu), música tradicional de Asturias', abc: 'ABC de la página', su: 1 },
     ms: { c: 'TMR', n: "The Microphone's Rambles, libros 1 a 3 (Bernie Stocks, Ceolas)", abc: 'solo índice, con quién lo tocaba' },
     fc: { c: 'TFC', n: "The Fiddler's Companion (Andrew Kuntz)", abc: 'ABC citado de la obra, con sus créditos', z: "The Fiddler's Companion, copyright Andrew Kuntz (ibiblio.org/fiddlers); fragmento citado con sus créditos", su: 1 },
+    bb: { c: 'BBL', n: "Bill Black's Irish Traditional Tune Library", abc: 'ABC de Bill Black', z: "Irish Traditional Tune Library, de Bill Black (capeirish.com/ittl), que pide que se le cite; adaptado por Atril en 2027", su: 1 },
     /* libros de dominio público. dp: año para ordenar, fecha y nombre para la historia */
     on: { c: 'ONM', n: "O'Neill's Music of Ireland (Chicago, 1903)", abc: "dominio público, en ABC del O'Neill's Project", dp: [1903, '1903', "O'Neill's Music of Ireland, de Chicago"] },
     ry: { c: 'RMC', n: "Ryan's Mammoth Collection (Boston, 1883)", abc: 'dominio público, en ABC de voluntarios', dp: [1883, '1883', "Ryan's Mammoth Collection, de Boston"] },
@@ -83,7 +85,7 @@
     UKE: ['Irish Ukulele Songbook, de Hal Leonard (2018)', 'letra, melodía y acordes para ukelele; el libro digital no lleva páginas'],
     DGR: ["Paul de Grae, O'Neill Commentary (revisión del 15 de julio de 2026)"], CRE: ['Ceol Rince na hÉireann, de Breandán Breathnach y Jackie Small, tomos I a V, por el índice de Deirdre Sullivan y Paul de Grae (2012)'], SCH: ['Archive of Tunes, índice de libros de Jack Schroevers y Anneke Eijkelboom']
   };
-  const ORDEN = ['yo', 'll', 's', 'tt', 'cd', 'rb', 'nh', 'ks', 'ki', 'ph', 'fs', 'px', 'pp', 'ps', 'pm', 'jw', 'fc', 'je', 'br', 'as', 'nd', 'ob', 'ms', 'on', 'ry', 'od', 'ws', 'of', 'ke', 'ko', 'at', 'nm', 'ai', 'lv', 'hy', 'pt', 'jy', 'jo', 'hb', 'sk', 'gw', 'bw', 'hu', 'iz', 'ad', 'bf', 'vm', 'xm', 'co', 'nc', 'pc', 'ca'];
+  const ORDEN = ['yo', 'll', 's', 'tt', 'cd', 'rb', 'nh', 'ks', 'ki', 'ph', 'fs', 'px', 'pp', 'ps', 'pm', 'jw', 'fc', 'bb', 'je', 'br', 'as', 'nd', 'ob', 'ms', 'on', 'ry', 'od', 'ws', 'of', 'ke', 'ko', 'at', 'nm', 'ai', 'lv', 'hy', 'pt', 'jy', 'jo', 'hb', 'sk', 'gw', 'bw', 'hu', 'iz', 'ad', 'bf', 'vm', 'xm', 'co', 'nc', 'pc', 'ca'];
   const TIPOS = {
     reel: 'Reel', jig: 'Jig', 'slip jig': 'Slip jig', hornpipe: 'Hornpipe', polka: 'Polka', slide: 'Slide', waltz: 'Vals', march: 'Marcha',
     air: 'Air', mazurka: 'Mazurka', schottische: 'Schottische', 'two-step': 'Two-step', polska: 'Polska', barndance: 'Barndance', strathspey: 'Strathspey',
@@ -329,7 +331,7 @@
   D.abc = function (o, x) {
     x = x || 1; const h = ['X:' + x, 'T:' + o.t]; for (const a of o.alt || []) h.push('T:' + a);
     if (D.propuesta(o)) h.push('N:Acordes propuestos por programa [Propuesta]; no son de la fuente');
-    if (o.c) h.push('C:' + o.c); if (o.or) h.push('O:' + o.or.join(', ')); if (o.fu) h.push('S:' + o.fu.join('; ')); if (o.src) h.push('S:' + o.src.replace(/\n/g, ' ')); if (o.b !== 'yo') h.push('B:' + D.cita(o)); if (o.b === 'll') for (const a of o.n || []) h.push('N:' + a); if (o.b === 'ca' && o.abc) h.push('N:' + D.deAcordes(o)); if (o.r && o.r !== 'otro') h.push('R:' + o.r); if (o.b === 'on') h.push('Z:' + (o.z ? o.z + ', ' : '') + "O'Neill's Project, 1997-2000, GNU GPL 2 o posterior; adaptado por Atril en 2026"); else { if (o.z) h.push('Z:' + o.z + (o.b === 'ws' ? ', GNU GPL; adaptado por Atril en 2026' : '')); if (FUENTES[o.b] && FUENTES[o.b].z) h.push('Z:' + FUENTES[o.b].z); if (o.b === 'vm') h.push('S:' + D.libroBfd(o) + ', ' + o.an); if (o.b === 'br') h.push('Z:Breizh Partitions (partitions.bzh), ' + [o.ar ? 'arreglo de ' + o.ar : '', D.LICBR[o.li][0]].filter(Boolean).join(', ') + '; melodía adaptada por Atril en 2026'); if (o.b === 'as') { if (o.gr || o.rp) h.push('S:' + (o.gr || o.rp)); h.push('Z:AsturTrad (asturtrad.eu), CC BY-NC-SA 4.0; adaptado por Atril en 2026'); } if (o.b === 'bf') { h.push('S:' + D.libroBfd(o) + ', ' + o.an); h.push('Z:British Folk Database, de Adam Deedman y Mathieu Barthet, 2025, CC BY-NC 4.0; adaptado por Atril en 2026'); h.push('F:https://doi.org/10.5281/zenodo.14692025'); } if (o.u) h.push('F:' + o.u); }
+    if (o.c) h.push('C:' + o.c); if (o.or) h.push('O:' + o.or.join(', ')); if (o.fu) h.push('S:' + o.fu.join('; ')); if (o.src) h.push('S:' + o.src.replace(/\n/g, ' ')); if (o.nt) h.push('N:' + o.nt); if (o.b !== 'yo') h.push('B:' + D.cita(o)); if (o.b === 'll') for (const a of o.n || []) h.push('N:' + a); if (o.b === 'ca' && o.abc) h.push('N:' + D.deAcordes(o)); if (o.r && o.r !== 'otro') h.push('R:' + o.r); if (o.b === 'on') h.push('Z:' + (o.z ? o.z + ', ' : '') + "O'Neill's Project, 1997-2000, GNU GPL 2 o posterior; adaptado por Atril en 2026"); else { if (o.z) h.push('Z:' + o.z + (o.b === 'ws' ? ', GNU GPL; adaptado por Atril en 2026' : '')); if (FUENTES[o.b] && FUENTES[o.b].z) h.push('Z:' + FUENTES[o.b].z); if (o.b === 'vm') h.push('S:' + D.libroBfd(o) + ', ' + o.an); if (o.b === 'br') h.push('Z:Breizh Partitions (partitions.bzh), ' + [o.ar ? 'arreglo de ' + o.ar : '', D.LICBR[o.li][0]].filter(Boolean).join(', ') + '; melodía adaptada por Atril en 2026'); if (o.b === 'as') { if (o.gr || o.rp) h.push('S:' + (o.gr || o.rp)); h.push('Z:AsturTrad (asturtrad.eu), CC BY-NC-SA 4.0; adaptado por Atril en 2026'); } if (o.b === 'bf') { h.push('S:' + D.libroBfd(o) + ', ' + o.an); h.push('Z:British Folk Database, de Adam Deedman y Mathieu Barthet, 2025, CC BY-NC 4.0; adaptado por Atril en 2026'); h.push('F:https://doi.org/10.5281/zenodo.14692025'); } if (o.u) h.push('F:' + o.u); }
     h.push('M:' + (o.m || '4/4'), 'L:' + (o.l || '1/8'), ...(o.tp ? ['Q:1/4=' + o.tp] : []), 'K:' + (o.k || 'C'));
     const t = h.join('\n') + '\n' + (o.abc || '') + '\n'; if (!o.sy) return t;
     /* con su letra: la primera estrofa bajo las notas y las demás al final */
@@ -342,7 +344,7 @@
   /* cabecera mínima: la que se dibuja y se reproduce */
   D.abcCorto = o => `X:1\nM:${o.m || '4/4'}\nL:${o.l || '1/8'}\nK:${o.k || 'C'}\n${o.abc || ''}\n`;
 
-  const PAG = o => o.pg ? (o.b === 'nd' ? ' ' : o.b === 'jw' || o.b === 'ms' || o.b === 'br' || o.b === 'as' ? ' n.º ' : ' p. ') + o.pg : '';
+  const PAG = o => o.pg ? (o.b === 'nd' ? ' ' : o.b === 'jw' || o.b === 'ms' || o.b === 'br' || o.b === 'as' || o.b === 'bb' ? ' n.º ' : ' p. ') + o.pg : '';
   D.clave = o => o.b === 's' ? 'S' + o.vol : o.b === 'fs' ? 'FSN' + o.vol : o.b === 'ms' ? 'TMR' + o.vol : FUENTES[o.b].c;
   D.cita = function (o) {
     if (o.b === 'yo') { const b = o.base && D.id.get(o.base); return b ? 'versión propia de ' + D.corta(b) : 'tune propio'; } if (o.b === 'co') return 'Concierto, n.º ' + o.pg;

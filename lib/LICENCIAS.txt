@@ -380,6 +380,25 @@ en el campo «b» de dónde viene, y sigue con las condiciones de ese sitio:
         be freely used, copied and distributed, as long as this notice is included with the copy. It may not be sold,
         or used to make hard copies for sale, without express permission of the author.
 
+  bb  Irish Traditional Tune Library, de Bill Black, https://www.capeirish.com/ittl/ . Su autor la ofrece para que se
+      use y pide que se le cite. No lleva otra licencia escrita. Aquí van unos pocos tunes de sus más de diez mil,
+      uno por cada hueco, con su número y la fuente que él anota. Si pide que se quite algo, se quita.
+      Cambios hechos para Atril en 2027: se han quitado los rótulos de parte y las letras de ensayo, y se han puesto
+      títulos en minúsculas. No se ha cambiado ninguna nota; en uno se ha corregido la duración de la última de un compás.
+  nh  New Hampshire Country Dance Tune Book, versión 5.5, de Peter Yarensky, 2021, https://www.nhcountrydance.com/ .
+      Las partituras de este libro llevan en cada tune lo que él pide:
+
+        abc-copyright Peter Yarensky. You may reproduce this tune freely but please include the entire abc file
+        including all the notes.
+
+      Por eso sus notas van enteras, en inglés, en cada ficha y en cada descarga (campo N:). Pide también que no se
+      vendan copias ni se reparta el libro cambiado. Solo van los tunes sin autor conocido, los de dominio público y los
+      que compuso él. Un programa ha leído el grabado del PDF y lo ha pasado a ABC.
+
+Once tunes de Paul Hardy's Session Tunebook son de autores de hoy, que él publica con permiso de sus titulares y con la
+licencia del libro, CC BY-NC-SA 4.0: Andy Cutting (2), Alan Day, Nick Barber, Kathryn Tickell, Will Atkinson (3),
+Billy Pigg, Willie Taylor y Archie Dagg. Cada ficha dice de quién es.
+
 Cambios hechos para Atril en 2026: el ABC se ha pasado a un fichero JSON, sin campos de tempo ni notas; se han quitado
 los signos de fin de línea; se han añadido tipo, nivel y familia. Las polkas de Walsh, escritas a doble valor, llevan
 L:1/16, y su n.º 22, que no llevaba compás, M:6/8. Del n.º 19 se ha quitado la segunda parte alternativa que da como
@@ -393,7 +412,7 @@ del PDF y lo ha pasado a ABC.
 Nottingham Music Database, en data/nottingham.json. Reunida por Eric Foxley. La pasaron a ABC James Allwright y
 Seymour Shlien, y la revisó Jukedeck, que la reparte con la licencia GNU GPL, versión 3 (GPL-3.0.txt):
 https://github.com/jukedeck/nottingham-dataset
-Cambios hechos para Atril en 2026: aquí va una selección de 303 partituras, casi todas tradicionales, en un fichero JSON, con cuatro
+Cambios hechos para Atril en 2026: aquí va una selección de 448 partituras, casi todas tradicionales, en un fichero JSON, con cuatro
 compases por línea, los acordes escritos como en el resto de la página y el título completo en los que venían
 abreviados o en broma, que se conserva como otro título. En «Reel De Montreal» se ha corregido el tono de la primera
 parte, y en seis se ha cambiado el nombre del tono sin tocar la armadura. No se ha cambiado ninguna otra nota ni su
