@@ -385,6 +385,17 @@ en el campo «b» de dónde viene, y sigue con las condiciones de ese sitio:
       uno por cada hueco, con su número y la fuente que él anota. Si pide que se quite algo, se quita.
       Cambios hechos para Atril en 2027: se han quitado los rótulos de parte y las letras de ensayo, y se han puesto
       títulos en minúsculas. No se ha cambiado ninguna nota; en uno se ha corregido la duración de la última de un compás.
+  sc  The Séamus Connolly Collection of Irish Music, recogida por Séamus Connolly y editada por Elizabeth Sweeney,
+      John J. Burns Library, Boston College, 2016 y 2020, https://library.bc.edu/ds/connolly/ ,
+      https://doi.org/10.17605/OSF.IO/DRFS8 . Transcripciones de John McGann, Séamus Connolly, Bonnie Bewick Brown y Paul
+      Wells. Licencia Creative Commons Attribution-NonCommercial 4.0 International:
+      https://creativecommons.org/licenses/by-nc/4.0/ . Los derechos de las obras y de las transcripciones son de
+      quienes las hicieron. Cada ficha y cada descarga dicen de quién es la obra (campos C: y N:Copyright).
+      Cambios hechos para Atril en 2027: un programa ha leído el grabado del PDF y lo ha pasado a ABC, sin arcos ni
+      textos, y lo que leyó mal se ha corregido mirando la página. El tono se ha deducido de la armadura y de la
+      melodía. En las piezas que el libro escribe sin compás fijo, los compases que no suman llevan el suyo, y la ficha
+      lo dice. No se ha cambiado ninguna nota. «Achonry Lassies» va sin música, porque es una obra de Ed Reavy, y los
+      dos arreglos para trío no están.
   nh  New Hampshire Country Dance Tune Book, versión 5.5, de Peter Yarensky, 2021, https://www.nhcountrydance.com/ .
       Las partituras de este libro llevan en cada tune lo que él pide:
 

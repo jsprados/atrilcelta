@@ -17,6 +17,7 @@
     ps: () => [HARDY + 'songs_tunebook.pdf', 'In Paul Hardy\'s “Songs Tunebook” (PDF)'],
     jw: (x, n) => [CEO + 'sessionTunes.abc', 'In John B. Walsh\'s tunes (ABC, no. ' + n + ')'],
     ms: (x, n) => [CEO + 'Book' + x + '.abc', 'In “The Microphone\'s Rambles”, book ' + x + ' (ABC, no. ' + n + ')'],
+    sc: x => ['https://library.bc.edu/ds/connolly/document/' + x + '.html', 'In Séamus Connolly\'s collection (PDF and recording)'],
     ob: (x, n) => [CEO + 'OBrien.abc', 'In Paddy O\'Brien\'s sets (ABC, set ' + n + ')'],
     fs: (x, n) => ['https://comhaltas.ie/music-more/session-tunes-foinn-seisiun/', 'In Foinn Seisiún, by Comhaltas (p. ' + n + ')'],
     nh: (x, n) => ['https://fiddle-tunes.nhcountrydance.com/', 'On the New Hampshire book\'s website (p. ' + n + ')'],

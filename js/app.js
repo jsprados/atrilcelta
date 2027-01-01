@@ -197,6 +197,7 @@ ${can ? '' : `<button type="button" class="b mini" data-a="veracordes" aria-pres
     if (o.b === 'fc' && o.fu) L.push('Fuente que da la obra: ' + esc(o.fu.join('; ')) + '.');
     if (o.b === 'bb') L.push(`Es de la biblioteca de Bill Black, la <a href="https://www.capeirish.com/ittl/" target="_blank" rel="noopener noreferrer">Irish Traditional Tune Library</a>, n.º ${esc(o.pg)}. Él deja usarla y pide que se le cite. No lleva otra licencia escrita: si pide que se quite algo, se quita.`);
     if (o.b === 'bb' && o.fu) L.push('Fuente que anota Bill Black: ' + esc(o.fu.join('; ')) + '.');
+    if (o.b === 'sc' && o.abc) L.push(`Es de la <a href="https://library.bc.edu/ds/connolly/document/${esc(o.nw)}.html" target="_blank" rel="noopener noreferrer">colección de Séamus Connolly</a>, del Boston College. En su página están la grabación y lo que él cuenta del tune. Créditos que da la página: ${esc(o.to)}. Se puede compartir y adaptar sin venderlo, citando a quien lo compuso (<a href="https://creativecommons.org/licenses/by-nc/4.0/deed.es" target="_blank" rel="noopener noreferrer">Creative Commons BY-NC 4.0</a>).${o.cp ? ' Copyright de la obra: ' + esc(o.cp) + '.' : ''}`);
     if (o.b === 'nh' && o.abc) L.push('Del libro de Peter Yarensky, que deja reproducir sus tunes si van con sus notas, y pide que no se vendan copias. Aquí se ha leído del grabado y se ha pasado a ABC.');
     if (o.nt) L.push(`Notas del libro: <span lang="en" translate="no">${esc(o.nt)}</span>`);
     if (o.b === 'nd' && o.abc) L.push('De la Nottingham Music Database, de Eric Foxley. Se puede copiar y cambiar con la licencia <a href="lib/GPL-3.0.txt" target="_blank" rel="noopener">GNU GPL 3</a>.');
@@ -531,7 +532,7 @@ ${dud.length ? `<h3>Título compartido, parentesco dudoso</h3><ul class="l">${du
   /* al imprimir, la partitura se dibuja al ancho del papel; después, al de la pantalla */
   addEventListener('beforeprint', () => { if (D.listo && $('#papel')) { App.hojaA4 = 690; dibuja(); } }); addEventListener('afterprint', () => { if (App.hojaA4) { App.hojaA4 = 0; dibuja(); } });
   let rz = 0, wAnt = innerWidth; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (innerWidth === wAnt) return; wAnt = innerWidth; if (!D.listo) return; if ($('#papel')) dibuja(); else if (App.sec === 'aprender') Aprender.redibuja(); for (const n of $$('.inc')) { n.textContent = ''; } P.vigila($$('.inc')); cab(); if (ancho() && !App.det && !App.por) defecto(App.sec); }, 180); });
-  const PESO = 808232; /* bytes de los datos de arranque */
+  const PESO = 810239; /* bytes de los datos de arranque */
   App.iniciar = async function (guardado) {
     const b = $('#carga i'), t = $('#carga p');
     try { await D.cargar(n => { if (b) b.style.width = Math.min(98, n / PESO * 100) + '%'; }); } catch (e) { if (await Primero.arregla()) return; Primero.sinPrevia(); t.textContent = 'No se han podido cargar los tunes. Comprueba la conexión y vuelve a abrir la página.'; return; }
