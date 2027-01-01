@@ -77,6 +77,34 @@
     DOV: ['Popular Irish Songs, de Dover (1992)', 'hojas sueltas originales de voz y piano'], LI: ['Little Irish Songbook, de Chronicle Books (1992)', 'letra, melodía y acordes'],
     APP: ['Irish Songs, de Appletree Press (2008)', 'letra, melodía y acordes', 'Irish Songs (Appletree Press)'], HL: ['Irish Songs, de Hal Leonard (2009)', 'letra y acordes de guitarra', 'Irish Songs (Hal Leonard)'],
     BE: ['The Best Irish Songs in the World, de Peter Evans y Paul Honey', 'letra, melodía y arreglo para piano, con acordes'], FAM: ['Famous Irish Songs, de Armin Woods y Stefan Kohl', 'letra, melodía y acordes'],
+    SGA: ["Patrick Breathnach, Songs of the Gael, primera serie (Dublín, 1922)", "letra y melodía en sol-fa"],
+    SGD: ["Patrick Breathnach, Songs of the Gael, cuarta serie (Dublín, 1922)", "letra y melodía en sol-fa"],
+    ISB: ["Alfred Perceval Graves, The Irish Song Book, 2ª edición (1895)", "letra y melodía"],
+    GLE: ["T. S. Gleadhill, Songs of the British Isles (hacia 1890)", "letra, melodía y arreglo para piano"],
+    SSS: ["The Scottish Students' Song Book (1897)", "letra, melodía y arreglo para piano"],
+    GOL: ["The Golden Book of Favorite Songs (Chicago, 1915 y 1923; reimpresión de 1946)", "letra y melodía a cuatro voces"],
+    HOW: ["Howe's Songs of Ireland (Boston, hacia 1860)", "letra y melodía"],
+    HEA: ["Heart Songs (Boston, 1909)", "letra, melodía y arreglo para piano"],
+    HUG: ["Herbert Hughes, Irish Country Songs, tomo I (1909)", "letra y melodía, con arreglo para piano que aquí no está"],
+    SHA: ["Cecil J. Sharp, English Folk-Chanteys (1914)", "letra, melodía y arreglo para piano"],
+    TER: ["Richard Runciman Terry, The Shanty Book, parte I (1921)", "letra, melodía y arreglo para piano"],
+    ONM: ["O'Neill's Music of Ireland (Chicago, 1903)", "solo la melodía, sin acordes"],
+    KIS: ["Kingston Irish Slow Session Tune Book (Harp of Tara, 2013)", "melodía con acordes"],
+    NAS: ["The Irish National Songster (Nueva York, 1892)", "solo letra"],
+    HYL: ["Hyland's Mammoth Hibernian Songster (Chicago, 1901)", "solo letra"],
+    LMX: ["John A. Lomax, Cowboy Songs and Other Frontier Ballads (1910)", "solo letra de esta canción"],
+    OCO: ["Manus O'Conor, Old-Time Songs and Ballads of Ireland (Nueva York, 1901)", "solo letra"],
+    FLY: ["Michael Cassius Dean, Flying Cloud (1922)", "solo letra"],
+    PND: ["Louise Pound, American Ballads and Songs (1922)", "solo letra"],
+    MCK: ["W. Roy Mackenzie, Ballads and Sea Songs from Nova Scotia (1928)", "solo letra de esta canción"],
+    SBG: ["Carl Sandburg, The American Songbag (1927)", "letra y melodía, con arreglo para piano que aquí no está"],
+    WHA: ["W. B. Whall, Sea Songs and Shanties (1920)", "letra y melodía"],
+    JFS: ["Journal of the Folk-Song Society, tomo I, n.º 5 (1904)", "letra y melodía"],
+    TIP: ["It's a Long, Long Way to Tipperary, hoja suelta (Feldman, 1912)", "letra, melodía y arreglo para piano"],
+    MMC: ["Mother Machree, hoja suelta (Witmark, 1910)", "letra, melodía y arreglo para piano, con acordes"],
+    LAR: ["Little Annie Rooney, hoja suelta (1889)", "letra, melodía y arreglo para piano"],
+    MGN: ["Mary's a Grand Old Name, hoja suelta (F. A. Mills, 1905)", "letra, melodía y arreglo para piano"],
+    CBS: ["Canadian Boat Song, hoja suelta (Oliver Ditson, Boston)", "letra, melodía y arreglo para piano"],
     EMI: ['The Ernest Newton Community Song Book', 'letra, melodía y arreglo para piano'],
     JOA: ['P. W. Joyce, Ancient Irish Music (1873)', 'melodía con arreglo para piano, y letra en algunas'], JOF: ['P. W. Joyce, Old Irish Folk Music and Songs (1909)', 'letra y melodía, sin acordes'],
     HRD: ['David Herd, The Ancient and Modern Scots Songs (1769)', 'solo letra'], SHI: ['Hugh Shields, Narrative Singing in Ireland (1993)'],
@@ -322,11 +350,11 @@
   };
   D.creditos = L => [...new Set(L.map(D.credito).filter(Boolean))];
   /* de dónde salen los acordes de una canción: del libro que los trae, o puestos aquí cuando solo trae la melodía */
-  D.acordesAqui = o => o.mu.every(x => /^(SITM|MOF|JOA|JOF)$/.test(x[0]));
+  D.acordesAqui = o => !!o.ap || o.mu.every(x => /^(SITM|MOF|JOA|JOF)$/.test(x[0]));
   /* las letras de Walton's van sin música y sin acordes, como en el libro */
   D.conAc = (o, le) => !!o.abc || (le || o.le || []).some(e => e.some(p => p.slice(1).some(l => /\[/.test(l))));
   D.deAcordes = function (o) {
-    if (!o || o.b !== 'ca' || !o.mu || !D.conAc(o)) return ''; if (D.acordesAqui(o)) return 'Acordes puestos aquí [Propuesta]: el libro trae la melodía sin cifrar.';
+    if (!o || o.b !== 'ca' || !o.mu || !D.conAc(o)) return ''; if (D.acordesAqui(o)) return o.ap && /^(CD|KSS|KIS|MMC)$/.test(o.mu[0][0]) ? 'Acordes puestos aquí [Propuesta], no los del libro.' : 'Acordes puestos aquí [Propuesta]: el libro trae la melodía sin cifrar.';
     return 'Acordes a partir de ' + o.mu.filter(x => !/^(SITM|MOF|JOA|JOF)$/.test(x[0])).map(x => '[' + D.citaLib(x) + ']').join(', ') + ', simplificados.';
   };
 
@@ -356,7 +384,7 @@
     if (o.b === 'ca') return o.li.map(D.citaLib).join('; ');
     return D.clave(o) + PAG(o);
   };
-  D.citaLib = ([b, p]) => b === 'SITM' ? 'SITM n.º ' + p : p ? b + ' p. ' + p : b;
+  D.citaLib = ([b, p]) => /^(SITM|ONM|TER)$/.test(b) ? b + ' n.º ' + p : p ? b + ' p. ' + p : b;
   D.urlNmd = o => { const n = String(o.pg || '').replace(/ \d+$/, ''); return 'https://abc.sourceforge.net/NMD/nmd/' + ({ hornpipes: 'hpps', 'slip jigs': 'slip', Christmas: 'xmas' }[n] || n.toLowerCase().replace('reels ', 'reels')) + '.txt'; };
   D.corta = o => o.b === 'ca' ? D.citaLib(o.li[0]) + (o.li.length > 1 ? ' y ' + (o.li.length - 1) + ' más' : '') : o.b === 'yo' ? 'versión propia' : o.b === 'co' ? 'Concierto, n.º ' + o.pg : FUENTES[o.b].dp || o.b === 'vm' ? D.cita(o) : D.clave(o) + PAG(o);
   D.citaSet = s => s.b === 'yo' ? 'set propio' : s.b === 'ph' ? 'Paul Hardy, Sets Tunebook' : s.b === 'ms' ? 'TMR' + s.vol + ' n.º ' + s.pg : (s.b === 's' ? 'S' + s.vol : s.b === 'fs' ? 'FSN' + s.vol : FUENTES[s.b].c) + (s.b === 'cd' || s.b === 'ki' ? ' set «' + s.n + '»,' : '') + ' p. ' + s.pg;

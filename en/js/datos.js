@@ -77,6 +77,34 @@
     DOV: ['Popular Irish Songs, Dover (1992)', 'original sheet music for voice and piano'], LI: ['Little Irish Songbook, Chronicle Books (1992)', 'lyrics, melody and chords'],
     APP: ['Irish Songs, Appletree Press (2008)', 'lyrics, melody and chords', 'Irish Songs (Appletree Press)'], HL: ['Irish Songs, Hal Leonard (2009)', 'lyrics and guitar chords', 'Irish Songs (Hal Leonard)'],
     BE: ['The Best Irish Songs in the World, by Peter Evans and Paul Honey', 'lyrics, melody and piano arrangement, with chords'], FAM: ['Famous Irish Songs, by Armin Woods and Stefan Kohl', 'lyrics, melody and chords'],
+    SGA: ['Patrick Breathnach, Songs of the Gael, first series (Dublin, 1922)', 'words and melody in tonic sol-fa'],
+    SGD: ['Patrick Breathnach, Songs of the Gael, fourth series (Dublin, 1922)', 'words and melody in tonic sol-fa'],
+    ISB: ['Alfred Perceval Graves, The Irish Song Book, 2nd edition (1895)', 'words and melody'],
+    GLE: ['T. S. Gleadhill, Songs of the British Isles (c. 1890)', 'lyrics, melody and piano arrangement'],
+    SSS: ["The Scottish Students' Song Book (1897)", 'lyrics, melody and piano arrangement'],
+    GOL: ['The Golden Book of Favorite Songs (Chicago, 1915 and 1923; 1946 reprint)', 'words and melody in four parts'],
+    HOW: ['Howe\'s Songs of Ireland (Boston, c. 1860)', 'words and melody'],
+    HEA: ["Heart Songs (Boston, 1909)", 'lyrics, melody and piano arrangement'],
+    HUG: ['Herbert Hughes, Irish Country Songs, volume I (1909)', 'words and melody, with a piano arrangement that is not here'],
+    SHA: ["Cecil J. Sharp, English Folk-Chanteys (1914)", 'lyrics, melody and piano arrangement'],
+    TER: ['Richard Runciman Terry, The Shanty Book, part I (1921)', 'lyrics, melody and piano arrangement'],
+    ONM: ["O'Neill's Music of Ireland (Chicago, 1903)", 'melody only, without chords'],
+    KIS: ["Kingston Irish Slow Session Tune Book (Harp of Tara, 2013)", 'melody with chords'],
+    NAS: ['The Irish National Songster (New York, 1892)', 'lyrics only'],
+    HYL: ["Hyland's Mammoth Hibernian Songster (Chicago, 1901)", 'lyrics only'],
+    LMX: ["John A. Lomax, Cowboy Songs and Other Frontier Ballads (1910)", 'words only for this song'],
+    OCO: ['Manus O\'Conor, Old-Time Songs and Ballads of Ireland (New York, 1901)', 'lyrics only'],
+    FLY: ["Michael Cassius Dean, Flying Cloud (1922)", 'lyrics only'],
+    PND: ["Louise Pound, American Ballads and Songs (1922)", 'lyrics only'],
+    MCK: ["W. Roy Mackenzie, Ballads and Sea Songs from Nova Scotia (1928)", 'words only for this song'],
+    SBG: ["Carl Sandburg, The American Songbag (1927)", 'words and melody, with a piano arrangement that is not here'],
+    WHA: ["W. B. Whall, Sea Songs and Shanties (1920)", 'words and melody'],
+    JFS: ['Journal of the Folk-Song Society, volume I, no. 5 (1904)', 'words and melody'],
+    TIP: ['It\'s a Long, Long Way to Tipperary, sheet music (Feldman, 1912)', 'lyrics, melody and piano arrangement'],
+    MMC: ['Mother Machree, sheet music (Witmark, 1910)', 'lyrics, melody and piano arrangement, with chords'],
+    LAR: ['Little Annie Rooney, sheet music (1889)', 'lyrics, melody and piano arrangement'],
+    MGN: ['Mary\'s a Grand Old Name, sheet music (F. A. Mills, 1905)', 'lyrics, melody and piano arrangement'],
+    CBS: ['Canadian Boat Song, sheet music (Oliver Ditson, Boston)', 'lyrics, melody and piano arrangement'],
     EMI: ['The Ernest Newton Community Song Book', 'lyrics, melody and piano arrangement'],
     JOA: ['P. W. Joyce, Ancient Irish Music (1873)', 'melody with piano arrangement, some with words'], JOF: ['P. W. Joyce, Old Irish Folk Music and Songs (1909)', 'words and melody, no chords'],
     HRD: ['David Herd, The Ancient and Modern Scots Songs (1769)', 'lyrics only'], SHI: ['Hugh Shields, Narrative Singing in Ireland (1993)'],
@@ -322,11 +350,11 @@
   };
   D.creditos = L => [...new Set(L.map(D.credito).filter(Boolean))];
   /* de dónde salen los acordes de una canción: del libro que los trae, o puestos aquí cuando solo trae la melodía */
-  D.acordesAqui = o => o.mu.every(x => /^(SITM|MOF|JOA|JOF)$/.test(x[0]));
+  D.acordesAqui = o => !!o.ap || o.mu.every(x => /^(SITM|MOF|JOA|JOF)$/.test(x[0]));
   /* las letras de Walton's van sin música y sin acordes, como en el libro */
   D.conAc = (o, le) => !!o.abc || (le || o.le || []).some(e => e.some(p => p.slice(1).some(l => /\[/.test(l))));
   D.deAcordes = function (o) {
-    if (!o || o.b !== 'ca' || !o.mu || !D.conAc(o)) return ''; if (D.acordesAqui(o)) return 'Chords added here [Suggestion]: the book gives the melody without chord symbols.';
+    if (!o || o.b !== 'ca' || !o.mu || !D.conAc(o)) return ''; if (D.acordesAqui(o)) return o.ap && /^(CD|KSS|KIS|MMC)$/.test(o.mu[0][0]) ? 'Chords added here [Suggestion], not those of the book.' : 'Chords added here [Suggestion]: the book gives the melody without chord symbols.';
     return 'Chords based on ' + o.mu.filter(x => !/^(SITM|MOF|JOA|JOF)$/.test(x[0])).map(x => '[' + D.citaLib(x) + ']').join(', ') + ', simplified.';
   };
 
@@ -356,7 +384,7 @@
     if (o.b === 'ca') return o.li.map(D.citaLib).join('; ');
     return D.clave(o) + PAG(o);
   };
-  D.citaLib = ([b, p]) => b === 'SITM' ? 'SITM no. ' + p : p ? b + ' p. ' + p : b;
+  D.citaLib = ([b, p]) => /^(SITM|ONM|TER)$/.test(b) ? b + ' no. ' + p : p ? b + ' p. ' + p : b;
   D.urlNmd = o => { const n = String(o.pg || '').replace(/ \d+$/, ''); return 'https://abc.sourceforge.net/NMD/nmd/' + ({ hornpipes: 'hpps', 'slip jigs': 'slip', Christmas: 'xmas' }[n] || n.toLowerCase().replace('reels ', 'reels')) + '.txt'; };
   D.corta = o => o.b === 'ca' ? D.citaLib(o.li[0]) + (o.li.length > 1 ? ' and ' + (o.li.length - 1) + ' more' : '') : o.b === 'yo' ? 'my own version' : o.b === 'co' ? 'Concert, no. ' + o.pg : FUENTES[o.b].dp || o.b === 'vm' ? D.cita(o) : D.clave(o) + PAG(o);
   D.citaSet = s => s.b === 'yo' ? 'my own set' : s.b === 'ph' ? 'Paul Hardy, Sets Tunebook' : s.b === 'ms' ? 'TMR' + s.vol + ' no. ' + s.pg : (s.b === 's' ? 'S' + s.vol : s.b === 'fs' ? 'FSN' + s.vol : FUENTES[s.b].c) + (s.b === 'cd' || s.b === 'ki' ? ' set “' + s.n + '”,' : '') + ' p. ' + s.pg;
