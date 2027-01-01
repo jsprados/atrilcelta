@@ -527,7 +527,7 @@ ${dud.length ? `<h3>Shared title, doubtful relationship</h3><ul class="l">${dud.
   /* al imprimir, la partitura se dibuja al ancho del papel; después, al de la pantalla */
   addEventListener('beforeprint', () => { if (D.listo && $('#papel')) { App.hojaA4 = 690; dibuja(); } }); addEventListener('afterprint', () => { if (App.hojaA4) { App.hojaA4 = 0; dibuja(); } });
   let rz = 0, wAnt = innerWidth; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (innerWidth === wAnt) return; wAnt = innerWidth; if (!D.listo) return; if ($('#papel')) dibuja(); else if (App.sec === 'aprender') Aprender.redibuja(); for (const n of $$('.inc')) { n.textContent = ''; } P.vigila($$('.inc')); cab(); if (ancho() && !App.det && !App.por) defecto(App.sec); }, 180); });
-  const PESO = 808494; /* bytes de los datos de arranque */
+  const PESO = 808775; /* bytes de los datos de arranque */
   App.iniciar = async function (guardado) {
     const b = $('#carga i'), t = $('#carga p');
     try { await D.cargar(n => { if (b) b.style.width = Math.min(98, n / PESO * 100) + '%'; }); } catch (e) { if (await Primero.arregla()) return; Primero.sinPrevia(); t.textContent = 'The tunes could not be loaded. Check your connection and open the page again.'; return; }

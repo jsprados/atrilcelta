@@ -79,6 +79,8 @@
     SITM: ['Aloys Fleischmann (ed.), Sources of Irish Traditional Music, c. 1600-1855, tomo II', 'melodía de la edición antigua'],
     300: ['Grey Larsen, 300 Gems of Irish Music for All Instruments'], MII: ["Mark Fitzgerald y John O'Flynn (eds.), Music and Identity in Ireland and Beyond (2014)"], MCN: ['Richard Parfitt, Musical Culture and the Spirit of Irish Nationalism, 1848-1972'],
     GTS: ['Susan H. Motherway, The Globalization of Irish Traditional Song Performance (2013)'], OTA: ['Rosemary Day, On the Air: 100 Years of Irish Radio (2026)'],
+    BRN: ['Helen Brennan, The Story of Irish Dance (1999; edición digital de Lyons Press, 2022, sin páginas)'], MKR: ['Simon McKerrell, Focus: Scottish Traditional Music (Routledge, 2016)'], EVI: ["Lelia Ruckenstein y James A. O'Malley, Everything Irish (2003)"],
+    UKE: ['Irish Ukulele Songbook, de Hal Leonard (2018)', 'letra, melodía y acordes para ukelele; el libro digital no lleva páginas'],
     DGR: ["Paul de Grae, O'Neill Commentary (revisión del 15 de julio de 2026)"], CRE: ['Ceol Rince na hÉireann, de Breandán Breathnach y Jackie Small, tomos I a V, por el índice de Deirdre Sullivan y Paul de Grae (2012)'], SCH: ['Archive of Tunes, índice de libros de Jack Schroevers y Anneke Eijkelboom']
   };
   const ORDEN = ['yo', 'll', 's', 'tt', 'cd', 'rb', 'nh', 'ks', 'ki', 'ph', 'fs', 'px', 'pp', 'ps', 'pm', 'jw', 'fc', 'je', 'br', 'as', 'nd', 'ob', 'ms', 'on', 'ry', 'od', 'ws', 'of', 'ke', 'ko', 'at', 'nm', 'ai', 'lv', 'hy', 'pt', 'jy', 'jo', 'hb', 'sk', 'gw', 'bw', 'hu', 'iz', 'ad', 'bf', 'vm', 'xm', 'co', 'nc', 'pc', 'ca'];

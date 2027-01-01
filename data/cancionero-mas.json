@@ -375,7 +375,7 @@
 {"id":"capeggyoneil","b":"ca","t":"Peggy O'Neil","tm":["amor"],"r":"song","li":[["HL",72]],"c":"Letra y música: Harry Pease, Ed G. Nelson y Gilbert Dodge [HL p. 72]","pg":72,"q":0},
 {"id":"cawateriswide","b":"ca","t":"The Water Is Wide","tm":["amor","mar"],"r":"song","li":[["HL",84]],"pg":84,"q":0},
 {"id":"cawildcolonialboy","b":"ca","t":"The Wild Colonial Boy","tm":["historia","camino"],"r":"song","li":[["HL",97],["BE",90]],"pg":97,"q":0},
-{"id":"cafoggydewoverthehillsiwentoneday","b":"ca","t":"The Foggy Dew (Over the Hills I Went One Day)","tm":["amor"],"r":"song","li":[["HL",24]],"pg":24,"q":0},
+{"id":"cafoggydewoverthehillsiwentoneday","b":"ca","t":"The Foggy Dew (Over the Hills I Went One Day)","tm":["amor"],"r":"song","li":[["HL",24],["UKE",0]],"pg":24,"q":0},
 {"id":"caoldirishladysweetmotherofmine","b":"ca","t":"An Old Irish Lady (Sweet Mother of Mine)","tm":["infantil"],"r":"song","li":[["BE",7]],"c":"Letra y música: John Watson y Muriel Watson [BE p. 7]","pg":7,"q":0},
 {"id":"cabackinoldireland","b":"ca","t":"Back in Old Ireland","tm":["tierra"],"r":"song","li":[["BE",10]],"c":"Letra: Eddie Gillanders y Pat Michael. Música: Dennis Cummings y Douglas Cummings [BE p. 10]","pg":10,"q":0},
 {"id":"cadearolddonegal","b":"ca","t":"Dear Old Donegal","tm":["emigración","humor"],"r":"song","li":[["BE",20]],"c":"Letra y música: Steve Graham [BE p. 20]","pg":20,"q":0},
